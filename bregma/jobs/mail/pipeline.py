@@ -8,7 +8,16 @@ from .dates import check
 from .match import Board, Candidate, candidates
 from .model import Failed, Model
 from .source import Mail
-from .text import SUMMARY_LIMIT, TITLE_LIMIT, clean, mail_hash, marker, own_words, slug
+from .text import (
+    SUMMARY_LIMIT,
+    TITLE_LIMIT,
+    clean,
+    is_reply_or_forward,
+    mail_hash,
+    marker,
+    own_words,
+    slug,
+)
 
 
 @dataclass
@@ -83,7 +92,8 @@ class Pipeline:
             prompts.read_user(mail, body, projects),
             prompts.READ_SCHEMA,
         )
-        kind = answer["kind"]
+        invoice = rules.to_pay(mail, body)
+        kind = "action" if invoice else answer["kind"]
         result.title = clean(answer["title"], TITLE_LIMIT) or clean(mail.subject, TITLE_LIMIT) or "Mail"
         result.summary = clean(answer["summary"], SUMMARY_LIMIT)
         text = f"{mail.subject}\n{body}"
@@ -103,7 +113,11 @@ class Pipeline:
         found = candidates(self.board, self.decisions, mail, result.title, result.references)
         result.candidates = [c.name for c in found]
         match, decision = self._match(mail, result, found) if found else (None, "new")
-        if decision == "same" and self._repeats(result, match):
+        if invoice and decision == "news":
+            decision = "new"  # never only a line in the note of another task
+        if kind == "action" and match and match.finished:
+            decision = "new"  # finished once, asked again
+        if decision == "same" and self._repeats(mail, result, match):
             result.outcome, result.task = "same", match.name
         elif decision in ("same", "news") and not match.finished and self._append(mail, result, match):
             result.outcome, result.task = "news", match.name
@@ -115,10 +129,14 @@ class Pipeline:
             self._create(mail, result, project, match)
 
     @staticmethod
-    def _repeats(result: Result, match: Candidate) -> bool:
+    def _repeats(mail: Mail, result: Result, match: Candidate) -> bool:
         """The model may call a mail a repeat only when code sees nothing in it that is new."""
         known = f"{match.title}\n{match.note}".casefold()
-        return match.sure and all(r.casefold() in known for r in result.references)
+        return (
+            match.sure
+            and not is_reply_or_forward(mail.subject)
+            and all(r.casefold() in known for r in result.references)
+        )
 
     def _match(self, mail: Mail, result: Result, found: list[Candidate]) -> tuple[Candidate | None, str]:
         listed = [

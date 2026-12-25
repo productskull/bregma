@@ -72,6 +72,23 @@ NEVER_PERSONAL = (
 )
 
 
+# An invoice that came as a file is a step of its own, unless the mail says how it is or was paid.
+INVOICE_FILE = r"rechnung|invoice|mahnung|zahlungserinnerung|kostenbescheid|gebührenbescheid"
+NOT_TO_PAY = [
+    r"korrekturrechnung|gutschrift|credit note|stornorechnung",
+    r"\b(?:abgebucht|abbuchung|lastschrift|eingezogen|sepa|bereits (?:bezahlt|beglichen)|dankend erhalten)\b",
+    r"\b(?:zahlung|zahlungseingang) (?:ist |wurde )?(?:erhalten|eingegangen|verbucht)\b",
+    r"\b(?:already paid|has been paid|payment received|direct debit|charged to|paid in full|receipt)\b",
+]
+
+
+def to_pay(mail: Mail, body: str) -> bool:
+    """An invoice is attached and nothing in the mail says that it is settled."""
+    if not any(re.search(INVOICE_FILE, name, re.IGNORECASE) for name in mail.attachments):
+        return False
+    return not _any(NOT_TO_PAY, f"{mail.subject}\n{' '.join(mail.attachments)}\n{body}")
+
+
 def _any(patterns: list[str], text: str) -> bool:
     return any(re.search(p, text, re.IGNORECASE) for p in patterns)
 

@@ -39,7 +39,9 @@ def test_thread_without_ids_and_repeats(garden, subject, sender):
     garden.run(read_answer(title="Receive the hedge"))
     garden.mail(subject, **{"from": sender})
     run, _ = garden.run(read_answer(title="Something else entirely"), match_answer("same", 1))
-    assert run.out["same"] == 1 and len(garden.names()) == 1
+    reply = subject.startswith("AW")
+    assert (run.out["same"], len(run.out["news"])) == ((0, 1) if reply else (1, 0))
+    assert len(garden.names()) == 1
 
 
 def test_two_letters_with_like_titles_are_never_the_same(garden):
@@ -80,6 +82,35 @@ def test_a_reminder_with_its_day_in_the_subject_finds_the_first_one(garden):
         read_answer(title="Return books"), read_answer(title="Bring back"), match_answer("same", 1)
     )
     assert run.out["same"] == 1 and len(garden.names()) == 1
+
+
+def test_an_attached_invoice_is_always_a_task_of_its_own(garden):
+    garden.mail("Hedge delivery")
+    garden.run(read_answer(title="Receive the hedge"))
+    garden.mail("Hedge delivery", "Your invoice is attached.", attachment_names=["Rechnung_118.pdf"])
+    garden.run(read_answer(kind="info", title="File invoice 118"), match_answer("news", 1))
+    assert garden.decisions()[-1]["outcome"] == "task"
+    garden.mail("Water", "Der Betrag wird per Lastschrift eingezogen.", attachment_names=["Rechnung_9.pdf"])
+    garden.run(read_answer(kind="info", title="Water invoice"))
+    assert garden.decisions()[-1]["outcome"] == "info"
+
+
+def test_a_reply_is_never_a_repeat(garden):
+    first = garden.mail("Hedge delivery")
+    garden.run(read_answer(title="Receive the hedge"))
+    garden.mail("AW: Hedge delivery", "Does Friday suit you?", in_reply_to=first)
+    garden.run(read_answer(title="Answer about Friday"), match_answer("same", 1))
+    assert garden.decisions()[-1]["outcome"] == "news"
+
+
+def test_an_action_on_a_finished_task_comes_back(garden):
+    garden.mail("Portal: new tasks")
+    garden.run(read_answer(title="Check the portal"))
+    done = garden.store().open()[0]
+    garden.store().change(done.name, done.version, set={"status": "done"})
+    garden.mail("Portal: new tasks")
+    garden.run(read_answer(title="Check the portal"), match_answer("same", 1))
+    assert len(garden.store().open()) == 1
 
 
 def test_news_on_a_finished_task_makes_a_new_one(garden):
