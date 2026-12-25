@@ -4,7 +4,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from .. import __version__, store, tasks, theme, workspace
+from .. import __version__, store, theme, workspace
 
 MAX_BODY = 1024 * 1024
 
@@ -38,14 +38,6 @@ def bootstrap(request: Request) -> JSONResponse:
             "problems": settings.problems,
         }
     )
-
-
-def tasks_summary(request: Request) -> JSONResponse:
-    root = request.app.state.root
-    settings = workspace.load(root)
-    folder = settings.folders["tasks"]
-    numbers = tasks.summary(root, folder.real, settings.fields, request.app.state.today())
-    return JSONResponse({"folder": {"path": folder.path, "exists": folder.exists}, **numbers})
 
 
 async def _body(request: Request) -> dict:

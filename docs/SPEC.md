@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.2.0, chunk 0 (scaffold).
+Version 0.3.0. Section 2 describes the scaffold; Tasks and mail are in [TASKS.md](TASKS.md) and [MAIL.md](MAIL.md).
 
 ## 1. What it is
 
@@ -176,9 +176,9 @@ The server can read private files, so any web page or program that reaches it is
 5. **Other sites.** Requests that the browser marks as coming from another site or port are refused, and a `PUT` with a foreign `Origin` is refused. No CORS headers, ever.
 6. **Token on every write,** compared in constant time.
 7. **Strict headers on every answer.** CSP with only `'self'` (no inline script or style, no `data:`), `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cache-Control: no-store`. Static files may use `no-cache` instead.
-8. **Writes stay in `.bregma/`.** Paths are never taken from a request. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
+8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The mail job also writes its decisions folder. Paths are never taken from a request; the name of a task is checked against the folder's own listing. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
-10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used.
+10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used. A note is rendered from Markdown without raw HTML and without loading pictures; its links open in a new tab, `http` and `https` only.
 11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log.
 12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server, `anthropic` only where the mail job runs.
 
@@ -250,5 +250,7 @@ Written down now so the scaffold does not get in its way.
 3. Tools, as in section 11.
 4. Inbox and triage. First part: [MAIL.md](MAIL.md), mail to tasks on a machine that runs all the time.
 5. Context upkeep.
+
+Beside them: the Status page for jobs on another machine, [STATUS.md](STATUS.md), right after the first job runs there.
 
 Each is used for about a week before the next one starts.

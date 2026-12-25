@@ -1,6 +1,6 @@
 """Safe reading and writing of the files Bregma keeps.
 
-In the workspace that is `.bregma/workspace.json` only. On this computer it is the state folder
+In the workspace those are the JSON files in `.bregma/`. On this computer it is the state folder
 (`~/.bregma`, or `BREGMA_STATE_DIR`): secrets, the running server, the last folder. Opening and
 reading never writes into the workspace. A damaged file is never overwritten.
 """
@@ -63,7 +63,7 @@ def dumps(data) -> bytes:
 
 def write_atomic(dir_fd: int, name: str, data: bytes, mode: int = 0o600) -> None:
     """A temporary file in the same folder, flushed, then swapped in."""
-    tmp = f".{name}.{secrets.token_hex(6)}.tmp"
+    tmp = f".{name[:40]}.{secrets.token_hex(6)}.tmp"
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, mode, dir_fd=dir_fd)
     try:
         with os.fdopen(fd, "wb") as f:
@@ -150,28 +150,63 @@ def _check_folder(folder: Path) -> bool:
     return True
 
 
-def _load(root: Path) -> dict:
+def _raw(root: Path, name: str) -> bytes | None:
+    """The bytes of a file in `.bregma`, None when there is none. At most MAX_JSON + 1."""
+    named = f"{FOLDER}/{name}"
     folder = Path(root) / FOLDER
     try:
         if not _check_folder(folder):
-            return {}
+            return None
         with open_dir(folder) as dir_fd:
             flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-            fd = os.open(SETTINGS, flags, dir_fd=dir_fd)
+            fd = os.open(name, flags, dir_fd=dir_fd)
             with os.fdopen(fd, "rb") as f:
                 if not stat.S_ISREG(os.fstat(f.fileno()).st_mode):
-                    raise Damaged(f"{NAMED} is not a file.")
-                raw = f.read(MAX_JSON + 1)
+                    raise Damaged(f"{named} is not a file.")
+                return f.read(MAX_JSON + 1)
     except FileNotFoundError:
-        return {}
+        return None
     except OSError as err:
         if err.errno == errno.ELOOP:
-            raise Damaged(f"{NAMED} is a symbolic link and is not used.") from err
-        raise Damaged(f"{NAMED} cannot be read.") from err
+            raise Damaged(f"{named} is a symbolic link and is not used.") from err
+        raise Damaged(f"{named} cannot be read.") from err
+
+
+def load_file(root: Path, name: str) -> tuple[object, bytes | None]:
+    """(JSON, bytes) of a file in `.bregma`, (None, None) without one. Raises Damaged."""
+    raw = _raw(root, name)
+    if raw is None:
+        return None, None
     try:
         data = loads(raw) if len(raw) <= MAX_JSON else None
     except ValueError:
         data = None
+    if data is None:
+        raise Damaged(f"{FOLDER}/{name} is damaged. It was left as it is.")
+    return data, raw
+
+
+def save_file(root: Path, name: str, data) -> bytes:
+    """Write a file in `.bregma`, which is made if needed. The caller holds the lock."""
+    folder = Path(root) / FOLDER
+    if not _check_folder(folder):
+        folder.mkdir(exist_ok=True)
+    raw = dumps(data)
+    if len(raw) > MAX_JSON:
+        raise Damaged(f"{FOLDER}/{name} would be too large and was left as it is.")
+    with open_dir(folder) as fd:
+        try:
+            mode = stat.S_IMODE(os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode)
+        except FileNotFoundError:
+            mode = 0o644
+        write_atomic(fd, name, raw, mode)
+    return raw
+
+
+def _load(root: Path) -> dict:
+    data, raw = load_file(root, SETTINGS)
+    if raw is None:
+        return {}
     if not isinstance(data, dict):
         raise Damaged(f"{NAMED} is damaged. It was left as it is.")
     return data
@@ -190,13 +225,5 @@ def update_settings(root: Path, change: Callable[[dict], None]) -> dict:
     with lock(root):
         data = _load(root)
         change(data)
-        folder = Path(root) / FOLDER
-        if not _check_folder(folder):
-            folder.mkdir(exist_ok=True)
-        with open_dir(folder) as fd:
-            try:
-                mode = stat.S_IMODE(os.stat(SETTINGS, dir_fd=fd, follow_symlinks=False).st_mode)
-            except FileNotFoundError:
-                mode = 0o644
-            write_atomic(fd, SETTINGS, dumps(data), mode)
+        save_file(root, SETTINGS, data)
     return data

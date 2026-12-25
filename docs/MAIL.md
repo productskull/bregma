@@ -18,7 +18,8 @@ In `.bregma/workspace.json`:
 ```
 
 - `source`: a folder with one JSON file per mail, in subfolders named `YYYY-MM-DD`. Keys: `message_id`, `date`, `from`, `to`, `subject`, `body_text`, and if there `in_reply_to`, `references`, `headers`. Unknown keys are ignored.
-- `start` is required. Older mails are never touched.
+- `prices`: `{"in", "out"}` for a million tokens, optional. With it the replay's report names the cost.
+- `start` is required, except for a replay. Older mails are never touched.
 - `source` and `decisions` must stay inside the workspace.
 - `.bregma/mail/rules.json` and `.bregma/mail/prompt.md` belong to the person. Both are optional. The prompt text is added to the app's own, under the heading "About the reader".
 

@@ -8,9 +8,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import store, theme
+from .tasks.model import FIELDS
 
 FOLDER_KEYS = ("inbox", "tasks", "projects", "people", "notes", "reference", "tools")
-FIELDS = ("status", "due")
+ARCHIVE = "archive"
 
 
 @dataclass
@@ -28,6 +29,7 @@ class Settings:
     fields: dict[str, str]
     theme: theme.Theme
     problems: list[str]
+    archive: str = ARCHIVE  # as configured, relative to the tasks folder
 
 
 def _text(value, limit: int) -> str | None:
@@ -65,6 +67,42 @@ def _folder(root: Path, key: str, mapped: dict, problems: list) -> Folder:
     return Folder(key, path, exists, real if exists else None)
 
 
+def _fields(given: dict, problems: list) -> dict[str, str]:
+    """The name in the files of each field the app knows. No two fields share one."""
+    fields = {}
+    for field in FIELDS:
+        if field in given:
+            other = _text(given[field], 60)
+            if other is None or ":" in other or other[0] in "#-":
+                problems.append(f"tasks.fields.{field} is not a field name, {field} is used.")
+            else:
+                fields[field] = other
+    for field in FIELDS:
+        if field not in fields:
+            fields[field] = field
+    for field in FIELDS:
+        if fields[field] != field and list(fields.values()).count(fields[field]) > 1:
+            problems.append(f"tasks.fields.{field} is used by another field, {field} is used.")
+            fields[field] = field
+    return {field: fields[field] for field in FIELDS}
+
+
+def _archive(root: Path, tasks: Folder, given: dict, problems: list) -> str:
+    if "archive" not in given:
+        return ARCHIVE
+    path = _text(given["archive"], 500)
+    try:
+        base = (root / tasks.path).resolve()
+        real = (base / path).resolve() if path else None
+        usable = path and not Path(path).is_absolute() and real.is_relative_to(root) and real != base
+    except (OSError, ValueError, RuntimeError):
+        usable = False
+    if not usable:
+        problems.append(f"tasks.archive is not a folder inside the workspace, {ARCHIVE} is used.")
+        return ARCHIVE
+    return path
+
+
 def load(root: Path) -> Settings:
     root = Path(root).resolve()
     data, damaged = store.read_settings(root)
@@ -77,18 +115,11 @@ def load(root: Path) -> Settings:
         name = given or name
     mapped = _group(data, "folders", problems)
     folders = {key: _folder(root, key, mapped, problems) for key in FOLDER_KEYS}
-    given = _group(_group(data, "tasks", problems), "fields", problems, "tasks.fields")
-    fields = {}
-    for field in FIELDS:
-        fields[field] = field
-        if field in given:
-            other = _text(given[field], 60)
-            if other is None or ":" in other:
-                problems.append(f"tasks.fields.{field} is not a field name, {field} is used.")
-            else:
-                fields[field] = other
+    tasks = _group(data, "tasks", problems)
+    fields = _fields(_group(tasks, "fields", problems, "tasks.fields"), problems)
+    archive = _archive(root, folders["tasks"], tasks, problems)
     look = theme.resolve(data.get("theme"))
-    return Settings(name, folders, fields, look, problems + look.problems)
+    return Settings(name, folders, fields, look, problems + look.problems, archive)
 
 
 def save_theme(root: Path, posted: dict) -> dict:

@@ -296,3 +296,22 @@ def test_nothing_leaves_this_computer():
 def test_the_server_has_only_the_agreed_runtime_packages():
     project = tomllib.loads((PACKAGE.parent / "pyproject.toml").read_text())["project"]
     assert sorted(d.split(">")[0] for d in project["dependencies"]) == ["starlette", "uvicorn"]
+
+
+def test_writes_stay_in_the_settings_tasks_and_archive_folders(client, garden):
+    """Rule 8 with tasks: everything a write call can do, and nothing else is touched."""
+    (garden / "notes").mkdir()
+    (garden / "notes" / "keep.md").write_text("---\ntitle: Keep\n---\n")
+    headers = {"X-Bregma-Token": client.token}
+
+    def send(method, path, body):
+        return client.request(method, f"/api/v1{path}", json=body, headers=headers)
+
+    task = send("POST", "/tasks", {"title": "Rake"}).json()["task"]
+    send("PUT", "/tasks/order", {"name": task["name"], "above": [], "before": None})
+    send("PUT", "/views", {"version": "default", "views": []})
+    send("PATCH", "/tasks/rake.md", {"version": task["version"], "set": {"status": "done"}})
+    assert send("PATCH", "/tasks/keep.md", {"version": "x", "set": {"title": "No"}}).status_code == 409
+    written = sorted(str(p.relative_to(garden)) for p in garden.rglob("*") if p.is_file())
+    assert written == [".bregma/order.json", ".bregma/views.json", "notes/keep.md", "tasks/archive/rake.md"]
+    assert (garden / "notes" / "keep.md").read_text() == "---\ntitle: Keep\n---\n"

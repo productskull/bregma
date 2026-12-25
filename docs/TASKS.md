@@ -113,6 +113,7 @@ The list as it is. The board shows one column at a time with the four names as t
 ## 6. Finishing, dropping, undoing
 
 - **Done** sets the status and `completed`, and moves the file to the archive folder (`archive` in the tasks folder, can be mapped). **Dropped** does the same with its own status. Nothing is ever deleted.
+- Setting a finished task to an open status moves it back.
 - If the archive already holds a file of that name, the new one gets `-2`.
 - Every change shows a line with **Undo** for 10 seconds. Undo puts the exact file back, if nobody has changed it since.
 

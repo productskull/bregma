@@ -17,11 +17,11 @@ from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, PlainTextResponse, Response
+from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Route
 
-from .. import store, workspace
-from . import api, signin
+from .. import store, tasks, workspace
+from . import api, signin, tasks_api
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 PAGES = ("/", "/tasks", "/settings")
@@ -258,6 +258,49 @@ def _api_error(request: Request, exc: api.ApiError) -> Response:
     return api.error(exc.status, exc.code, exc.message)
 
 
+def _task_routes() -> list[Route]:
+    def read(path: str, handler: Callable) -> Route:
+        return Route(f"/api/v1{path}", _signed_in_api(handler))
+
+    def write(method: str, path: str, handler: Callable) -> Route:
+        return Route(f"/api/v1{path}", _signed_in_api(handler, write=True), methods=[method])
+
+    return [
+        read("/tasks/summary", tasks_api.tasks_summary),
+        read("/tasks", tasks_api.task_list),
+        write("POST", "/tasks", tasks_api.task_create),
+        write("PUT", "/tasks/order", tasks_api.order_put),
+        read("/tasks/{name}", tasks_api.task_get),
+        write("PATCH", "/tasks/{name}", tasks_api.task_change),
+        write("POST", "/tasks/{name}/check", tasks_api.task_check),
+        write("POST", "/undo/{id}", tasks_api.undo),
+        read("/views", tasks_api.views_get),
+        write("PUT", "/views", tasks_api.views_put),
+    ]
+
+
+def _task_error(request: Request, exc: tasks.TaskError) -> Response:
+    words = str(exc)
+    if isinstance(exc, tasks.Changed):
+        body = {"error": {"code": "changed", "message": words}}
+        if request.url.path.startswith("/api/v1/tasks"):
+            body["task"] = exc.task.json(full=True) if exc.task else None
+        return JSONResponse(body, status_code=409)
+    for kind, status, code in (
+        (tasks.Missing, 404, "not_found"),
+        (tasks.Gone, 410, "gone"),
+        (tasks.Invalid, 422, "invalid"),
+        (tasks.NotEditable, 422, "invalid"),
+    ):
+        if isinstance(exc, kind):
+            return api.error(status, code, words)
+    raise exc
+
+
+def _damaged(request: Request, exc: store.Damaged) -> Response:
+    return api.error(409, "damaged", str(exc))
+
+
 def create_app(
     root: Path,
     *,
@@ -269,7 +312,7 @@ def create_app(
     root = Path(root).resolve()
     routes = [
         Route("/api/v1/bootstrap", _signed_in_api(api.bootstrap)),
-        Route("/api/v1/tasks/summary", _signed_in_api(api.tasks_summary)),
+        *_task_routes(),
         Route("/api/v1/theme", _signed_in_api(api.put_theme, write=True), methods=["PUT"]),
         Route("/login", login),
         Route("/hello", hello),
@@ -284,11 +327,17 @@ def create_app(
     app = Starlette(
         routes=routes,
         middleware=[Middleware(Checks, hosts=hosts)],
-        exception_handlers={HTTPException: _http_error, api.ApiError: _api_error},
+        exception_handlers={
+            HTTPException: _http_error,
+            api.ApiError: _api_error,
+            tasks.TaskError: _task_error,
+            store.Damaged: _damaged,
+        },
     )
     app.router.redirect_slashes = False
     app.state.root, app.state.port, app.state.web, app.state.today = root, port, Path(web), today
     app.state.secret = signin.Secret(store.state_dir(root))
     app.state.links = signin.Links(port)
+    app.state.undo = tasks.Journal()
     app.state.cookie = signin.cookie_name(root)
     return app

@@ -3,7 +3,7 @@ import os
 
 from conftest import TODAY, write_settings
 
-from bregma import tasks
+from bregma import tasks, workspace
 
 
 def add(garden, name, text):
@@ -18,9 +18,8 @@ def day(offset):
     return (TODAY + dt.timedelta(days=offset)).isoformat()
 
 
-def numbers(garden, fields=None):
-    names = fields or {"status": "status", "due": "due"}
-    return tasks.summary(garden, garden / "tasks", names, TODAY)
+def numbers(garden):
+    return tasks.summary(garden, workspace.load(garden), TODAY)
 
 
 def test_the_numbers_add_up_on_a_mixed_folder_with_boundary_days(client, garden):
@@ -123,10 +122,19 @@ def test_links_leading_outside_and_unreadable_files_are_skipped(garden, tmp_path
     assert got["unreadable"] == (4 if os.geteuid() else 3)
 
 
-def test_only_the_start_of_a_huge_file_is_read(garden):
+def test_only_the_start_of_a_file_over_2_mb_is_read(garden):
     add(garden, "big", "---\nstatus: open\n---\n" + "x" * 5_000_000)
-    add(garden, "late", "---\n" + "x: y\n" * 20_000 + "status: done\n---\n")
+    add(garden, "late", "---\n" + "x: y\n" * 20_000 + "status: done\n---\n" + "x" * 3_000_000)
     assert numbers(garden)["open"] == 2
+
+
+def test_untriaged_tasks_are_counted_on_their_own(client, garden):
+    task(garden, "new", priority="untriaged", due=day(-3), status="waiting")
+    task(garden, "odd", priority="untriaged", due="soon")
+    task(garden, "a", priority="critical")
+    got = client.get("/api/v1/tasks/summary").json()
+    keys = ("open", "untriaged", "overdue", "waiting", "bad_dates")
+    assert [got[k] for k in keys] == [1, 2, 0, 0, 0]
 
 
 def test_without_a_tasks_folder_every_number_is_zero(client, garden):

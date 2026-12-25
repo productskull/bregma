@@ -1,4 +1,4 @@
-"""`bregma open`, `bregma serve` and `bregma sign-out`."""
+"""`bregma open`, `bregma serve`, `bregma sign-out` and the commands of jobs."""
 
 import argparse
 import sys
@@ -7,6 +7,7 @@ import webbrowser
 from pathlib import Path
 
 from . import build, store, workspace
+from .jobs.mail import cli as mail
 from .server import app, launch, signin
 
 
@@ -48,7 +49,13 @@ def _parser() -> argparse.ArgumentParser:
             sub.add_argument("--port", type=_port, help="default 8800, then the next free one")
         if name == "open":
             sub.add_argument("--no-browser", action="store_true", help="only print the address")
+    _add_jobs(commands)
     return parser
+
+
+def _add_jobs(commands) -> None:
+    """Commands of jobs, where they are installed. Each sets `func`, which gives the exit code."""
+    mail.add_parser(commands)
 
 
 def _start(args) -> None:
@@ -83,6 +90,8 @@ def _start(args) -> None:
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
+        if func := getattr(args, "func", None):
+            return func(args)
         if args.command == "sign-out":
             root = _folder(args.folder)
             signin.rotate(store.state_dir(root))
