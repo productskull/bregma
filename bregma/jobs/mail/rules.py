@@ -18,9 +18,13 @@ CODE_IN_TEXT = [
     r"\byour (?:otp|one[- ]time password) is\s*:?\s*\d{4,8}\b",
     r"\b(?:bestätigungs|anmelde|sicherheits|einmal|verifizierungs|login-?)code"
     r"(?: lautet| ist)?\s*:?\s*\n?\s*\d{4,8}\b",
+]
+# Only with a code in the first lines: an announcement may explain how codes work.
+ENTER_CODE = [
     r"\b(?:use|enter|gib|geben sie) (?:this |the |den )?(?:following |folgenden )?code\b[^\n]{0,60}"
     r"(?:sign ?in|log ?in|anzumelden|einzuloggen|anmeldung)",
 ]
+A_CODE = r"(?<![\w.,/-])\d{4,8}(?![\w.,/-]?\d)"
 
 # These need a program as sender or a line that only a program writes.
 ACCOUNT_SUBJECT = [
@@ -92,7 +96,7 @@ def decide(mail: Mail, own: dict) -> tuple[str, str] | None:
         written = f"{mail.subject}\n{head}"
         if _any(SECURITY, written) and (program or _any(NOT_YOU, head)):
             return "security", "security notice"
-        if _any(CODE_IN_TEXT, written):
+        if _any(CODE_IN_TEXT, written) or (_any(ENTER_CODE, written) and re.search(A_CODE, head)):
             return "account", "sign-in code"
         automated = program or _any(PROGRAM_LINES, mail.body[:3000].replace("’", "'"))
         if automated and (_any(ACCOUNT_SUBJECT, mail.subject) or _any(ACCOUNT_TEXT, head)):

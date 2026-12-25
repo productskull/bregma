@@ -35,7 +35,7 @@ describe("app frame", () => {
     mockServer();
     await renderApp("/nowhere");
     expect(screen.getByRole("heading", { name: "Page not found" })).toBeTruthy();
-    expect(document.title).toBe("Page not found · Garden");
+    await waitFor(() => expect(document.title).toBe("Page not found · Garden"));
   });
 
   it("turns into the signed-out view on a 401 from any call", async () => {

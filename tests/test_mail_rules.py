@@ -30,6 +30,7 @@ def kind(*args, **kwargs):
         ("Sign-in", "Your sign-in code: 123456", PERSON),
         ("Dein Anmeldecode", "Dein Anmeldecode lautet 9921", PROGRAM),
         ("Ihr Bestätigungscode", "Bitte eingeben.", PROGRAM),
+        ("Garden portal", "Enter this code to sign in:\n481920", PROGRAM),
         ("Reset your password", "Click the link below to choose a new one.", PROGRAM),
         ("Passwort zurücksetzen", "Falls du das nicht warst, tue nichts.", "info@example.org"),
         ("Password reset", "If you didn't request this, ignore it.", "team@example.org"),
@@ -70,6 +71,7 @@ def test_security_notices_are_named(subject, body):
         ("Re: Reset your password", "Done, what next?", PROGRAM),
         ("Verify your email list", "Here are the addresses for the plant swap.", PERSON),
         ("Gate code", "The code for the garden gate is 4711.", PERSON),
+        ("Two steps from now on", "We send a code. Enter this code in the login window.", PROGRAM),
         ("Unusual activity", "I saw unusual activity in the beds, maybe voles.", PERSON),
     ],
 )

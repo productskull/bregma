@@ -1,5 +1,6 @@
 // The one Tasks page: views, the filter line, the list or board and the open task.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { useApp } from "../app/context";
 import type { TaskList, View } from "../api/taskTypes";
 import { PageHeading } from "../components/PageHeading";
@@ -44,6 +45,16 @@ export function TasksPage({ store, data, views, saved: all }: Props) {
   const shown = select(screen, tasks, finished, today);
   const board = screen.layout === "board" && screen.filters.focus !== "triage";
   const changed = !sameScreen(screen, saved);
+
+  // Opened without an address: nothing to triage is no reason to start on an empty page.
+  const [params] = useSearchParams();
+  const plain = useRef(params.size === 0);
+  useEffect(() => {
+    if (!plain.current) return;
+    plain.current = false;
+    const next = all[1];
+    if (screen.filters.focus === "triage" && shown.length === 0 && next) address.show(next, true);
+  });
 
   const close = () => {
     const name = openName;

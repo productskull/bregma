@@ -87,7 +87,9 @@ function Meta({ task }: { task: Task }) {
   }
   if (show.has("project") && task.project) add("project", task.project);
   if (show.has("person") && task.assignee.length) add("person", task.assignee.join(", "));
-  if (show.has("waiting_on") && task.waiting_on) add("waiting", `waiting on ${task.waiting_on}`);
+  if (show.has("waiting_on") && task.waiting_on) {
+    add("waiting", `waiting on ${task.waiting_on}`, "is-cut");
+  }
   if (show.has("checks") && task.checks.total) {
     add("checks", `${task.checks.done}/${task.checks.total} ticked`);
   }
@@ -95,7 +97,7 @@ function Meta({ task }: { task: Task }) {
   return (
     <span className="meta">
       {parts.map(({ key, text, tone }) => (
-        <span key={key} className={tone}>
+        <span key={key} className={tone} title={tone === "is-cut" ? text : undefined}>
           {text}
         </span>
       ))}
