@@ -4,7 +4,6 @@ import {
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
-  closestCorners,
   useDroppable,
   useSensor,
   useSensors,
@@ -22,6 +21,7 @@ import type { ReactNode } from "react";
 import type { Status, Task } from "../api/taskTypes";
 import { dropResult, type Cell } from "./changes";
 import { usePage } from "./context";
+import { dropTarget } from "./dropTarget";
 
 export const cellId = (group: string, column: Status | null = null) =>
   JSON.stringify([group, column]);
@@ -85,7 +85,7 @@ export function TaskDnd({ cells, tasks, group, onDragging, children }: Props) {
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCorners}
+      collisionDetection={dropTarget}
       accessibility={{
         announcements,
         screenReaderInstructions: {
