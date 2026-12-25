@@ -38,7 +38,7 @@ The key comes from `ANTHROPIC_API_KEY`. It is never written or printed.
 
 ## 3. One mail
 
-1. **Rules, no model.** Left out as `account`: sign-in codes, password resets, address confirmations. Left out as `newsletter`: `List-Unsubscribe` together with a sender that never writes personally, when headers are there. Rules are German and English, look at the subject and the first lines, and are narrow: when in doubt the mail goes on. A **security notice** (new sign-in, password was changed, unusual activity) is never a task but is reported by name. Then the person's own rules.
+1. **Rules, no model.** Left out as `account`: sign-in codes, password resets, address confirmations. Left out as `newsletter`: `List-Unsubscribe` together with a sender that never writes personally, when headers are there. Left out as `calendar`: invitations, changes and answers that a calendar program sent, because the calendar has them; a person who asks for a time is read as usual. Rules are German and English, look at the subject and the first lines, and are narrow: when in doubt the mail goes on. A **security notice** (new sign-in, password was changed, unusual activity) is never a task but is reported by name. Then the person's own rules.
 2. **Read.** One model call for each mail with up to 6,000 characters and the names of its attachments, quoted history cut off where it is clear. The answer has a fixed shape (structured output): `kind` (`action`, `info`, `none`), `title`, `summary`, `due` with `due_quote`, `references` (order, contract, case or invoice numbers), `project`.
 3. **Check.** `due_quote` must stand in the mail. The date must be real, not before the mail's day, and at most two years after it. If the quote itself holds a full date, both must agree. Otherwise no date, and the reason is kept. A reference number must stand in the mail. A project must be one that open tasks already use.
 4. **Match.** Candidates among open tasks and those finished in the last 30 days: same thread, same reference number, same sender with the same subject, or titles that share most of their words. At most 5. Days in a subject do not count when subjects are compared. With candidates, a second call decides: `same` (a repeat), `news` (tells something, asks for no step of its own) or `new` (another matter, or a step of its own within the same one), and which task it belongs to. **A mail can only be dropped as `same`** when thread, reference or sender with subject point to the task, not just a similar title, and when it holds no reference number the task does not know. A reply or a forward is never a repeat, because a person wrote it. Otherwise it counts as `news` or `new`. An action that matches a finished task always becomes a new one. **An attached invoice** is an action and a task of its own, whatever the model says, unless the mail says that it is paid or collected.
@@ -73,7 +73,7 @@ The task is written before its decision. If the run dies in between, the next on
   "created": [{"title": "", "filename": "", "from": "", "subject": "", "summary": "", "scheduled": ""}],
   "news": [{"title": "", "filename": "", "from": "", "subject": "", "summary": ""}],
   "informational": 3, "none": 2, "same": 1,
-  "left_out": {"account": 1, "newsletter": 4, "rule": 0},
+  "left_out": {"account": 1, "newsletter": 4, "calendar": 1, "rule": 0},
   "security": [{"from": "", "subject": ""}],
   "failed": 0, "needs_person": [{"from": "", "subject": "", "why": ""}],
   "tokens": {"in": 0, "out": 0}, "model": "claude-haiku-5-5"

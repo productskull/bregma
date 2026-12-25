@@ -39,7 +39,7 @@ def empty_report(model: str) -> dict:
         "informational": 0,
         "none": 0,
         "same": 0,
-        "left_out": {"account": 0, "newsletter": 0, "rule": 0},
+        "left_out": {"account": 0, "newsletter": 0, "calendar": 0, "rule": 0},
         "security": [],
         "failed": 0,
         "needs_person": [],

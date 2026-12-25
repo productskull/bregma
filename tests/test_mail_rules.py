@@ -100,3 +100,21 @@ def test_a_rule_with_both_keys_needs_both():
     own = {"leave_out": [{"from": "club", "subject": "digest", "why": ""}], "always_read": []}
     assert rules.decide(mail("Weekly digest", sender="club@example.org"), own) == ("rule", "your rule")
     assert rules.decide(mail("Annual meeting", sender="club@example.org"), own) is None
+
+
+@pytest.mark.parametrize(
+    "subject, files, expected",
+    [
+        ("Invitation: Hedge walk @ Fri Dec 11, 2026 2pm (robin@example.org)", [], "calendar"),
+        ("Updated invitation: Hedge walk @ Fri Dec 11, 2026", [], "calendar"),
+        ("Hedge walk", ["calendar.ics", "invite.ics"], "calendar"),
+        ("Invitation to the garden fair", [], None),
+        ("Einladung: Sommerfest im Garten", [], None),
+        ("Ihr Termin beim Gärtner", ["termin.ics"], None),
+    ],
+)
+def test_only_what_a_calendar_sent_is_left_out(subject, files, expected):
+    one = mail(subject, "Can you come?", PERSON)
+    one.attachments = files
+    found = rules.decide(one, NONE)
+    assert (found and found[0]) == expected

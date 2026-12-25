@@ -82,6 +82,18 @@ NOT_TO_PAY = [
 ]
 
 
+# Sent by a calendar, which already holds the event. A person asking for a time is not one of these.
+CALENDAR_SUBJECT = (
+    r"\s*(?:(?:updated |cancell?ed |aktualisierte |abgesagte )?(?:invitation|einladung|event|termin)"
+    r"|accepted|declined|tentative|zugesagt|abgelehnt|abgesagt)[^:\n]{0,20}:.*@.*\d{4}"
+)
+
+
+def from_calendar(mail: Mail) -> bool:
+    invite = any(name.casefold() == "invite.ics" for name in mail.attachments)
+    return invite or bool(re.match(CALENDAR_SUBJECT, mail.subject, re.IGNORECASE))
+
+
 def to_pay(mail: Mail, body: str) -> bool:
     """An invoice is attached and nothing in the mail says that it is settled."""
     if not any(re.search(INVOICE_FILE, name, re.IGNORECASE) for name in mail.attachments):
@@ -103,7 +115,8 @@ def _person_rule(entry: dict, mail: Mail) -> bool:
 
 
 def decide(mail: Mail, own: dict) -> tuple[str, str] | None:
-    """(kind, why) when the mail is left out; kind is security, account, newsletter or rule."""
+    """(kind, why) when the mail is left out; kind is security, account,
+    newsletter, calendar or rule."""
     if any(_person_rule(e, mail) for e in own["always_read"]):
         return None
     head = "\n".join([line for line in mail.body.splitlines() if line.strip()][:FIRST_LINES])[:800]
@@ -120,6 +133,8 @@ def decide(mail: Mail, own: dict) -> tuple[str, str] | None:
             return "account", "account mail"
     if "list-unsubscribe" in mail.headers and re.fullmatch(NEVER_PERSONAL, _local(mail.sender)):
         return "newsletter", "list mail from a sender that never writes personally"
+    if from_calendar(mail):
+        return "calendar", "calendar invitation"
     for entry in own["leave_out"]:
         if _person_rule(entry, mail):
             return "rule", entry["why"] or "your rule"
