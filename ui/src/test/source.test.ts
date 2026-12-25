@@ -27,6 +27,24 @@ describe("source", () => {
     expect(found(/dangerouslySetInnerHTML|innerHTML|\beval\s*\(|new Function/g)).toEqual([]);
   });
 
+  it("renders Markdown without raw HTML", () => {
+    expect(found(/rehype-raw|allowDangerousHtml|<img[\s>]/g)).toEqual([]);
+  });
+
+  it("uses libraries that add no style element, which the CSP would refuse", () => {
+    const libraries = ["core", "sortable", "utilities", "accessibility"];
+    const code = libraries.flatMap((name) => {
+      const dist = join(root, "node_modules/@dnd-kit", name, "dist");
+      return readdirSync(dist, { recursive: true, encoding: "utf8" })
+        .filter((file) => file.endsWith(".js"))
+        .map((file) => readFileSync(join(dist, file), "utf8"));
+    });
+    expect(code.length).toBeGreaterThan(0);
+    for (const text of code) {
+      expect(text).not.toMatch(/createElement\(\s*["']style["']|insertRule|innerHTML/);
+    }
+  });
+
   it("loads nothing from elsewhere", () => {
     // The SVG namespace is a name, nothing is fetched from it.
     expect(found(/https?:\/\/(?!www\.w3\.org\/2000\/svg)[^\s"')]*/g)).toEqual([]);

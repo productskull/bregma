@@ -32,7 +32,7 @@ function Summary({ summary }: { summary: TasksSummary }) {
   if (!summary.folder.exists) {
     return <p className="empty">No tasks folder found in this workspace.</p>;
   }
-  const { open, overdue, due_soon, waiting, due, bad_dates, unreadable } = summary;
+  const { open, overdue, due_soon, waiting, untriaged, due, bad_dates, unreadable } = summary;
   const bar = (label: string, value: number, critical = false) => ({
     label,
     value,
@@ -62,6 +62,11 @@ function Summary({ summary }: { summary: TasksSummary }) {
             ]}
           />
         </>
+      )}
+      {untriaged > 0 && (
+        <p className="triage-line">
+          <Link to="/tasks?view=triage&focus=triage">{untriaged} to triage</Link>
+        </p>
       )}
       {bad_dates > 0 && (
         <p className="note">

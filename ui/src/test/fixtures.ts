@@ -32,6 +32,7 @@ export const summary: TasksSummary = {
   overdue: 3,
   due_soon: 4,
   waiting: 2,
+  untriaged: 0,
   due: { overdue: 3, today: 1, week: 3, later: 5, none: 0 },
   bad_dates: 0,
   unreadable: 0,

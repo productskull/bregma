@@ -78,6 +78,20 @@ describe("Tasks overview card", () => {
     expect(await screen.findByText("No tasks folder found in this workspace.")).toBeTruthy();
   });
 
+  it("links to Triage when something waits there", async () => {
+    answer({ untriaged: 12 });
+    show();
+    const link = await screen.findByRole("link", { name: "12 to triage" });
+    expect(link.getAttribute("href")).toBe("/tasks?view=triage&focus=triage");
+  });
+
+  it("says nothing about triage at zero", async () => {
+    mockServer();
+    show();
+    await screen.findByRole("list");
+    expect(screen.queryByText(/to triage/)).toBeNull();
+  });
+
   it("counts dates and files it could not read", async () => {
     answer({ bad_dates: 2, unreadable: 1 });
     show();

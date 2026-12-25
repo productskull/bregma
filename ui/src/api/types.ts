@@ -36,6 +36,8 @@ export interface TasksSummary {
   overdue: number;
   due_soon: number;
   waiting: number;
+  /** Left out of all the other numbers. */
+  untriaged: number;
   due: { overdue: number; today: number; week: number; later: number; none: number };
   bad_dates: number;
   unreadable: number;

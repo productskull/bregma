@@ -31,12 +31,6 @@ describe("app frame", () => {
     expect(document.title).toBe("Settings · Garden");
   });
 
-  it("names the tasks folder on the Tasks page", async () => {
-    mockServer();
-    await renderApp("/tasks");
-    expect(screen.getByText("beds").parentElement?.textContent).toContain("Tasks are not built yet.");
-  });
-
   it("has a page for an unknown address", async () => {
     mockServer();
     await renderApp("/nowhere");

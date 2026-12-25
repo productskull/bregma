@@ -1,0 +1,26 @@
+import { createContext, useContext } from "react";
+import type { View } from "../api/taskTypes";
+import type { Act } from "./useActions";
+import type { TaskStore } from "./useTasks";
+
+/** What a row or card needs, without passing it through every level. */
+export interface PageState {
+  screen: View;
+  today: string;
+  projects: string[];
+  people: string[];
+  store: TaskStore;
+  act: Act;
+  openName: string | null;
+  open: (name: string) => void;
+  /** Dragging is replaced by More on a narrow screen. */
+  narrow: boolean;
+}
+
+export const PageContext = createContext<PageState | null>(null);
+
+export function usePage(): PageState {
+  const state = useContext(PageContext);
+  if (!state) throw new Error("usePage needs PageContext");
+  return state;
+}

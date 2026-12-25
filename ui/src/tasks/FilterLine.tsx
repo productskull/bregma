@@ -1,0 +1,154 @@
+// One line: search, filters, grouping, sort, layout, the fields shown. And "Changed".
+import type { RefObject } from "react";
+import type { Filters, Group, Lanes, ShowField, Sort, Task, View } from "../api/taskTypes";
+import { Popover } from "../components/Popover";
+import { FILTER_NAMES, FilterPicker, valueName, type FieldKey } from "./FilterPicker";
+import { NameForm } from "./ViewChips";
+
+const GROUPS: [Group, string][] = [
+  ["priority", "Priority"], ["status", "Status"], ["project", "Project"],
+  ["person", "Person"], ["due", "Due"], ["none", "None"],
+];
+const LANES: [Lanes, string][] = [
+  ["priority", "Priority"], ["project", "Project"], ["person", "Person"], ["none", "None"],
+];
+const SORTS: [Sort, string][] = [
+  ["order", "My order"], ["due", "Date"], ["title", "Title"], ["newest", "Newest"],
+];
+const SHOWN: [ShowField, string][] = [
+  ["status", "Status"], ["priority", "Priority"], ["due", "Date"], ["project", "Project"],
+  ["person", "Person"], ["waiting_on", "Waiting on"], ["checks", "Checkboxes"],
+];
+
+interface Props {
+  screen: View;
+  tasks: Task[];
+  changed: boolean;
+  full: boolean;
+  searchRef: RefObject<HTMLInputElement | null>;
+  onScreen: (screen: View, replace?: boolean) => void;
+  onSave: () => void;
+  onSaveAs: (name: string) => void;
+  onReset: () => void;
+}
+
+export function FilterLine(props: Props) {
+  const { screen, tasks, onScreen } = props;
+  const { filters } = screen;
+  const triage = filters.focus === "triage";
+  const board = screen.layout === "board" && !triage;
+  const filter = (patch: Partial<Filters>) =>
+    onScreen({ ...screen, filters: { ...filters, ...patch } });
+  const used = (Object.keys(FILTER_NAMES) as FieldKey[]).filter((field) =>
+    field === "focus" ? filters.focus !== null : filters[field].length > 0,
+  );
+  const words = (field: FieldKey) => {
+    const values: string[] = field === "focus" ? [filters.focus!] : filters[field];
+    return `${FILTER_NAMES[field]}: ${values.map((v) => valueName(field, v)).join(", ")}`;
+  };
+
+  return (
+    <div className="filter-area">
+      <div className="filter-line">
+        <input type="search" className="search" ref={props.searchRef} aria-label="Search"
+          placeholder="Search" maxLength={200} value={filters.text}
+          onChange={(e) =>
+            onScreen({ ...screen, filters: { ...filters, text: e.target.value } }, true)
+          } />
+        <Popover label="+ Filter">
+          {() => <FilterPicker filters={filters} tasks={tasks} onChange={filter} />}
+        </Popover>
+        {used.map((field) => (
+          <span key={field} className="filter-chip">
+            <Popover label={words(field)} className="filter-words">
+              {() => (
+                <FilterPicker filters={filters} tasks={tasks} start={field} onChange={filter} />
+              )}
+            </Popover>
+            <button type="button" className="filter-off" aria-label={`Remove filter ${words(field)}`}
+              onClick={() => filter(field === "focus" ? { focus: null } : { [field]: [] })}>
+              ×
+            </button>
+          </span>
+        ))}
+        <span className="filter-end">
+          <label className="pick">
+            <span>{board ? "Lanes" : "Group"}</span>
+            <select value={board ? screen.lanes : screen.group}
+              onChange={(e) =>
+                onScreen(
+                  board
+                    ? { ...screen, lanes: e.target.value as Lanes }
+                    : { ...screen, group: e.target.value as Group },
+                )
+              }>
+              {(board ? LANES : GROUPS).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="pick">
+            <span>Sort</span>
+            <select value={screen.sort}
+              onChange={(e) => onScreen({ ...screen, sort: e.target.value as Sort })}>
+              {SORTS.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+          {!triage && (
+            <span className="switch" role="group" aria-label="Layout">
+              {(["list", "board"] as const).map((layout) => (
+                <button key={layout} type="button" aria-pressed={screen.layout === layout}
+                  onClick={() => onScreen({ ...screen, layout })}>
+                  {layout === "list" ? "List" : "Board"}
+                </button>
+              ))}
+            </span>
+          )}
+          <Popover label="Show">
+            {() => (
+              <fieldset className="choices">
+                <legend>Fields on a task</legend>
+                {SHOWN.map(([value, label]) => (
+                  <label key={value} className="choice">
+                    <input type="checkbox" checked={screen.show.includes(value)}
+                      onChange={(e) =>
+                        onScreen({
+                          ...screen,
+                          show: e.target.checked
+                            ? [...screen.show, value]
+                            : screen.show.filter((other) => other !== value),
+                        })
+                      } />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+            )}
+          </Popover>
+        </span>
+      </div>
+      {props.changed && (
+        <div className="changed">
+          <span>Changed:</span>
+          <button type="button" className="link" onClick={props.onSave}>Save</button>
+          {!props.full && (
+            <Popover label="Save as new" className="link">
+              {(close) => (
+                <div className="menu">
+                  <NameForm action="Save view"
+                    onName={(name) => {
+                      close();
+                      props.onSaveAs(name);
+                    }} />
+                </div>
+              )}
+            </Popover>
+          )}
+          <button type="button" className="link" onClick={props.onReset}>Reset</button>
+        </div>
+      )}
+    </div>
+  );
+}

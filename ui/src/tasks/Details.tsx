@@ -1,0 +1,113 @@
+// The open task: its fields, its note and where it is.
+import { useEffect, useRef, useState } from "react";
+import type { Task } from "../api/taskTypes";
+import { usePage } from "./context";
+import { Fields, TextField } from "./Fields";
+import { agentText, dueText } from "./format";
+import { NoteSection } from "./NoteSection";
+import { useDetail } from "./useDetail";
+
+interface Props {
+  name: string;
+  /** The task as the list has it, which may be ahead of the file read for the note. */
+  listed: Task | undefined;
+  /** The tasks folder on disk, for the paths. */
+  folder: string;
+  onClose: () => void;
+}
+
+export function Details({ name, listed, folder, onClose }: Props) {
+  const { today, store, act, projects, people } = usePage();
+  const { detail, error, reload } = useDetail(name, listed?.version);
+  const task = listed ?? detail;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+
+  useEffect(() => {
+    heading.current?.focus();
+    setCopied(null);
+  }, [name]);
+
+  const finished = task?.status === "done" || task?.status === "dropped";
+  const path = `${folder}/${finished ? "archive/" : ""}${name}`;
+  const copy = (text: string, said: string) =>
+    navigator.clipboard.writeText(text).then(
+      () => setCopied(said),
+      () => setCopied("Could not copy."),
+    );
+
+  return (
+    <aside className="details" aria-label="Task details">
+      <div className="details-head">
+        <h2 tabIndex={-1} ref={heading}>{task?.title ?? "Task"}</h2>
+        <button type="button" className="btn" onClick={onClose}>Close</button>
+      </div>
+      {!task && !error && <p className="muted">Loading</p>}
+      {error && (
+        <div className="alert" role="alert">
+          <p>{error}</p>
+          <button type="button" className="btn" onClick={reload}>Try again</button>
+        </div>
+      )}
+      {task && (
+        <>
+          {!task.editable && (
+            <p className="alert">
+              This file's block has no end, so it can be read but not changed.
+            </p>
+          )}
+          <div className="controls is-wide" key={`title-${name}`}>
+            <TextField label="Title" value={task.title} disabled={!task.editable}
+              onSave={(title) => (title ? act(task, { title }) : undefined)} />
+          </div>
+          <Fields key={`fields-${name}`} task={task} projects={projects} people={people}
+            onSet={(set) => act(task, set)} />
+          {task.lifted_by === "due" && task.due && (
+            <p className="note">
+              Shown as Prioritized because of the date: {dueText(task.due, today)}.
+            </p>
+          )}
+          {[
+            ["status", task.status_raw],
+            ["priority", task.priority_raw],
+            ["date", task.due_raw],
+          ].map(
+            ([field, raw]) =>
+              raw && (
+                <p key={field} className="note">
+                  The file says {field} "{raw}". It stays until you change it.
+                </p>
+              ),
+          )}
+          {task.completed && <p className="note">Finished {task.completed}</p>}
+          {detail && detail.other.length > 0 && (
+            <dl className="kv">
+              {detail.other.map(({ key, value }) => (
+                <div key={key} className="kv-pair">
+                  <dt>{key}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {detail && (
+            <NoteSection key={`note-${name}`} task={task} detail={detail} store={store} reload={reload} />
+          )}
+          <div className="details-foot">
+            <code>{name}</code>
+            <div className="buttons">
+              <button type="button" className="btn" onClick={() => void copy(path, "Path copied.")}>
+                Copy path
+              </button>
+              <button type="button" className="btn"
+                onClick={() => void copy(agentText(task, path), "Copied for an agent.")}>
+                Copy for an agent
+              </button>
+            </div>
+            <p className="note" role="status">{copied}</p>
+          </div>
+        </>
+      )}
+    </aside>
+  );
+}

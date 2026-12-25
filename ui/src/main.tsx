@@ -6,6 +6,7 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/components.css";
+import "./styles/tasks.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
