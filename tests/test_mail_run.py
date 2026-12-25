@@ -58,7 +58,7 @@ def test_left_out_mails_cost_no_call(garden):
     garden.mail("Sale", "Cheap pots.", **{"from": "shop@example.net"})
     run, client = garden.run()
     assert client.calls == []
-    assert run.out["left_out"] == {"account": 1, "newsletter": 0, "rule": 1}
+    assert run.out["left_out"] == {"account": 1, "newsletter": 0, "calendar": 0, "rule": 1}
     assert run.out["security"][0]["subject"] == "Your password was changed"
 
 
