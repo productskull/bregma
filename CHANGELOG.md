@@ -2,6 +2,11 @@
 
 What changed for the person who uses it. Newest first.
 
+## 0.6.0 (25.12.2026)
+
+- **Status:** a second tab in Settings shows whether the jobs on another machine still run, which of them use an older Claude model, and when a sign-in ends. Home shows a card only when something needs you.
+- **`bregma status check`:** looks at the jobs of a machine every few minutes, writes only when something changed, and can send an alert that repeats once a day.
+
 ## 0.5.0 (25.12.2026)
 
 - **Setup:** `bregma setup FOLDER` makes a new or existing folder a workspace: folders, templates, a page of rules for agents and settings, in English or German. It shows what it will create first and never changes a file that is there.

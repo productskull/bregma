@@ -1,0 +1,19 @@
+/* The Status page, its Home card and the tabs in Settings. */
+.tabs{display:flex;gap:var(--s-5);margin:0 0 var(--s-5);border-bottom:var(--w-line) solid var(--border)}
+.tabs a{display:inline-flex;align-items:center;min-height:var(--h-control);padding:0 var(--s-2);color:var(--muted);text-decoration:none;font-weight:var(--w-strong)}
+.tabs a:hover{color:var(--text)}
+.tabs a[aria-current]{color:var(--text);box-shadow:inset 0 calc(-1 * var(--w-focus)) 0 var(--accent)}
+.settings h3{margin:var(--s-6) 0 var(--s-3);font:var(--w-head) var(--t-body) var(--font-body)}
+.settings .status-head{margin:0;font:var(--w-head) var(--t-page) var(--font-body);letter-spacing:normal;text-transform:none;color:var(--text)}
+.status-head+section>p:first-child{margin-top:var(--s-2)}
+.status-list,.status-problems,.status-lines{list-style:none;margin:0;padding:0}
+.status-list li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(var(--w-bar-name),auto);gap:var(--s-2) var(--s-5);align-items:center;min-height:var(--h-control);padding:var(--s-2) 0;border-top:var(--w-line) solid var(--border);overflow-wrap:anywhere}
+.status-end{grid-column:-2;text-align:right}
+.status-end.is-critical{color:var(--critical);font-weight:var(--w-strong)}
+.status-more summary{display:list-item;padding:var(--s-3) 0;border-top:var(--w-line) solid var(--border);color:var(--muted);cursor:pointer}
+.status-problems li{margin:0 0 var(--s-3);padding:var(--s-4) var(--s-5);background:var(--critical-soft);color:var(--critical);overflow-wrap:anywhere}
+.status-problems p{margin:var(--s-2) 0 0}
+.status-fix{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3)}
+.status-lines li{padding:var(--s-2) 0;color:var(--critical);overflow-wrap:anywhere}
+.card.is-short{min-height:0}
+@media (max-width:420px){.status-list li{grid-template-columns:minmax(0,1fr) auto}.status-list .status-end{grid-row:1;grid-column:2}}

@@ -22,10 +22,10 @@ from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, R
 from starlette.routing import Route
 
 from .. import store, sync, tasks, workspace
-from . import api, signin, sync_api, tasks_api
+from . import api, signin, status_api, sync_api, tasks_api
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-PAGES = ("/", "/tasks", "/settings")
+PAGES = ("/", "/tasks", "/settings", "/settings/status")
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
@@ -262,7 +262,7 @@ def _api_error(request: Request, exc: api.ApiError) -> Response:
     return api.error(exc.status, exc.code, exc.message)
 
 
-def _task_routes() -> list[Route]:
+def _workspace_routes() -> list[Route]:
     def read(path: str, handler: Callable) -> Route:
         return Route(f"/api/v1{path}", _signed_in_api(handler))
 
@@ -280,6 +280,7 @@ def _task_routes() -> list[Route]:
         write("POST", "/undo/{id}", tasks_api.undo),
         read("/views", tasks_api.views_get),
         write("PUT", "/views", tasks_api.views_put),
+        read("/status", status_api.state),
         read("/sync", sync_api.state),
         write("POST", "/sync", sync_api.start),
         write("POST", "/sync/answers", sync_api.answer),
@@ -319,7 +320,7 @@ def create_app(
     root = Path(root).resolve()
     routes = [
         Route("/api/v1/bootstrap", _signed_in_api(api.bootstrap)),
-        *_task_routes(),
+        *_workspace_routes(),
         Route("/api/v1/theme", _signed_in_api(api.put_theme, write=True), methods=["PUT"]),
         Route("/login", login),
         Route("/hello", hello),

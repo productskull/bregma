@@ -196,7 +196,7 @@ def test_pages_without_a_session_give_the_sign_in_page(anon):
 
 
 def test_pages_with_a_session_give_the_app_and_unknown_addresses_are_404(client):
-    for path in ("/", "/tasks", "/settings"):
+    for path in ("/", "/tasks", "/settings", "/settings/status"):
         assert client.get(path).status_code == 200
     answer = client.get("/nowhere")
     assert answer.status_code == 404 and answer.text.endswith("app shell")
@@ -317,7 +317,7 @@ def test_writes_stay_in_the_settings_tasks_and_archive_folders(client, garden):
     assert (garden / "notes" / "keep.md").read_text() == "---\ntitle: Keep\n---\n"
 
 
-def test_other_programs_are_started_in_two_places_only():
-    """Rule 11: the UI build, and git for the sync."""
+def test_other_programs_are_started_in_three_places_only():
+    """Rules 11 and 13: the UI build, git for the sync, and what the status check watches."""
     found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "subprocess" in p.read_text()}
-    assert found == {"build.py", "sync/git.py"}
+    assert found == {"build.py", "sync/git.py", "status/watch.py"}

@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.5.0. The state of each part is in section 2. Tasks, mail, status and setup have specs of their own: [TASKS.md](TASKS.md), [MAIL.md](MAIL.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md).
+Version 0.6.0. The state of each part is in section 2. Tasks, mail, status and setup have specs of their own: [TASKS.md](TASKS.md), [MAIL.md](MAIL.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md).
 
 ## 1. What it is
 
@@ -25,7 +25,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 | Mail to tasks | Built, 0.3.0. A set of examples to test changes against is missing ([MAIL.md](MAIL.md), section 8) |
 | Releases and deployment | Built, 0.3.0 |
 | Setup of a new workspace, in English and German | Built, 0.5.0 ([SETUP.md](SETUP.md)) |
-| Status page | Specified ([STATUS.md](STATUS.md)) |
+| Status page, watching jobs on another machine | Built, 0.6.0 ([STATUS.md](STATUS.md)) |
 | Tools | Designed (section 11) |
 
 Out, on purpose, until there is a reason: arranging cards in the browser, more than one workspace in one window, opening it from another device, plugins.
@@ -34,12 +34,13 @@ Out, on purpose, until there is a reason: arranging cards in the browser, more t
 
 ```
 bregma/
-  cli.py              open, serve, sign-out, setup, mail
+  cli.py              open, serve, sign-out, setup, mail, status
   workspace.py        the folder: name, known folders, settings
   store.py            safe reading and writing of .bregma/ files
   tasks/              the only place that reads and writes task files
   sync/               keeping two copies in step through git
   setup/              making a folder a workspace, and its templates
+  status/             watching jobs, sign-ins and models, and what the page says about them
   jobs/mail/          mail to tasks, for a machine that runs all the time
   theme.py            colours from one base hue (from v1)
   build.py            builds the UI when it is missing or older than its source
@@ -47,6 +48,7 @@ bregma/
     app.py            routes, static files, request checks, headers
     api.py            bootstrap, theme, the overview
     tasks_api.py      tasks, views, order, undo
+    status_api.py     what the reports say
     sync_api.py       the state of the sync, starting it, answers
     signin.py         cookie, sign-in links, form token (from v1)
     launch.py         start, find a running server, ports (from v1)
@@ -60,6 +62,7 @@ ui/
     components/       buttons, card, stat, bars, empty state, fields
     cards/            one file per Home card, plus index.ts
     pages/            Home, Tasks, Settings, NotFound
+    status/           the Status page
     tasks/            the Tasks page: views, filters, list, board, dragging, details
     styles/           tokens, base, shell, components
 tests/                server and job tests (pytest)
@@ -197,8 +200,9 @@ The server can read private files, so any web page or program that reaches it is
 8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The mail job also writes its decisions folder. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes and never changes an existing file apart from the settings; the server cannot start it. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
 10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used. A note is rendered from Markdown without raw HTML and without loading pictures; its links open in a new tab, `http` and `https` only.
-11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer.
+11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer. `bregma status check`, on a machine where someone sets it up, asks the Claude API for its list of models and sends nothing of the workspace. It also runs the alert command, if the person named one.
 12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server, `anthropic` only where the mail job runs.
+13. **The server runs no command from the settings.** The commands of the status check run only from `bregma status check`, as lists without a shell, with a time limit. No address of the API can start or change them.
 
 A program already running as you can read the same files without Bregma. This does not protect against that.
 
@@ -210,6 +214,7 @@ A program already running as you can read the same files without Bregma. This do
 | `bregma serve [folder]` | Starts the server only and prints a sign-in address |
 | `bregma sign-out [folder]` | Signs every browser out |
 | `bregma setup FOLDER` | Makes a new or existing folder a workspace ([SETUP.md](SETUP.md)) |
+| `bregma status check FOLDER --machine NAME` | Looks at the jobs of this machine once ([STATUS.md](STATUS.md)) |
 
 `open` and `serve` take `--port` (default 8800, then the next free one). `open` takes `--no-browser` and then only prints the address, which is how an agent opens it in a browser beside the chat. If a server for the folder already runs, both give a new sign-in address for it and exit.
 
@@ -224,7 +229,7 @@ Carried over from v1: OKLCH colours from one base hue checked for contrast, Geis
 - **Tasks overview.** Title "Tasks" linking to the Tasks page, four numbers, the bar chart. Horizontal bars in the order of time with the name on the left and the count at the end. Overdue is in the critical colour, the others in the accent colour. All zero is shown as "No open tasks". Without a tasks folder: "No tasks folder found in this workspace."
 - **States.** While loading, the card keeps its size. When a refresh fails, the last numbers stay and a line says so, with **Try again**. When the sign-in has ended, the page says how to sign in again.
 - **Tasks.** See [TASKS.md](TASKS.md), section 5.
-- **Settings.** The look: base colour with swatches, or a hue of your own, light or dark, density, zoom. A change saves and shows at once. Below: workspace name, path, version.
+- **Settings.** Two tabs, Look and Status. The look: base colour with swatches, or a hue of your own, light or dark, density, zoom. A change saves and shows at once. Below: workspace name, path, version.
 - **Reach.** Everything works by keyboard. Focus is visible and goes back to where it was when a dialog or menu closes. Controls have names. Text contrast is at least 4.5:1. Motion respects `prefers-reduced-motion`.
 
 ## 10. Done when
@@ -264,9 +269,8 @@ Written down now so the scaffold does not get in its way.
 
 ## 12. Next chunks
 
-1. The Status page ([STATUS.md](STATUS.md)).
-2. Tools, as in section 11.
-3. More ways in: notes and pasted text become untriaged tasks, as mail does.
-4. Context upkeep: an agent proposes updates to project and people pages.
+1. Tools, as in section 11.
+2. More ways in: notes and pasted text become untriaged tasks, as mail does.
+3. Context upkeep: an agent proposes updates to project and people pages.
 
 Each is used for about a week before the next one starts.

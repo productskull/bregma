@@ -39,7 +39,7 @@ export function Frame() {
         </div>
         <nav className="nav" aria-label="Main">
           {PLACES.map(({ to, label, foot }) => (
-            <NavLink key={to} to={to} end className={foot ? "nav-link nav-foot" : "nav-link"}>
+            <NavLink key={to} to={to} end={to === "/"} className={foot ? "nav-link nav-foot" : "nav-link"}>
               {label}
             </NavLink>
           ))}
@@ -51,6 +51,7 @@ export function Frame() {
             <Route path="/" element={<Home />} />
             <Route path="/tasks" element={<Tasks />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/settings/status" element={<Settings tab="status" />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>

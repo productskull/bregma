@@ -10,6 +10,7 @@ from . import build, store, workspace
 from .jobs.mail import cli as mail
 from .server import app, launch, signin
 from .setup import cli as setup
+from .status import cli as status
 
 
 class Stop(Exception):
@@ -58,6 +59,7 @@ def _parser() -> argparse.ArgumentParser:
 def _add_jobs(commands) -> None:
     """Commands of jobs, where they are installed. Each sets `func`, which gives the exit code."""
     mail.add_parser(commands)
+    status.add_parser(commands)
 
 
 def _start(args) -> None:

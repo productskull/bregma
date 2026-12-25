@@ -51,6 +51,7 @@ export function mockServer(handlers: Record<string, Handler> = {}) {
   const all: Record<string, Handler> = {
     "/bootstrap": () => json(bootstrap),
     "/tasks/summary": () => json(summary),
+    "/status": () => json({ version: "1.2.3", problems: [], machines: [] }),
     "/theme": (init) => json(JSON.parse(String(init.body))),
     ...handlers,
   };

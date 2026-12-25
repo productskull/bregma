@@ -1,6 +1,6 @@
 # Status: spec
 
-Version 1, 25.12.2026. **Not built yet.** Follows [SPEC.md](SPEC.md).
+Version 2, 25.12.2026. Built in 0.6.0. Follows [SPEC.md](SPEC.md).
 
 ## 1. What it is for
 
@@ -8,56 +8,85 @@ Jobs that run on another machine are easy to forget. This answers three question
 
 ## 2. How it travels
 
-The machine that runs the jobs writes one file into the workspace, `.bregma/status/<machine>.json`. It arrives with the same git sync as everything else. No port is opened, and the app never connects to that machine. The page therefore always says how old the report is.
+`bregma status check FOLDER --machine NAME` runs on the machine with the jobs, every 15 minutes, started by a schedule that exists already. It writes one file, `.bregma/status-NAME.json`, which arrives with the same git sync as everything else. No port is opened, and the app never connects to that machine.
 
-- One file for each machine, written only by that machine. The app itself adds nothing for the computer it runs on; it knows that directly.
-- `bregma status write` makes the file. It is started by a schedule that exists already, and at the end of `bregma mail run`.
-- No secrets, no mail text, no names of people. Error texts are cut to 200 characters.
+- **Check often, write rarely.** The file is written only when something changed (a state, a sign-in, a model, a version), and at the times in `report`, by default 08:15 and 20:15. Otherwise every check would become a commit.
+- So the page always says how old the report is. A report older than 26 hours is itself a problem.
+- Only that machine writes its file. What the check has to remember between runs is kept on that machine, not in the workspace.
+- No secrets, no mail text, no output of commands apart from one line. Texts are cut to 200 characters.
+
+## 3. Settings
+
+In `workspace.json`, for each machine. Nothing in a watched job has to change.
 
 ```json
-{
-  "schema": 1, "machine": "server", "written": "2026-12-25T18:00:00+01:00",
-  "app": {"version": "0.3.0", "commit": "abc1234"},
-  "jobs": [{
-    "id": "mail", "name": "Mail to tasks", "last_run": "2026-12-25T04:00:12+01:00", "ok": true,
-    "note": "", "expect_hours": 26, "models": ["claude-haiku-5-5"]
-  }],
-  "sign_ins": [{"name": "Claude Code", "ok": true, "until": "2027-01-22"}],
-  "models": {"checked": "2026-12-22", "available": [{"id": "claude-haiku-5-5", "name": "Claude Haiku 5.5", "released": "2026-10-07"}]}
-}
+"status": {"machines": {"server": {
+  "report": ["08:15", "20:15"],
+  "alert": ["python3", "scripts/post.py"],
+  "jobs": [
+    {"id": "water", "name": "Watering", "when": "0 7 * * *", "log": "logs/water.log", "done": "Watering complete"},
+    {"id": "copy", "name": "Copy", "when": "*/15 6-23 * * *", "file": "logs/copy.lock"},
+    {"id": "door", "name": "Door watch", "command": ["scripts/door.sh"], "fix": "ssh server restart-door"}
+  ],
+  "sign_ins": [{"name": "Claude", "command": ["claude", "auth", "status"], "ok": "loggedIn", "until": "loginExpiresAt"}],
+  "models": [{"name": "Watering", "job": "water", "in": "scripts/water.py", "find": "MODEL = \"(claude-[^\"]+)"}]
+}}}
 ```
 
-## 3. Which jobs
+**A job** is judged in one of three ways:
 
-- **Bregma's own** report themselves.
-- **Others** are listed in the settings of that machine's workspace under `status.watch`, each with a name, how often it should run, and how to see that it did: the age of a file, or a pattern in the last lines of a log. The models come from the lines the job logs (`model=...`) or are named in the entry. Nothing in the other job has to change.
-- **Long-running sessions** can be watched by a command that answers 0 or 1 and one line. It must recognise a sign-in menu as "signed out".
+| With | Fine when |
+|---|---|
+| `when`, `log`, `done` | A line that matches `done` was logged since the last time it was due |
+| `when`, `file` | The file was changed since the last time it was due |
+| `command` | It answers 0. Its first line is shown |
+
+- `when` is a cron line of five fields, in the machine's time. It works for weekly and monthly jobs too.
+- `grace` is how many minutes a job may take, 30 unless named. Until then the time before counts.
+- `failed` is a pattern for a line that means failure, `| ERROR |` or `| CRITICAL |` unless named. A failure after the last finishing line counts at once.
+- **The age of a log is never used for a log job.** Tests and other programs write into the same logs. `done` has to be a line that only a real run writes.
+- A command, also that of a sign-in, must fail in two checks in a row before it counts, so a nightly restart raises no alarm.
+- `fix` is a command the page offers to copy. The app never runs it.
+
+**Commands** are lists, never a shell line. They run in the workspace, for at most 30 seconds, and only from `bregma status check` in a terminal or a schedule. The web server never runs them and cannot change them.
+
+**A sign-in** is a command that answers JSON. `ok` and `until` name its fields. Nothing else of the answer is kept. It can have a `fix` too.
+
+**States:** Fine, Late (did not finish in time), Failed, Unknown (the settings are wrong or a file cannot be read). Unknown is never shown as fine.
 
 ## 4. Models
 
-- **Roles instead of names.** Settings hold `models: {"fast": "...", "writing": "..."}`. A job asks for a role. A job may name its own model when it has a reason, which then shows on the page.
-- **Newer version.** Once a week the machine asks the Claude API for its list of models. A model is behind when the list holds a newer one of the same family (Haiku, Sonnet, Opus, Fable) by release date. Families are never mixed, and nothing is hard-coded about versions.
-- **Going away.** A model in use that is no longer on the list is a problem, not a hint.
-- **Switching is a person's decision.** The page says what is newer. Before a switch the job is run on its saved examples with both models, and the page shows what came out differently, and the cost. Only then **Use it** writes the new name into the settings; it takes effect on the other machine after the next sync. **Not now** hides the hint until a still newer model appears.
-- Jobs without examples show "No examples to compare" and can only be switched in the settings file.
+- `models` says where a model's name is written: the file and a pattern for it. The page then shows what is really in use.
+- Once a day the check asks the Claude API for its list of models, if `ANTHROPIC_API_KEY` is set. The API says for each model which line it belongs to (such as Haiku or Sonnet), when it was released, and whether and when it retires. Nothing of this is guessed from the name.
+- A model is behind when an active one of the same line was released later.
+- A model in use that is retired, or retires within 30 days, is a problem and not a hint. So is one the API does not know.
+- If the list cannot be fetched, the last one stays, with its date.
+- **Switching is done by a person, outside the page.** The page only says what is newer. Roles instead of names, comparing two models and a button to switch wait until more jobs keep their model in the settings.
 
 ## 5. The page
 
 In Settings, as the second tab: **Look**, **Status**. The menu stays as it is.
 
-- One line on top: "All fine, as of 2 hours ago" or "3 things to look at".
-- A table for each machine: job, last run, result, model, newest model, state in one word (Fine, Late, Failed, Update).
-- Below: app version here and there, sign-ins with the day they end.
-- A report older than 26 hours is itself a problem: "Nothing heard from server since Tuesday."
+- One line on top: "All fine" or "2 things to look at", and how old the report is.
+- The problems, each with what is wrong, since when, and **Copy the command** when there is one.
+- **Jobs:** name, last run, model, state. Those with a problem first, then five more, the rest folded.
+- **Newer models:** only when there are any.
+- **Sign-ins and versions:** the day a sign-in ends, the app's version here and there.
+- Opening the page syncs first when sync is on, as the Tasks page does.
+- Without machines in the settings and without a report, the page says so in one line.
 
-**On Home** a card shows only when something needs the person, with at most three lines: failed or late jobs, a sign-in that has ended or ends within 7 days, a model that went away. A newer model alone does not bring up the card; it only shows on the page.
+**On Home** a card comes first when something needs the person, with at most three lines: a late, failed or unknown job, a sign-in that has ended or ends within 14 days, a model that is retired or soon will be, a report that is too old. A newer model alone does not bring up the card.
 
-## 6. API
+## 6. Alerts
 
-`GET /api/v1/status` answers what the files say plus what the server worked out (`state`, `newest`, `problems`). `POST /api/v1/status/models` with a job or role and a model id from the list writes the settings. Files that cannot be read show as a problem and are never shown as fine.
+A page cannot reach anyone while it is closed. With `alert` set, that command gets the text on its standard input when the problems change, when all is fine again, and once a day while a problem stays. Without it nothing is sent. If the command fails, it is tried again at the next check.
 
-## 7. Done when
+## 7. API
+
+`GET /api/v1/status` answers what the files say plus what the server worked out (problems, newer models, age). There is nothing to write. A file that cannot be read shows as a problem and never as fine.
+
+## 8. Done when
 
 1. A job that has not run, a job that failed, a signed-out session, an old model and a missing report each show as such, with tests.
 2. A watched job needs no change in its own code.
-3. The page was checked against a real server by stopping one job on purpose, in a copy.
+3. It was tried on a copy of a real machine's logs, with one job stopped on purpose.

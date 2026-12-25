@@ -1,13 +1,29 @@
+import { NavLink } from "react-router";
 import { useApp } from "../app/context";
 import { PageHeading } from "../components/PageHeading";
+import { StatusPage } from "../status/StatusPage";
 import { ThemeForm } from "./ThemeForm";
 
-export function Settings() {
-  const { boot } = useApp();
-  const { workspace, app, problems } = boot;
+export function Settings({ tab = "look" }: { tab?: "look" | "status" }) {
   return (
     <div className="settings">
       <PageHeading title="Settings" />
+      <nav className="tabs" aria-label="Settings">
+        <NavLink to="/settings" end>
+          Look
+        </NavLink>
+        <NavLink to="/settings/status">Status</NavLink>
+      </nav>
+      {tab === "status" ? <StatusPage /> : <Look />}
+    </div>
+  );
+}
+
+function Look() {
+  const { boot } = useApp();
+  const { workspace, app, problems } = boot;
+  return (
+    <>
       <ThemeForm />
       <h2>Workspace</h2>
       <dl className="kv">
@@ -40,6 +56,6 @@ export function Settings() {
           ))}
         </>
       )}
-    </div>
+    </>
   );
 }

@@ -32,7 +32,7 @@ Your files use other names for things? Say so in `.bregma/workspace.json`, see [
 | [docs/TASKS.md](docs/TASKS.md) | Tasks: fields, page, views, writing files |
 | [docs/MAIL.md](docs/MAIL.md) | Mail to tasks |
 | [docs/SETUP.md](docs/SETUP.md) | Setting up a new workspace, its folders and templates |
-| [docs/STATUS.md](docs/STATUS.md) | Watching jobs on another machine (not built yet) |
+| [docs/STATUS.md](docs/STATUS.md) | Watching jobs, sign-ins and models on another machine |
 | [docs/RELEASING.md](docs/RELEASING.md) | Versions, deployment, replacing an older system |
 | [AGENTS.md](AGENTS.md) | Rules for anyone who changes the code |
 
