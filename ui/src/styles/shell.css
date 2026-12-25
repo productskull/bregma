@@ -1,0 +1,24 @@
+/* Frame: accent line, sidebar from 720 px, top bar and bottom bar below. */
+.accent-line{position:fixed;top:0;left:0;right:0;height:var(--h-line);background:var(--accent);z-index:4}
+.skip:not(:focus){position:absolute;width:var(--w-line);height:var(--w-line);overflow:hidden;clip-path:inset(50%)}
+.skip:focus{position:fixed;top:var(--s-4);left:var(--s-4);z-index:5;padding:var(--s-3) var(--s-4);background:var(--surface);color:var(--text);border:var(--w-line) solid var(--border)}
+.sidebar{position:fixed;top:var(--h-line);bottom:0;left:0;width:var(--w-nav);display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-4);background:var(--nav-bg);border-right:var(--w-line) solid var(--border);overflow-y:auto;z-index:1}
+.mark{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3);font-weight:var(--w-head)}
+.mark-square{flex:0 0 auto;width:var(--h-mark);height:var(--h-mark);background:var(--accent)}
+.mark-name{overflow-wrap:anywhere;min-width:0}
+.nav{display:flex;flex-direction:column;flex:1 0 auto;gap:var(--s-1)}
+.nav-link{display:flex;align-items:center;min-height:var(--h-control);padding:var(--s-2) var(--s-3);color:var(--text);text-decoration:none;font-weight:var(--w-strong);transition:background-color var(--ease)}
+.nav-link:hover{background:var(--surface-2)}
+.nav-link[aria-current]{background:var(--nav-active-bg);color:var(--nav-active-fg);font-weight:var(--w-head)}
+.nav-foot{margin-top:auto}
+.column{margin-left:var(--w-nav);min-width:0}
+main{padding:var(--s-6)}
+.plain{padding:var(--s-6);max-width:var(--w-read)}
+@media (max-width:719px){
+.sidebar{position:sticky;bottom:auto;width:auto;flex-direction:row;align-items:center;min-height:var(--h-bar);padding:0 var(--s-4);border-right:0;border-bottom:var(--w-line) solid var(--border);background:var(--surface);overflow:visible;z-index:3}
+.nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;min-height:var(--h-tabs);background:var(--nav-bg);border-top:var(--w-line) solid var(--border)}
+.nav-link{justify-content:center;min-height:var(--h-tabs)}
+.nav-foot{margin-top:0}
+.column{margin-left:0;padding-bottom:var(--h-tabs)}
+main,.plain{padding:var(--s-4)}
+}

@@ -1,0 +1,100 @@
+"""`bregma open`, `bregma serve` and `bregma sign-out`."""
+
+import argparse
+import sys
+import threading
+import webbrowser
+from pathlib import Path
+
+from . import build, store, workspace
+from .server import app, launch, signin
+
+
+class Stop(Exception):
+    def __init__(self, message: str, code: int = 1):
+        super().__init__(message)
+        self.code = code
+
+
+def _folder(given: str | None) -> Path:
+    path = Path(given).expanduser() if given is not None else store.last_workspace()
+    if path is None:
+        raise Stop("no folder given and none remembered. Run: bregma open <folder>", 2)
+    if not path.exists():
+        raise Stop(f"{path} does not exist.", 2)
+    if not path.is_dir():
+        raise Stop(f"{path} is not a folder.", 2)
+    return path.resolve()
+
+
+def _port(text: str) -> int:
+    port = int(text)
+    if not 0 < port < 65536:
+        raise ValueError
+    return port
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="bregma", description="A web home for a folder of plain files.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name, words in (
+        ("open", "start the server if needed and open the browser, signed in"),
+        ("serve", "start the server only and print a sign-in address"),
+        ("sign-out", "sign every browser out"),
+    ):
+        sub = commands.add_parser(name, help=words, description=words)
+        sub.add_argument("folder", nargs="?", help="the workspace; default: the last one")
+        if name != "sign-out":
+            sub.add_argument("--port", type=_port, help="default 8800, then the next free one")
+        if name == "open":
+            sub.add_argument("--no-browser", action="store_true", help="only print the address")
+    return parser
+
+
+def _start(args) -> None:
+    root = _folder(args.folder)
+    browser = args.command == "open" and not args.no_browser
+
+    def show(url: str) -> None:
+        print(url, flush=True)
+        if browser:
+            # its own thread: a slow browser must not hold up the server that has to answer it
+            threading.Thread(target=webbrowser.open, args=(url,)).start()
+
+    state = store.state_dir(root)
+    live = launch.running(state)
+    if live:
+        store.remember(root)
+        show(launch.link(state, live))
+        return
+    build.ensure()
+    sock = launch.bind(args.port)
+    port = sock.getsockname()[1]
+    web = app.create_app(root, port=port)
+    store.remember(root)
+
+    def ready() -> None:
+        print(f"Bregma for {workspace.load(root).name}. Local only, stop with Ctrl-C.", flush=True)
+        show(launch.link(state, {"port": port, "server": web.state.links.server}))
+
+    launch.run(state, web, sock, ready)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    try:
+        if args.command == "sign-out":
+            root = _folder(args.folder)
+            signin.rotate(store.state_dir(root))
+            print("Every browser is signed out.")
+        else:
+            _start(args)
+    except KeyboardInterrupt:
+        return 0
+    except Stop as err:
+        print(f"bregma: {err}", file=sys.stderr)
+        return err.code
+    except (build.BuildError, store.Damaged, OSError) as err:
+        print(f"bregma: {err}", file=sys.stderr)
+        return 1
+    return 0

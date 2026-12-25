@@ -83,7 +83,7 @@ UI tests sit next to what they test (`*.test.tsx`, Vitest).
 
 A card is one React component in `ui/src/cards/`, listed in `cards/index.ts` in the order it shows. What it needs from the server is one read-only address. **Adding a card** is those two things and nothing else. Arranging cards in the browser comes when there are enough of them to arrange.
 
-**Task files.** Every `*.md` directly in the tasks folder is a task; subfolders (such as an archive) are not read. The fields come from the block between `---` lines at the top, one `key: value` per line. It is read line by line, not as full YAML, because titles with a colon are common in hand-written files. Quotes around a value are removed, nested values are ignored.
+**Task files.** Every `*.md` directly in the tasks folder that starts with a `---` block is a task. Other files (a README) and subfolders (an archive) are not read. The fields come from the block between `---` lines at the top, one `key: value` per line. It is read line by line, not as full YAML, because titles with a colon are common in hand-written files. Quotes around a value are removed, nested values are ignored.
 
 | Field | Default name | Meaning |
 |---|---|---|
@@ -94,8 +94,8 @@ The names in the files can differ: `tasks.fields` in the settings maps them.
 
 **What the card shows**, all about open tasks:
 - Four numbers: Open, Overdue, Due in 7 days (today included), Waiting.
-- One bar chart, "When open tasks are due": Overdue, Today, Next 7 days, Later, No date. Each open task is in exactly one bar. A waiting task is counted by its date like any other.
-- "Next 7 days" in the chart leaves out today, which has its own bar. So Due in 7 days is Today plus Next 7 days.
+- One bar chart, "When open tasks are due": Overdue, Today, Next 6 days, Later, No date. Each open task is in exactly one bar. A waiting task is counted by its date like any other.
+- "Next 6 days" in the chart starts tomorrow. So Due in 7 days is Today plus Next 6 days, and covers seven days: today and the six after it.
 - A date that cannot be read counts as No date, and the card says how many there are.
 - A file that cannot be read is skipped, and the card says how many.
 
@@ -161,7 +161,7 @@ All under `/api/v1`, JSON in UTF-8. Every call needs the sign-in cookie. Every `
 | 422 | `invalid` | A value breaks a rule. The message names it |
 | 500 | `failed` | Anything else. No details in the answer |
 
-Other addresses: `/`, `/tasks` and `/settings` give `index.html` when signed in, otherwise `signed-out.html` with 401. `/login?token=...`, `/hello`, `/theme.css`, `/assets/...` and `/fonts/...` need no sign-in. An unknown address gives `index.html` with 404 when signed in; the UI shows "Page not found".
+Other addresses: `/`, `/tasks` and `/settings` give `index.html` when signed in, otherwise `signed-out.html` with 401. `/login?token=...`, `/hello`, `/theme.css`, `/signed-out.css`, `/favicon.svg`, `/assets/...` and `/fonts/...` need no sign-in. An unknown address gives `index.html` with 404 when signed in; the UI shows "Page not found".
 
 `/theme.css` holds the colour variables, the zoom and nothing personal. Density is set by the UI as `data-density` on `<html>`.
 

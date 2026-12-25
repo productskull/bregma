@@ -1,0 +1,60 @@
+import { useEffect, useRef } from "react";
+import { NavLink, Route, Routes, useLocation } from "react-router";
+import { Home } from "../pages/Home";
+import { NotFound } from "../pages/NotFound";
+import { Settings } from "../pages/Settings";
+import { Tasks } from "../pages/Tasks";
+import { useApp } from "./context";
+
+const PLACES = [
+  { to: "/", label: "Home" },
+  { to: "/tasks", label: "Tasks" },
+  { to: "/settings", label: "Settings", foot: true },
+];
+
+/** Puts the focus on the new page's heading after a navigation, not on first load. */
+function useFocusOnNavigation() {
+  const { pathname } = useLocation();
+  const previous = useRef(pathname);
+  useEffect(() => {
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    document.querySelector<HTMLElement>("main h1")?.focus();
+  }, [pathname]);
+}
+
+export function Frame() {
+  const { boot } = useApp();
+  useFocusOnNavigation();
+  return (
+    <>
+      <div className="accent-line" />
+      <a className="skip" href="#main">
+        Skip to the page
+      </a>
+      <header className="sidebar">
+        <div className="mark">
+          <span className="mark-square" aria-hidden="true" />
+          <span className="mark-name">{boot.workspace.name}</span>
+        </div>
+        <nav className="nav" aria-label="Main">
+          {PLACES.map(({ to, label, foot }) => (
+            <NavLink key={to} to={to} end className={foot ? "nav-link nav-foot" : "nav-link"}>
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+      </header>
+      <div className="column">
+        <main id="main" tabIndex={-1}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/tasks" element={<Tasks />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+      </div>
+    </>
+  );
+}
