@@ -88,7 +88,8 @@ def test_an_attached_invoice_is_always_a_task_of_its_own(garden):
     garden.mail("Hedge delivery")
     garden.run(read_answer(title="Receive the hedge"))
     garden.mail("Hedge delivery", "Your invoice is attached.", attachment_names=["Rechnung_118.pdf"])
-    garden.run(read_answer(kind="info", title="File invoice 118"), match_answer("news", 1))
+    _, client = garden.run(read_answer(kind="info", title="File invoice 118"), match_answer("news", 1))
+    assert client.calls[0]["messages"][0]["content"].endswith("check and pay it.")
     assert garden.decisions()[-1]["outcome"] == "task"
     garden.mail("Water", "Der Betrag wird per Lastschrift eingezogen.", attachment_names=["Rechnung_9.pdf"])
     garden.run(read_answer(kind="info", title="Water invoice"))

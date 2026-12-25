@@ -86,13 +86,13 @@ class Pipeline:
     def _handle(self, mail: Mail, result: Result) -> None:
         body = own_words(mail.subject, mail.body)
         projects = self.board.projects()
+        invoice = rules.to_pay(mail, body)
         answer = self._ask(
             result,
             prompts.read_system(self.config.reader),
-            prompts.read_user(mail, body, projects),
+            prompts.read_user(mail, body, projects, invoice),
             prompts.READ_SCHEMA,
         )
-        invoice = rules.to_pay(mail, body)
         kind = "action" if invoice else answer["kind"]
         result.title = clean(answer["title"], TITLE_LIMIT) or clean(mail.subject, TITLE_LIMIT) or "Mail"
         result.summary = clean(answer["summary"], SUMMARY_LIMIT)

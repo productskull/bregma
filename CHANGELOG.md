@@ -2,6 +2,10 @@
 
 What changed for the person who uses it. Newest first.
 
+## 0.3.1 (25.12.2026)
+
+- **Mail to tasks:** an attached invoice gets a title that says to pay it, not to file it.
+
 ## 0.3.0 (25.12.2026)
 
 First version that runs jobs on another machine.

@@ -85,9 +85,16 @@ def _mail(sender: str, day: dt.date, subject: str, body: str, attachments: list[
     return _marked("MAIL", text)
 
 
-def read_user(mail: Mail, body: str, projects: list[str]) -> str:
+# Said outside the marks: code found it, not the email.
+INVOICE = (
+    "\n\nAn invoice is attached and the email does not say that it is paid: an action, check and pay it."
+)
+
+
+def read_user(mail: Mail, body: str, projects: list[str], invoice: bool = False) -> str:
     listed = ", ".join(projects) or "(none)"
-    return f"Projects: {listed}\n\n{_mail(mail.sender, mail.day, mail.subject, body, mail.attachments)}"
+    text = _mail(mail.sender, mail.day, mail.subject, body, mail.attachments)
+    return f"Projects: {listed}\n\n{text}{INVOICE if invoice else ''}"
 
 
 def match_user(title: str, summary: str, mail: Mail, tasks: list[str]) -> str:
