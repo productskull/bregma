@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## 0.5.0 (not released yet)
+## 0.5.0 (25.12.2026)
 
 - **Setup:** `bregma setup FOLDER` makes a new or existing folder a workspace: folders, templates, a page of rules for agents and settings, in English or German. It shows what it will create first and never changes a file that is there.
 
