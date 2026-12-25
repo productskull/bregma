@@ -16,7 +16,7 @@ describe("app frame", () => {
   it("titles the page and marks the current place", async () => {
     mockServer();
     await renderApp("/");
-    expect(document.title).toBe("Home · Garden");
+    await waitFor(() => expect(document.title).toBe("Home · Garden"));
     expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
     expect(document.activeElement).toBe(document.body);
     expect(screen.getByRole("link", { name: "Skip to the page" })).toBeTruthy();
