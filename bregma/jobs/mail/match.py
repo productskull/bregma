@@ -23,6 +23,7 @@ class Candidate:
     title: str
     finished: bool
     note: str
+    sure: bool = True  # false when only the titles are alike
 
 
 class Board:
@@ -103,4 +104,6 @@ def candidates(
         if score:
             ranked.append((score, task, finished))
     ranked.sort(key=lambda r: -r[0])
-    return [Candidate(t.name, t.title, finished, board.note(t)) for _, t, finished in ranked[:MOST]]
+    return [
+        Candidate(t.name, t.title, finished, board.note(t), score > 1) for score, t, finished in ranked[:MOST]
+    ]

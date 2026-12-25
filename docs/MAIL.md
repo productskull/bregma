@@ -17,7 +17,7 @@ In `.bregma/workspace.json`:
 }}
 ```
 
-- `source`: a folder with one JSON file per mail, in subfolders named `YYYY-MM-DD`. Keys: `message_id`, `date`, `from`, `to`, `subject`, `body_text`, and if there `in_reply_to`, `references`, `headers`. Unknown keys are ignored.
+- `source`: a folder with one JSON file per mail, in subfolders named `YYYY-MM-DD`. Keys: `message_id`, `date`, `from`, `to`, `subject`, `body_text`, and if there `attachment_names`, `in_reply_to`, `references`, `headers`. Unknown keys are ignored.
 - `prices`: `{"in", "out"}` for a million tokens, optional. With it the replay's report names the cost.
 - `start` is required, except for a replay. Older mails are never touched.
 - `source` and `decisions` must stay inside the workspace.
@@ -39,11 +39,11 @@ The key comes from `ANTHROPIC_API_KEY`. It is never written or printed.
 ## 3. One mail
 
 1. **Rules, no model.** Left out as `account`: sign-in codes, password resets, address confirmations. Left out as `newsletter`: `List-Unsubscribe` together with a sender that never writes personally, when headers are there. Rules are German and English, look at the subject and the first lines, and are narrow: when in doubt the mail goes on. A **security notice** (new sign-in, password was changed, unusual activity) is never a task but is reported by name. Then the person's own rules.
-2. **Read.** One model call for each mail with up to 6,000 characters, quoted history cut off where it is clear. The answer has a fixed shape (structured output): `kind` (`action`, `info`, `none`), `title`, `summary`, `due` with `due_quote`, `references` (order, contract, case or invoice numbers), `project`.
+2. **Read.** One model call for each mail with up to 6,000 characters and the names of its attachments, quoted history cut off where it is clear. The answer has a fixed shape (structured output): `kind` (`action`, `info`, `none`), `title`, `summary`, `due` with `due_quote`, `references` (order, contract, case or invoice numbers), `project`.
 3. **Check.** `due_quote` must stand in the mail. The date must be real, not before the mail's day, and at most two years after it. If the quote itself holds a full date, both must agree. Otherwise no date, and the reason is kept. A reference number must stand in the mail. A project must be one that open tasks already use.
-4. **Match.** Candidates among open tasks and those finished in the last 30 days: same thread, same reference number, same sender with the same subject, or titles that share most of their words. At most 5. With candidates, a second call decides: `same`, `news` or `new`, and which one.
+4. **Match.** Candidates among open tasks and those finished in the last 30 days: same thread, same reference number, same sender with the same subject, or titles that share most of their words. At most 5. Days in a subject do not count when subjects are compared. With candidates, a second call decides: `same` (a repeat), `news` (tells something, asks for no step of its own) or `new` (another matter, or a step of its own within the same one), and which task it belongs to. **A mail can only be dropped as `same`** when thread, reference or sender with subject point to the task, not just a similar title, and when it holds no reference number the task does not know. Otherwise it counts as `news` or `new`.
 5. **Write.**
-   - `new`: a task with `priority: untriaged`, the date if there is one, and a note with sender, subject, summary and the words behind the date.
+   - `new`: a task with `priority: untriaged`, the date if there is one, and a note naming the task it belongs to, if any, with sender, subject, summary and the words behind the date.
    - `news` on an open task: a dated line at the end of its note. No field changes. On a finished task: a new task whose note names the finished one.
    - `same`: nothing.
 6. **Record** the decision.

@@ -20,6 +20,7 @@ class Mail:
     body: str
     reply_to_ids: list[str] = field(default_factory=list)
     headers: dict[str, str] = field(default_factory=dict)
+    attachments: list[str] = field(default_factory=list)
 
 
 def _date(value, folder: dt.date) -> tuple[dt.datetime, dt.date]:
@@ -42,6 +43,10 @@ def _ids(value) -> list[str]:
     if isinstance(value, str):
         value = value.split()
     return [v.strip() for v in value if isinstance(v, str) and v.strip()] if isinstance(value, list) else []
+
+
+def _names(value) -> list[str]:
+    return [v for v in value if isinstance(v, str) and v.strip()][:20] if isinstance(value, list) else []
 
 
 def _headers(value) -> dict[str, str]:
@@ -77,6 +82,7 @@ def parse(raw: bytes, folder: dt.date) -> Mail:
         body=text["body_text"],
         reply_to_ids=_ids(data.get("in_reply_to")) + _ids(data.get("references")),
         headers=_headers(data.get("headers")),
+        attachments=_names(data.get("attachment_names")),
     )
 
 

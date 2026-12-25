@@ -80,7 +80,7 @@ class Pipeline:
         answer = self._ask(
             result,
             prompts.read_system(self.config.reader),
-            prompts.read_user(mail.sender, mail.day, mail.subject, body, projects),
+            prompts.read_user(mail, body, projects),
             prompts.READ_SCHEMA,
         )
         kind = answer["kind"]
@@ -103,17 +103,22 @@ class Pipeline:
         found = candidates(self.board, self.decisions, mail, result.title, result.references)
         result.candidates = [c.name for c in found]
         match, decision = self._match(mail, result, found) if found else (None, "new")
-        if decision == "same":
+        if decision == "same" and self._repeats(result, match):
             result.outcome, result.task = "same", match.name
-        elif decision == "news" and not match.finished and self._append(mail, result, match):
+        elif decision in ("same", "news") and not match.finished and self._append(mail, result, match):
             result.outcome, result.task = "news", match.name
         elif kind == "info":
             result.outcome = "info"
-            if decision == "news":
-                result.task, result.reason = "", f"nothing asked, about {match.name}"
+            if match:
+                result.reason = f"nothing asked, about {match.name}"
         else:
-            follows = match if decision == "news" else None
-            self._create(mail, result, project, follows)
+            self._create(mail, result, project, match)
+
+    @staticmethod
+    def _repeats(result: Result, match: Candidate) -> bool:
+        """The model may call a mail a repeat only when code sees nothing in it that is new."""
+        known = f"{match.title}\n{match.note}".casefold()
+        return match.sure and all(r.casefold() in known for r in result.references)
 
     def _match(self, mail: Mail, result: Result, found: list[Candidate]) -> tuple[Candidate | None, str]:
         listed = [
@@ -123,14 +128,17 @@ class Pipeline:
         answer = self._ask(
             result,
             prompts.MATCH,
-            prompts.match_user(result.title, result.summary, mail.sender, mail.day, mail.subject, listed),
+            prompts.match_user(result.title, result.summary, mail, listed),
             prompts.MATCH_SCHEMA,
         )
-        if answer["decision"] == "new":
+        if answer["decision"] == "new" and answer["task"] == 0:
             return None, "new"
         if not 1 <= answer["task"] <= len(found):
             raise Failed("unreadable answer: no such task")
-        return found[answer["task"] - 1], answer["decision"]
+        match = found[answer["task"] - 1]
+        if answer["decision"] == "same" and not match.sure:
+            return None, "new"  # titles that sound alike are not enough to drop a mail
+        return match, answer["decision"]
 
     def _append(self, mail: Mail, result: Result, match: Candidate) -> bool:
         """False when the file cannot be changed; the mail then gets a task of its own."""
@@ -158,8 +166,9 @@ class Pipeline:
         if result.references:
             note += ["", f"References: {', '.join(result.references)}"]
         if follows:
-            note += ["", f"Follows the finished task {follows.name}: {clean(follows.title, TITLE_LIMIT)}"]
-            result.reason = f"follows {follows.name}"
+            words = "Follows the finished task" if follows.finished else "Belongs to the task"
+            note += ["", f"{words} {follows.name}: {clean(follows.title, TITLE_LIMIT)}"]
+            result.reason = f"{'follows' if follows.finished else 'belongs to'} {follows.name}"
         note += ["", marker(mail.message_id)]
         fields = {"title": result.title, "priority": "untriaged"}
         if result.due:

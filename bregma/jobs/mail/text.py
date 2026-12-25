@@ -58,8 +58,12 @@ def split_subject(subject: str) -> tuple[list[str], str]:
     return words, " ".join(rest.split())
 
 
+_DAY = re.compile(r"\b(?:\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})?|\d{4}-\d{2}-\d{2})(?!\d)")
+
+
 def normal_subject(subject: str) -> str:
-    return split_subject(subject)[1].casefold()
+    """For comparing: a reminder often repeats its subject with the day of sending in it."""
+    return " ".join(_DAY.sub(" ", split_subject(subject)[1]).split()).casefold()
 
 
 def is_forward(subject: str) -> bool:

@@ -42,6 +42,46 @@ def test_thread_without_ids_and_repeats(garden, subject, sender):
     assert run.out["same"] == 1 and len(garden.names()) == 1
 
 
+def test_two_letters_with_like_titles_are_never_the_same(garden):
+    garden.mail("Letter about the fair")
+    garden.mail("Letter about the holidays")
+    run, _ = garden.run(
+        read_answer(title="Read the letter of the garden school"),
+        read_answer(title="Read the letter of the garden school"),
+        match_answer("same", 1),
+    )
+    assert run.out["same"] == 0 and len(garden.names()) == 2
+
+
+def test_a_reference_number_that_is_new_is_not_dropped(garden):
+    garden.mail("Hedge delivery")
+    garden.run(read_answer(title="Receive the hedge"))
+    garden.mail("Hedge delivery", "Invoice R-118 is attached.")
+    run, _ = garden.run(read_answer(title="Pay the hedge", references=["R-118"]), match_answer("same", 1))
+    assert len(run.out["news"]) == 1
+    assert garden.decisions()[-1]["outcome"] == "news"
+
+
+def test_a_step_of_its_own_names_the_task_it_belongs_to(garden):
+    garden.mail("Hedge delivery")
+    garden.run(read_answer(title="Receive the hedge"))
+    first = garden.names()[0]
+    garden.mail("Hedge delivery", "Please pay.", attachment_names=["invoice-118.pdf"])
+    _, client = garden.run(read_answer(title="Pay invoice 118"), match_answer("new", 1))
+    new = next(n for n in garden.names() if n != first)
+    assert f"Belongs to the task {first}" in garden.store().get(new).note
+    assert "Attachments: invoice-118.pdf" in client.calls[0]["messages"][0]["content"]
+
+
+def test_a_reminder_with_its_day_in_the_subject_finds_the_first_one(garden):
+    garden.mail("Books are due (notice of 05.12.2026)")
+    garden.mail("Books are due (notice of 07.12.2026)")
+    run, _ = garden.run(
+        read_answer(title="Return books"), read_answer(title="Bring back"), match_answer("same", 1)
+    )
+    assert run.out["same"] == 1 and len(garden.names()) == 1
+
+
 def test_news_on_a_finished_task_makes_a_new_one(garden):
     garden.mail("Hedge delivery")
     garden.run(read_answer(title="Receive the hedge"))
