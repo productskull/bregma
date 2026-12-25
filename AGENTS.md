@@ -15,5 +15,6 @@ A local web home for a folder of plain files. Read `docs/SPEC.md` before changin
 - `make check` is green before every commit (needs `uv` and `node`).
 - Python in `bregma/`, React and TypeScript in `ui/`. After a UI change, `npm run build` in `ui/` or `make build`.
 - A file past about 400 lines is split before it grows further.
+- Releases, deployment and how an older system is replaced: `docs/RELEASING.md`. Never deploy anything but a released version.
 - Change the spec in the same commit as the behaviour.
 - Words in the UI are short and plain, sentence case, no em-dashes. Dates DD.MM.YYYY.
