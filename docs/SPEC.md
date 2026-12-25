@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.3.0. The state of each part is in section 2. Tasks, mail and status have specs of their own: [TASKS.md](TASKS.md), [MAIL.md](MAIL.md), [STATUS.md](STATUS.md).
+Version 0.3.0. The state of each part is in section 2. Tasks, mail, status and setup have specs of their own: [TASKS.md](TASKS.md), [MAIL.md](MAIL.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md).
 
 ## 1. What it is
 
@@ -24,6 +24,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 | Tasks page: list, board, views, details, editing | Built, 0.3.0. Keeping two copies in step: built, 0.4.0 ([TASKS.md](TASKS.md), section 9) |
 | Mail to tasks | Built, 0.3.0. A set of examples to test changes against is missing ([MAIL.md](MAIL.md), section 8) |
 | Releases and deployment | Built, 0.3.0 |
+| Setup of a new workspace, in English and German | Built, 0.5.0 ([SETUP.md](SETUP.md)) |
 | Status page | Specified ([STATUS.md](STATUS.md)) |
 | Tools | Designed (section 11) |
 
@@ -33,11 +34,12 @@ Out, on purpose, until there is a reason: arranging cards in the browser, more t
 
 ```
 bregma/
-  cli.py              open, serve, sign-out, mail
+  cli.py              open, serve, sign-out, setup, mail
   workspace.py        the folder: name, known folders, settings
   store.py            safe reading and writing of .bregma/ files
   tasks/              the only place that reads and writes task files
   sync/               keeping two copies in step through git
+  setup/              making a folder a workspace, and its templates
   jobs/mail/          mail to tasks, for a machine that runs all the time
   theme.py            colours from one base hue (from v1)
   build.py            builds the UI when it is missing or older than its source
@@ -85,13 +87,15 @@ UI tests sit next to what they test (`*.test.tsx`, Vitest).
 {
   "schema": 1,
   "name": "Garden",
+  "person": "Robin",
+  "language": "en",
   "folders": {"tasks": "tasks", "notes": "notes"},
   "tasks": {"fields": {"status": "state", "due": "date"}},
   "theme": {"base": "slate", "mode": "system", "density": "comfortable", "zoom": 100}
 }
 ```
 
-`name` defaults to the folder's name. Known folder keys: `inbox`, `tasks`, `projects`, `people`, `notes`, `reference`, `tools`. Each defaults to a folder of the same name. A mapped path is relative and must stay inside the workspace after links are resolved, otherwise it counts as missing.
+`name` defaults to the folder's name. `person` and `language` are used by [setup](SETUP.md), which also keeps the folders left out in `setup.without`. Known folder keys: `inbox`, `tasks`, `projects`, `people`, `notes`, `reference`, `tools`. Each defaults to a folder of the same name. A mapped path is relative and must stay inside the workspace after links are resolved, otherwise it counts as missing.
 
 ## 5. Home cards and the Tasks overview
 
@@ -190,10 +194,10 @@ The server can read private files, so any web page or program that reaches it is
 5. **Other sites.** Requests that the browser marks as coming from another site or port are refused, and a `PUT` with a foreign `Origin` is refused. No CORS headers, ever.
 6. **Token on every write,** compared in constant time.
 7. **Strict headers on every answer.** CSP with only `'self'` (no inline script or style, no `data:`), `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cache-Control: no-store`. Static files may use `no-cache` instead.
-8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The mail job also writes its decisions folder. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
+8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The mail job also writes its decisions folder. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes and never changes an existing file apart from the settings; the server cannot start it. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
 10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used. A note is rendered from Markdown without raw HTML and without loading pictures; its links open in a new tab, `http` and `https` only.
-11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else.
+11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer.
 12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server, `anthropic` only where the mail job runs.
 
 A program already running as you can read the same files without Bregma. This does not protect against that.
@@ -205,6 +209,7 @@ A program already running as you can read the same files without Bregma. This do
 | `bregma open [folder]` | Starts the server if needed and opens the browser signed in. Without a folder: the last one. Runs until Ctrl-C |
 | `bregma serve [folder]` | Starts the server only and prints a sign-in address |
 | `bregma sign-out [folder]` | Signs every browser out |
+| `bregma setup FOLDER` | Makes a new or existing folder a workspace ([SETUP.md](SETUP.md)) |
 
 `open` and `serve` take `--port` (default 8800, then the next free one). `open` takes `--no-browser` and then only prints the address, which is how an agent opens it in a browser beside the chat. If a server for the folder already runs, both give a new sign-in address for it and exit.
 
@@ -260,9 +265,8 @@ Written down now so the scaffold does not get in its way.
 ## 12. Next chunks
 
 1. The Status page ([STATUS.md](STATUS.md)).
-2. Folders for a new workspace and a one-page `AGENTS.md` for agent sessions in it.
-3. Tools, as in section 11.
-4. More ways in: notes and pasted text become untriaged tasks, as mail does.
-5. Context upkeep: an agent proposes updates to project and people pages.
+2. Tools, as in section 11.
+3. More ways in: notes and pasted text become untriaged tasks, as mail does.
+4. Context upkeep: an agent proposes updates to project and people pages.
 
 Each is used for about a week before the next one starts.

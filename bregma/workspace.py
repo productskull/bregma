@@ -33,7 +33,7 @@ class Settings:
     sync: bool = False  # keep two copies in step through git
 
 
-def _text(value, limit: int) -> str | None:
+def short_text(value, limit: int) -> str | None:
     """A usable piece of text, or None."""
     if not isinstance(value, str) or not value.strip() or len(value) > limit:
         return None
@@ -53,7 +53,7 @@ def _group(data: dict, key: str, problems: list, label: str | None = None) -> di
 def _folder(root: Path, key: str, mapped: dict, problems: list) -> Folder:
     path = key
     if key in mapped:
-        path = _text(mapped[key], 500)
+        path = short_text(mapped[key], 500)
         if path is None:
             problems.append(f"folders.{key} is not a folder name, {key} is used.")
             path = key
@@ -73,7 +73,7 @@ def _fields(given: dict, problems: list) -> dict[str, str]:
     fields = {}
     for field in FIELDS:
         if field in given:
-            other = _text(given[field], 60)
+            other = short_text(given[field], 60)
             if other is None or ":" in other or other[0] in "#-":
                 problems.append(f"tasks.fields.{field} is not a field name, {field} is used.")
             else:
@@ -91,7 +91,7 @@ def _fields(given: dict, problems: list) -> dict[str, str]:
 def _archive(root: Path, tasks: Folder, given: dict, problems: list) -> str:
     if "archive" not in given:
         return ARCHIVE
-    path = _text(given["archive"], 500)
+    path = short_text(given["archive"], 500)
     try:
         base = (root / tasks.path).resolve()
         real = (base / path).resolve() if path else None
@@ -117,7 +117,7 @@ def load(root: Path) -> Settings:
     problems = [damaged] if damaged else []
     name = root.name or str(root)
     if "name" in data:
-        given = _text(data["name"], 80)
+        given = short_text(data["name"], 80)
         if given is None:
             problems.append("name is not a short line of text, the folder's name is used.")
         name = given or name

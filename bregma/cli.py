@@ -1,4 +1,4 @@
-"""`bregma open`, `bregma serve`, `bregma sign-out` and the commands of jobs."""
+"""`bregma open`, `bregma serve`, `bregma sign-out`, `bregma setup` and the commands of jobs."""
 
 import argparse
 import sys
@@ -9,6 +9,7 @@ from pathlib import Path
 from . import build, store, workspace
 from .jobs.mail import cli as mail
 from .server import app, launch, signin
+from .setup import cli as setup
 
 
 class Stop(Exception):
@@ -49,6 +50,7 @@ def _parser() -> argparse.ArgumentParser:
             sub.add_argument("--port", type=_port, help="default 8800, then the next free one")
         if name == "open":
             sub.add_argument("--no-browser", action="store_true", help="only print the address")
+    setup.add_parser(commands)
     _add_jobs(commands)
     return parser
 

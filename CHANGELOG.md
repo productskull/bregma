@@ -2,6 +2,10 @@
 
 What changed for the person who uses it. Newest first.
 
+## 0.5.0 (not released yet)
+
+- **Setup:** `bregma setup FOLDER` makes a new or existing folder a workspace: folders, templates, a page of rules for agents and settings, in English or German. It shows what it will create first and never changes a file that is there.
+
 ## 0.4.0 (25.12.2026)
 
 - **Tasks, two computers:** changes in the tasks folder and `.bregma/` are sent and brought in by themselves through git. When both sides changed the same field, the page asks. Off until `"sync": {"git": true}` is in `workspace.json`.

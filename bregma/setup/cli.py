@@ -1,0 +1,136 @@
+"""`bregma setup`: the questions, the preview and the yes."""
+
+import shlex
+import sys
+from pathlib import Path
+
+from .. import store, theme
+from ..sync.git import Git, GitError, SyncProblem
+from . import plan as plans
+from .plan import LANGUAGES, OPTIONAL, Answers, Refused
+
+
+def add_parser(commands) -> None:
+    words = "make a folder a workspace: folders, templates, rules for agents, settings"
+    sub = commands.add_parser("setup", help=words, description=words)
+    sub.add_argument("folder", help="a new or existing folder")
+    sub.add_argument("--name", help="name of the workspace; default: the folder's name")
+    sub.add_argument("--person", help="your name")
+    sub.add_argument("--language", choices=LANGUAGES, help="language of the files; default en")
+    sub.add_argument("--without", metavar="FOLDERS", help=f"leave out any of {','.join(OPTIONAL)}")
+    sub.add_argument("--theme", choices=theme.BASES, help=f"colour; default {theme.DEFAULT}")
+    sub.add_argument("--git", action="store_true", help="start a git repository")
+    sub.add_argument("--yes", action="store_true", help="ask nothing, defaults for the rest")
+    sub.set_defaults(func=run)
+
+
+def _list(text: str) -> tuple[str, ...]:
+    words = tuple(text.replace(",", " ").split())
+    return () if words == ("none",) else words
+
+
+def _ask(words: str, default: str) -> str:
+    return input(f"{words} [{default}]: " if default else f"{words}: ").strip() or default
+
+
+def _ask_yes(words: str) -> bool:
+    return input(f"{words} [y/N]: ").strip().lower() in ("y", "yes")
+
+
+def _until_usable(root: Path, answers: Answers, key: str, words: str) -> None:
+    """Asks again until the answer can be used."""
+    old = getattr(answers, key)
+    while True:
+        given = _ask(words, ", ".join(old) if key == "without" else old)
+        setattr(answers, key, _list(given) if key == "without" else given)
+        try:
+            plans.checked(answers)
+            return
+        except Refused as err:
+            print(f"  {err}")
+            setattr(answers, key, old)
+
+
+def _answers(root: Path, args) -> Answers:
+    answers = plans.before(root)
+    given = {
+        "name": args.name,
+        "person": args.person,
+        "language": args.language,
+        "without": None if args.without is None else _list(args.without),
+        "base": args.theme,
+    }
+    for key, value in given.items():
+        if value is not None:
+            setattr(answers, key, value)
+    plans.checked(answers)
+    if args.yes:
+        return answers
+    questions = {
+        "name": "Name of the workspace",
+        "person": "Your name (can stay empty)",
+        "language": f"Language of the files ({', '.join(LANGUAGES)})",
+        "without": f"Folders to leave out ({', '.join(OPTIONAL)}, or none)",
+        "base": f"Colour ({', '.join(theme.BASES)})",
+    }
+    for key, words in questions.items():
+        if given[key] is None:
+            _until_usable(root, answers, key, words)
+    return answers
+
+
+def _in_git(root: Path) -> bool:
+    """Whether the folder, or the nearest one above it that exists, is in a repository."""
+    here = next(path for path in (root, *root.parents) if path.is_dir())
+    return any((path / ".git").exists() for path in (here, *here.parents))
+
+
+def _show(plan: plans.Plan, git: bool) -> None:
+    print(f"\n{plan.root}")
+    for title, names in (
+        ("New folders", [f"{name}/" for name in plan.folders]),
+        ("New files", plan.files),
+        ("Already there, not changed", plan.kept),
+    ):
+        if names:
+            print(f"\n{title}:")
+            for name in names:
+                print(f"  {name}")
+    print(f"\nYour answers go into {store.NAMED}.")
+    if git:
+        print("A git repository will be started. Nothing is committed.")
+
+
+def run(args) -> int:
+    try:
+        return _run(args)
+    except Refused as err:
+        print(f"bregma: {err} Nothing was written.", file=sys.stderr)
+        return 2
+    except EOFError:
+        print("\nbregma: no answer. Nothing was written. With --yes it asks nothing.", file=sys.stderr)
+        return 1
+
+
+def _run(args) -> int:
+    root = Path(args.folder).expanduser().resolve()
+    if root.exists() and not root.is_dir():
+        raise Refused(f"{root} is not a folder.")
+    answers = _answers(root, args)
+    git = not _in_git(root) and (args.git or (not args.yes and _ask_yes("Start a git repository?")))
+    plan = plans.make(root, answers)
+    _show(plan, git)
+    if not args.yes and not _ask_yes("\nGo ahead?"):
+        print("Nothing was written.")
+        return 0
+    for name in plans.write(plan):
+        print(f"{name} appeared meanwhile and was not changed.")
+    failed = False
+    if git:
+        try:
+            Git(root).run("init", "--quiet")
+        except (GitError, SyncProblem):
+            failed = True
+            print("bregma: git could not be started. Everything else is done.", file=sys.stderr)
+    print(f"\nDone. Open it with:\n  bregma open {shlex.quote(str(root))}")
+    return 1 if failed else 0

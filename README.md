@@ -12,6 +12,12 @@ You need [uv](https://docs.astral.sh/uv/) and [Node](https://nodejs.org/) 22 or 
 uv run bregma open /path/to/your/folder
 ```
 
+Starting from nothing? This asks a few questions, shows what it will create, and makes the folders, templates and rules for agents, in English or German:
+
+```bash
+uv run bregma setup /path/to/new/folder
+```
+
 The first start builds the interface, which takes a moment. Then your browser opens, signed in. Bregma runs until you press Ctrl-C in the terminal. Next time `uv run bregma open` is enough: it remembers the folder.
 
 Opening a folder changes nothing in it. Settings and views are kept in a `.bregma` folder there. Changing a task changes its file, and only the line it is about.
@@ -25,6 +31,7 @@ Your files use other names for things? Say so in `.bregma/workspace.json`, see [
 | [docs/SPEC.md](docs/SPEC.md) | What it is, storage, API, security, what comes next |
 | [docs/TASKS.md](docs/TASKS.md) | Tasks: fields, page, views, writing files |
 | [docs/MAIL.md](docs/MAIL.md) | Mail to tasks |
+| [docs/SETUP.md](docs/SETUP.md) | Setting up a new workspace, its folders and templates |
 | [docs/STATUS.md](docs/STATUS.md) | Watching jobs on another machine (not built yet) |
 | [docs/RELEASING.md](docs/RELEASING.md) | Versions, deployment, replacing an older system |
 | [AGENTS.md](AGENTS.md) | Rules for anyone who changes the code |

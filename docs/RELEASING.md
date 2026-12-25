@@ -36,4 +36,4 @@ Keep a list of the jobs with their state beside the old system.
 
 ## Starting somewhere new
 
-Take a released version and point it at an empty folder: `bregma open FOLDER`. Nothing else comes along. The settings of another workspace are no starting point, `docs/` is.
+Take a released version and make a workspace with it: `bregma setup FOLDER`, then `bregma open FOLDER`. Nothing else comes along. The settings of another workspace are no starting point, `docs/` is.
