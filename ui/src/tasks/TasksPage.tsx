@@ -13,10 +13,12 @@ import { Details } from "./Details";
 import { FilterLine } from "./FilterLine";
 import { List } from "./List";
 import { select, valuesOf } from "./logic";
+import { SyncLine, SyncTrouble } from "./SyncLine";
 import { UndoLine } from "./UndoLine";
 import { useActions } from "./useActions";
 import { useAddress } from "./useAddress";
 import { useKeys } from "./useKeys";
+import type { Sync } from "./useSync";
 import type { TaskStore } from "./useTasks";
 import type { useViews } from "./useViews";
 import { ViewChips } from "./ViewChips";
@@ -27,9 +29,10 @@ interface Props {
   data: TaskList;
   views: ReturnType<typeof useViews>;
   saved: View[];
+  sync: Sync;
 }
 
-export function TasksPage({ store, data, views, saved: all }: Props) {
+export function TasksPage({ store, data, views, saved: all, sync }: Props) {
   const { boot } = useApp();
   const { today, tasks, finished, folder, bad_dates, unreadable } = data;
   const address = useAddress(all);
@@ -123,7 +126,9 @@ export function TasksPage({ store, data, views, saved: all }: Props) {
             {folder.exists && (
               <AddTask screen={screen} today={today} add={store.add} inputRef={adding} />
             )}
+            <SyncLine sync={sync} />
           </div>
+          <SyncTrouble sync={sync} />
           {!folder.exists ? (
             <p className="empty">No tasks folder found in this workspace.</p>
           ) : (

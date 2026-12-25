@@ -139,3 +139,18 @@ select:focus-visible,textarea:focus-visible{border-color:var(--accent);box-shado
 .item-actions.is-shown{flex-basis:100%;justify-content:flex-end;flex-wrap:wrap}
 .details{top:var(--h-line);z-index:5;width:100%}
 }
+
+/* Keeping two copies in step: one quiet line, and the choice when both changed the same thing. */
+.sync{display:flex;align-items:center;gap:var(--s-3);margin:0 0 0 auto;font:var(--w-text) var(--t-small) var(--font-body);color:var(--muted)}
+.sync .link{font-size:inherit}
+.sync .link:disabled{opacity:.5;cursor:default}
+.sync-files{flex-basis:100%;margin:0;padding-left:var(--s-5);font-family:var(--font-mono);overflow-wrap:anywhere}
+.sync-choice{border:0;margin:0 0 var(--s-5);padding:0;min-width:0}
+.sync-choice legend{padding:0;margin-bottom:var(--s-3);font-weight:var(--w-strong);overflow-wrap:anywhere}
+.sync-option{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:var(--s-3);margin-bottom:var(--s-3);padding:var(--s-3) var(--s-4);border:var(--w-line) solid var(--border);cursor:pointer}
+.sync-option:hover{background:var(--surface-2)}
+.sync-option:has(input:checked),.sync-option:has(input:focus-visible){border-color:var(--accent);box-shadow:var(--ring)}
+.sync-option input{min-height:0;margin:var(--s-1) 0 0;accent-color:var(--accent)}
+.sync-side{display:block;color:var(--muted)}
+.sync-value{display:block;overflow-wrap:anywhere}
+.sync-value.is-long{max-height:var(--w-field);overflow-y:auto;white-space:pre-wrap;font-family:var(--font-mono)}

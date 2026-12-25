@@ -315,3 +315,9 @@ def test_writes_stay_in_the_settings_tasks_and_archive_folders(client, garden):
     written = sorted(str(p.relative_to(garden)) for p in garden.rglob("*") if p.is_file())
     assert written == [".bregma/order.json", ".bregma/views.json", "notes/keep.md", "tasks/archive/rake.md"]
     assert (garden / "notes" / "keep.md").read_text() == "---\ntitle: Keep\n---\n"
+
+
+def test_other_programs_are_started_in_two_places_only():
+    """Rule 11: the UI build, and git for the sync."""
+    found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "subprocess" in p.read_text()}
+    assert found == {"build.py", "sync/git.py"}

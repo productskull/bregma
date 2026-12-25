@@ -13,6 +13,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from starlette.applications import Starlette
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
@@ -20,8 +21,8 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Route
 
-from .. import store, tasks, workspace
-from . import api, signin, tasks_api
+from .. import store, sync, tasks, workspace
+from . import api, signin, sync_api, tasks_api
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 PAGES = ("/", "/tasks", "/settings")
@@ -145,7 +146,10 @@ def _signed_in_api(handler: Callable, write: bool = False) -> Callable:
 
         async def endpoint(request: Request):
             check(request)
-            return await handler(request)
+            answer = await handler(request)
+            if answer.status_code < 400 and not request.url.path.startswith("/api/v1/sync"):
+                await run_in_threadpool(request.app.state.sync.touch)
+            return answer
 
     else:
 
@@ -276,6 +280,9 @@ def _task_routes() -> list[Route]:
         write("POST", "/undo/{id}", tasks_api.undo),
         read("/views", tasks_api.views_get),
         write("PUT", "/views", tasks_api.views_put),
+        read("/sync", sync_api.state),
+        write("POST", "/sync", sync_api.start),
+        write("POST", "/sync/answers", sync_api.answer),
     ]
 
 
@@ -339,5 +346,6 @@ def create_app(
     app.state.secret = signin.Secret(store.state_dir(root))
     app.state.links = signin.Links(port)
     app.state.undo = tasks.Journal()
+    app.state.sync = sync.Syncer(root)
     app.state.cookie = signin.cookie_name(root)
     return app

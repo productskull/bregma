@@ -21,7 +21,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 |---|---|
 | Start, sign-in, theme, app frame, Settings for the look | Built, 0.3.0 |
 | Home with one card, the Tasks overview | Built, 0.3.0 |
-| Tasks page: list, board, views, details, editing | Built, 0.3.0. Keeping two copies in step is missing ([TASKS.md](TASKS.md), section 11) |
+| Tasks page: list, board, views, details, editing | Built, 0.3.0. Keeping two copies in step: built, 0.4.0 ([TASKS.md](TASKS.md), section 9) |
 | Mail to tasks | Built, 0.3.0. A set of examples to test changes against is missing ([MAIL.md](MAIL.md), section 8) |
 | Releases and deployment | Built, 0.3.0 |
 | Status page | Specified ([STATUS.md](STATUS.md)) |
@@ -37,6 +37,7 @@ bregma/
   workspace.py        the folder: name, known folders, settings
   store.py            safe reading and writing of .bregma/ files
   tasks/              the only place that reads and writes task files
+  sync/               keeping two copies in step through git
   jobs/mail/          mail to tasks, for a machine that runs all the time
   theme.py            colours from one base hue (from v1)
   build.py            builds the UI when it is missing or older than its source
@@ -44,6 +45,7 @@ bregma/
     app.py            routes, static files, request checks, headers
     api.py            bootstrap, theme, the overview
     tasks_api.py      tasks, views, order, undo
+    sync_api.py       the state of the sync, starting it, answers
     signin.py         cookie, sign-in links, form token (from v1)
     launch.py         start, find a running server, ports (from v1)
   web/                the built UI, not in git
@@ -188,10 +190,10 @@ The server can read private files, so any web page or program that reaches it is
 5. **Other sites.** Requests that the browser marks as coming from another site or port are refused, and a `PUT` with a foreign `Origin` is refused. No CORS headers, ever.
 6. **Token on every write,** compared in constant time.
 7. **Strict headers on every answer.** CSP with only `'self'` (no inline script or style, no `data:`), `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cache-Control: no-store`. Static files may use `no-cache` instead.
-8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The mail job also writes its decisions folder. Paths are never taken from a request; the name of a task is checked against the folder's own listing. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
+8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The mail job also writes its decisions folder. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
 10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used. A note is rendered from Markdown without raw HTML and without loading pictures; its links open in a new tab, `http` and `https` only.
-11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log.
+11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else.
 12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server, `anthropic` only where the mail job runs.
 
 A program already running as you can read the same files without Bregma. This does not protect against that.
@@ -257,11 +259,10 @@ Written down now so the scaffold does not get in its way.
 
 ## 12. Next chunks
 
-1. Tasks, last step: keeping two copies in step ([TASKS.md](TASKS.md), section 9).
-2. The Status page ([STATUS.md](STATUS.md)).
-3. Folders for a new workspace and a one-page `AGENTS.md` for agent sessions in it.
-4. Tools, as in section 11.
-5. More ways in: notes and pasted text become untriaged tasks, as mail does.
-6. Context upkeep: an agent proposes updates to project and people pages.
+1. The Status page ([STATUS.md](STATUS.md)).
+2. Folders for a new workspace and a one-page `AGENTS.md` for agent sessions in it.
+3. Tools, as in section 11.
+4. More ways in: notes and pasted text become untriaged tasks, as mail does.
+5. Context upkeep: an agent proposes updates to project and people pages.
 
 Each is used for about a week before the next one starts.

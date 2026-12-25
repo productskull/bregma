@@ -1,6 +1,6 @@
 # Tasks: spec
 
-Version 1, 25.12.2026. **Steps 1 to 3 are built (0.3.0), step 4 is not** (section 11). Follows [SPEC.md](SPEC.md); section 10 lists what changes there when this is built.
+Version 1, 25.12.2026. **Steps 1 to 3 are built (0.3.0), step 4 since 0.4.0** (section 11). Follows [SPEC.md](SPEC.md); section 10 lists what changes there when this is built.
 
 ## 1. In short
 
@@ -202,18 +202,56 @@ It raises `Changed`, `Missing`, `Invalid` and `NotEditable`. `create` with a `na
 
 ## 9. Keeping two copies in step
 
-For a workspace that is a git repository with a remote. Off until `"sync": {"git": true}` is set in the settings.
+For a workspace that is the top folder of a git repository whose branch has a remote one. Off until `"sync": {"git": true}` is set in `workspace.json`. Needs git 2.38 or newer.
 
-- **When:** on opening, on **Sync now**, and two minutes after the last change.
-- **What:** commit only the task files and `.bregma/` files that the app changed, by name. Fetch, merge, push. Other uncommitted work in the folder is never staged, stashed or reset.
-- **When it cannot:** if the merge is refused or two changes meet in one file, the merge is taken back, nothing is lost, and the page names the files.
-- The page shows "Synced 5 minutes ago", or what is wrong. No prompt for a password can appear; after 20 seconds without an answer it gives up until next time.
+**When.** On opening the Tasks page, on coming back to the window, on **Sync now**, and two minutes after the last change made in the app. Coming back does nothing within a minute of the last sync. After a failure the automatic ones wait 10 minutes, so a locked password manager does not ask again and again; **Sync now** always tries.
+
+**What is sent.** Every change in the tasks folder, its archive folder and `.bregma/`, whoever made it: the app, an editor or an agent. Those files are committed by name. Nothing else in the folder is committed, staged, stashed or reset. Commits already made by hand on the branch go along with the push.
+
+**How two copies meet.** The merge is worked out beside the folder and lands in one step, only when it is complete. Until then no file is touched.
+
+| Both sides changed | Result |
+|---|---|
+| Different fields of a task | Both changes |
+| One finished the task, the other changed a field | Finished, in the archive, with the change |
+| The note, in different places | Both changes |
+| The same field to different values, or the same place in the note | **A question** |
+| One removed the file, the other changed it | The changed file stays |
+| Each added a different task under one file name | Both stay, this computer's gets `-2` |
+| The order | This computer's, with the other's new tasks put in |
+| Views, settings | Both changes; for the same view or setting this computer's |
+| Any other file | As git merges it. If git cannot, nothing is merged and the page names the files |
+
+**Questions.** While one is open nothing is merged or sent, so both versions stay as they are, each on its side. The page shows the field with both values: **This computer** or **The other copy**, for the note also **Keep both**. An answer counts only for exactly the two values that were shown. `completed` is never asked about: it follows the status.
+
+**When it cannot.** Another file with uncommitted changes that the other copy changed too, a merge or rebase under way, no branch on the remote, no answer, a refused sign-in: nothing is lost, nothing is half done, and the page says which it is and names the files. No password prompt from git or ssh can appear; the network gets 20 seconds.
+
+**The page** has one quiet line: "Synced 5 minutes ago" and **Sync now**. It only stands out when something is wrong or a question is open. With sync off there is no line.
+
+| Call | Takes | Answers |
+|---|---|---|
+| `GET /sync` | | The state |
+| `POST /sync` | `{"asked": true}` for Sync now, `false` for opening and coming back | The state, at once; the work goes on behind it |
+| `POST /sync/answers` | `{"answers": [{"id", "take"}]}`, `take`: `here`, `there`, `both` (note only) | The state; syncs again |
+
+```json
+{
+  "on": true, "running": false, "last": "2026-12-25T18:00:00+01:00",
+  "problem": {"code": "blocked", "message": "A sentence for the person.", "files": ["notes/beds.md"]},
+  "questions": [{"id": "...", "name": "rake.md", "title": "Rake", "field": "due", "here": "2026-12-28", "there": "2027-01-04", "both": false}]
+}
+```
+
+`last` is the last time everything was in step since the app started, or `null`. `problem` is `null` or has one of the codes `setup`, `busy`, `offline`, `refused`, `blocked`, `conflict`, `failed`. `field` is a name from section 2, `note`, `file` (the whole file, when it is not a readable task) or the file's own word for a field the app does not use.
+
+Known limits: a change made less than two minutes before the app is stopped goes out when it is next opened. A task file renamed by hand on one side and changed on the other shows up twice.
 
 ## 10. What changes in SPEC.md
 
 - Section 7, rule 8: writes go to `.bregma/`, the tasks folder and its archive folder. Names from a request are only used after checking them against the folder's listing.
 - Section 7, rule 11: with sync on, the app talks to the workspace's own git remote, through the git program, and to nothing else.
 - Section 7, rule 10: the note is rendered without raw HTML and without loading pictures from the web. Links open in a new tab, `http` and `https` only.
+- Section 6: `POST` and `PATCH` as in section 8 here, and the calls of section 9.
 - Two kinds of new runtime package: Markdown rendering (`react-markdown` with `remark-gfm`) and dragging (a maintained library that works by keyboard and under the CSP). Both are checked against the CSP before they are added.
 
 ## 11. Steps
@@ -223,7 +261,7 @@ For a workspace that is a git repository with a remote. Off until `"sync": {"git
 | 1 | List, views, filters, details, reading only | Looking | Built |
 | 2 | Changing, adding, finishing, undo, order and dragging in the list | Daily use on one computer | Built |
 | 3 | Board with lanes | | Built |
-| 4 | Sync | Daily use with a second computer | **Next** |
+| 4 | Sync | Daily use with a second computer | Built |
 
 Known limits of steps 1 to 3:
 - Only files directly in the tasks folder are shown, not subfolders such as a "later" folder.

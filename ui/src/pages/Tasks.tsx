@@ -1,6 +1,7 @@
 import { PageHeading } from "../components/PageHeading";
 import { useApp } from "../app/context";
 import { TasksPage } from "../tasks/TasksPage";
+import { useSync } from "../tasks/useSync";
 import { useTasks } from "../tasks/useTasks";
 import { useViews } from "../tasks/useViews";
 
@@ -8,8 +9,14 @@ export function Tasks() {
   const { boot } = useApp();
   const store = useTasks(boot.token);
   const views = useViews(boot.token);
+  const sync = useSync(boot.token, () => {
+    store.retry();
+    views.refresh();
+  });
   if (store.data && views.views) {
-    return <TasksPage store={store} data={store.data} views={views} saved={views.views} />;
+    return (
+      <TasksPage store={store} data={store.data} views={views} saved={views.views} sync={sync} />
+    );
   }
   const error = store.error ?? views.error;
   return (

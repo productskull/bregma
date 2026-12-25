@@ -44,7 +44,7 @@ class TaskStore:
         entry = self.settings.folders["tasks"]
         return entry.real if entry.exists else None
 
-    def _archive_wanted(self) -> Path | None:
+    def wanted_archive(self) -> Path | None:
         """Where the archive is, whether it exists or not; None when it may not be used."""
         base = self.folder or self.root / self.settings.folders["tasks"].path
         try:
@@ -59,7 +59,7 @@ class TaskStore:
 
     @property
     def archive(self) -> Path | None:
-        real = self._archive_wanted()
+        real = self.wanted_archive()
         return real if real and real.is_dir() else None
 
     def _tasks_folder(self) -> Path:
@@ -74,7 +74,7 @@ class TaskStore:
         return real
 
     def _archive_folder(self) -> Path:
-        wanted = self._archive_wanted()
+        wanted = self.wanted_archive()
         if wanted is None:
             raise Invalid("The archive folder (tasks.archive) must be a folder inside the workspace.")
         return files.make_folder(wanted, self.root)

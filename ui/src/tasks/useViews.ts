@@ -44,7 +44,13 @@ export function useViews(token: string) {
     [load, token],
   );
 
+  /** After the changes that are still on their way, so none of them is shown undone. */
+  const refresh = useCallback(() => {
+    queue.current = queue.current.then(load);
+  }, [load]);
+
   return {
+    refresh,
     views: data?.views ?? null,
     defaults: data?.defaults ?? [],
     error,

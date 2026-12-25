@@ -2,6 +2,10 @@
 
 What changed for the person who uses it. Newest first.
 
+## 0.4.0 (25.12.2026)
+
+- **Tasks, two computers:** changes in the tasks folder and `.bregma/` are sent and brought in by themselves through git. When both sides changed the same field, the page asks. Off until `"sync": {"git": true}` is in `workspace.json`.
+
 ## 0.3.1 (25.12.2026)
 
 - **Mail to tasks:** an attached invoice gets a title that says to pay it, not to file it.
