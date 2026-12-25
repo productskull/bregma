@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.3.0. Section 2 describes the scaffold; Tasks and mail are in [TASKS.md](TASKS.md) and [MAIL.md](MAIL.md).
+Version 0.3.0. The state of each part is in section 2. Tasks, mail and status have specs of their own: [TASKS.md](TASKS.md), [MAIL.md](MAIL.md), [STATUS.md](STATUS.md).
 
 ## 1. What it is
 
@@ -15,25 +15,35 @@ It points at a **workspace**: any folder. The app holds what everyone could use,
 
 The server can run alone (`bregma serve`). An agent or another surface can use the same API later.
 
-## 2. Scope of chunk 0
+## 2. What is in it, and what is not
 
-In: start, sign-in, theme, the app frame, **Home** with one card (Tasks overview), an empty **Tasks** page, **Settings** for the look.
+| Part | State |
+|---|---|
+| Start, sign-in, theme, app frame, Settings for the look | Built, 0.3.0 |
+| Home with one card, the Tasks overview | Built, 0.3.0 |
+| Tasks page: list, board, views, details, editing | Built, 0.3.0. Keeping two copies in step is missing ([TASKS.md](TASKS.md), section 11) |
+| Mail to tasks | Built, 0.3.0. A set of examples to test changes against is missing ([MAIL.md](MAIL.md), section 8) |
+| Releases and deployment | Built, 0.3.0 |
+| Status page | Specified ([STATUS.md](STATUS.md)) |
+| Tools | Designed (section 11) |
 
-Out, on purpose: a list of tasks, editing tasks, adding or arranging cards in the browser, tools (designed in section 11, not built), inbox, search, more than one workspace in one window, access from another device.
+Out, on purpose, until there is a reason: arranging cards in the browser, more than one workspace in one window, opening it from another device, plugins.
 
 ## 3. Layout
 
 ```
 bregma/
-  cli.py              open, serve, sign-out
+  cli.py              open, serve, sign-out, mail
   workspace.py        the folder: name, known folders, settings
   store.py            safe reading and writing of .bregma/ files
-  tasks.py            reads task files, counts them
+  tasks/              the only place that reads and writes task files
+  jobs/mail/          mail to tasks, for a machine that runs all the time
   theme.py            colours from one base hue (from v1)
   build.py            builds the UI when it is missing or older than its source
   server/
     app.py            routes, static files, request checks, headers
-    api.py            the /api/v1 handlers
+    api.py            bootstrap, theme, the overview
+    tasks_api.py      tasks, views, order, undo
     signin.py         cookie, sign-in links, form token (from v1)
     launch.py         start, find a running server, ports (from v1)
   web/                the built UI, not in git
@@ -46,8 +56,10 @@ ui/
     components/       buttons, card, stat, bars, empty state, fields
     cards/            one file per Home card, plus index.ts
     pages/            Home, Tasks, Settings, NotFound
+    tasks/            the Tasks page: views, filters, list, board, dragging, details
     styles/           tokens, base, shell, components
-tests/                server tests (pytest)
+tests/                server and job tests (pytest)
+tools/                release and deploy scripts
 ```
 
 UI tests sit next to what they test (`*.test.tsx`, Vitest).
@@ -204,7 +216,7 @@ Carried over from v1: OKLCH colours from one base hue checked for contrast, Geis
 - **Home.** A heading, then the cards in a grid that fills the width (columns at least 320 px, one column on a phone).
 - **Tasks overview.** Title "Tasks" linking to the Tasks page, four numbers, the bar chart. Horizontal bars in the order of time with the name on the left and the count at the end. Overdue is in the critical colour, the others in the accent colour. All zero is shown as "No open tasks". Without a tasks folder: "No tasks folder found in this workspace."
 - **States.** While loading, the card keeps its size. When a refresh fails, the last numbers stay and a line says so, with **Try again**. When the sign-in has ended, the page says how to sign in again.
-- **Tasks.** A heading and an empty state: "Tasks are not built yet. For now they stay in the files in `tasks`."
+- **Tasks.** See [TASKS.md](TASKS.md), section 5.
 - **Settings.** The look: base colour with swatches, or a hue of your own, light or dark, density, zoom. A change saves and shows at once. Below: workspace name, path, version.
 - **Reach.** Everything works by keyboard. Focus is visible and goes back to where it was when a dialog or menu closes. Controls have names. Text contrast is at least 4.5:1. Motion respects `prefers-reduced-motion`.
 
@@ -245,12 +257,11 @@ Written down now so the scaffold does not get in its way.
 
 ## 12. Next chunks
 
-1. Folders and a one-page `AGENTS.md` for a workspace.
-2. Tasks: one page with views, a list and a board. Spec: [TASKS.md](TASKS.md).
-3. Tools, as in section 11.
-4. Inbox and triage. First part: [MAIL.md](MAIL.md), mail to tasks on a machine that runs all the time.
-5. Context upkeep.
-
-Beside them: the Status page for jobs on another machine, [STATUS.md](STATUS.md), right after the first job runs there.
+1. Tasks, last step: keeping two copies in step ([TASKS.md](TASKS.md), section 9).
+2. The Status page ([STATUS.md](STATUS.md)).
+3. Folders for a new workspace and a one-page `AGENTS.md` for agent sessions in it.
+4. Tools, as in section 11.
+5. More ways in: notes and pasted text become untriaged tasks, as mail does.
+6. Context upkeep: an agent proposes updates to project and people pages.
 
 Each is used for about a week before the next one starts.

@@ -2,7 +2,7 @@
 
 A web home on your own computer for a folder of plain files. See what matters, act on it, start your own small tools.
 
-Status: scaffold. Home with a tasks overview, an empty Tasks page and settings for the look. What comes next is in [docs/SPEC.md](docs/SPEC.md).
+Early, used by one person. It has **Home** with an overview of your tasks, a **Tasks** page (views you can change and save, filters, list and board, your own order) and **Settings** for the look. A job for another machine turns fetched mails into tasks. What each version brought is in [CHANGELOG.md](CHANGELOG.md), what comes next in [docs/SPEC.md](docs/SPEC.md), section 12.
 
 ## Start it
 
@@ -14,11 +14,24 @@ uv run bregma open /path/to/your/folder
 
 The first start builds the interface, which takes a moment. Then your browser opens, signed in. Bregma runs until you press Ctrl-C in the terminal. Next time `uv run bregma open` is enough: it remembers the folder.
 
-Opening a folder changes nothing in it. When you save something, Bregma keeps it in a `.bregma` folder there.
+Opening a folder changes nothing in it. Settings and views are kept in a `.bregma` folder there. Changing a task changes its file, and only the line it is about.
+
+Your files use other names for things? Say so in `.bregma/workspace.json`, see [docs/SPEC.md](docs/SPEC.md), section 4.
+
+## Documents
+
+| Read | For |
+|---|---|
+| [docs/SPEC.md](docs/SPEC.md) | What it is, storage, API, security, what comes next |
+| [docs/TASKS.md](docs/TASKS.md) | Tasks: fields, page, views, writing files |
+| [docs/MAIL.md](docs/MAIL.md) | Mail to tasks |
+| [docs/STATUS.md](docs/STATUS.md) | Watching jobs on another machine (not built yet) |
+| [docs/RELEASING.md](docs/RELEASING.md) | Versions, deployment, replacing an older system |
+| [AGENTS.md](AGENTS.md) | Rules for anyone who changes the code |
 
 ## Safety
 
-It runs only on this computer, every browser has to be signed in, and nothing is sent anywhere. The rules are in [docs/SPEC.md](docs/SPEC.md), section 7.
+It runs only on this computer, every browser has to be signed in, and the web home sends nothing anywhere. The mail job sends the text of mails to the Claude API, and only where someone sets it up. The rules are in [docs/SPEC.md](docs/SPEC.md), section 7.
 
 ## Develop
 

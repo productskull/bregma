@@ -1,6 +1,6 @@
 # Tasks: spec
 
-Version 1, 25.12.2026. Follows [SPEC.md](SPEC.md); section 10 lists what changes there when this is built.
+Version 1, 25.12.2026. **Steps 1 to 3 are built (0.3.0), step 4 is not** (section 11). Follows [SPEC.md](SPEC.md); section 10 lists what changes there when this is built.
 
 ## 1. In short
 
@@ -217,14 +217,19 @@ For a workspace that is a git repository with a remote. Off until `"sync": {"git
 
 ## 11. Steps
 
-| Step | Holds | Usable for |
-|---|---|---|
-| 1 | List, views, filters, details, reading only | Looking |
-| 2 | Changing, adding, finishing, undo, order and dragging in the list | Daily use on one computer |
-| 3 | Board with lanes | |
-| 4 | Sync | Daily use with a second computer |
+| Step | Holds | Usable for | State |
+|---|---|---|---|
+| 1 | List, views, filters, details, reading only | Looking | Built |
+| 2 | Changing, adding, finishing, undo, order and dragging in the list | Daily use on one computer | Built |
+| 3 | Board with lanes | | Built |
+| 4 | Sync | Daily use with a second computer | **Next** |
 
-Steps 1 to 3 are built and tested on a copy of a workspace. Real files are written only after the person has tried it.
+Known limits of steps 1 to 3:
+- Only files directly in the tasks folder are shown, not subfolders such as a "later" folder.
+- A task finished without a `completed` date does not appear under Done.
+- Date fields show the browser's date format.
+- Dragging by touch is untested. More does the same.
+- If another program also writes `priority` by date, a choice made here can be undone by it. Switch that off there first.
 
 ## 12. Done when
 

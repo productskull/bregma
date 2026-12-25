@@ -1,6 +1,6 @@
 # Mail to tasks: spec
 
-Version 1, 25.12.2026. Follows [SPEC.md](SPEC.md) and [TASKS.md](TASKS.md).
+Version 1, 25.12.2026. Built (0.3.0). Follows [SPEC.md](SPEC.md) and [TASKS.md](TASKS.md).
 
 ## 1. What it does
 
@@ -94,3 +94,9 @@ The task is written before its decision. If the run dies in between, the next on
 2. Running twice over the same mails writes nothing the second time.
 3. A run killed at any point leaves no half task and no lost mail.
 4. A replay over real mails was read by the person.
+
+## 8. Not built yet
+
+**Examples.** Mails that went wrong, each with the right outcome, kept in the workspace. `bregma mail check` would run them against the current rules, prompt and model and show what changed. Until then a change of wording is tried with `replay` over a few days before it is released. The model does not answer the same way every time, so what must not go wrong belongs in a rule, as with attached invoices.
+
+**Known weak spots.** A mail that only says a letter waits in a portal always looks the same, so the subject decides. A shop's invoice that is paid already becomes a task when the mail does not say so; a rule of the person's own helps. One conversation about a date can still make more than one task.

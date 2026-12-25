@@ -1,6 +1,13 @@
 # Bregma: instructions for agents
 
-A local web home for a folder of plain files. Read `docs/SPEC.md` before changing anything: it holds the scope, the API contract and the security rules.
+A local web home for a folder of plain files.
+
+## Start here
+1. `docs/SPEC.md`: section 2 says what is built and what is not, section 12 what comes next, section 7 the security rules.
+2. The spec of the part you touch: `docs/TASKS.md`, `docs/MAIL.md` or `docs/STATUS.md`.
+3. `git log --oneline -20` and `CHANGELOG.md` for what happened last.
+
+What is private about the owner's own setup (machines, what replaces what, open decisions) is not here. It is in the notes of their workspace: ask where, or look for a Bregma page there.
 
 ## Rules
 1. **Generic only.** No real names, employers, hosts, addresses or personal data, also not in tests. The folder it points at is private, the app is not.
@@ -12,6 +19,9 @@ A local web home for a folder of plain files. Read `docs/SPEC.md` before changin
 7. Never weaken a rule in the Security section of the spec to make something work.
 
 ## Working
+- **Agree on the design before building.** For anything a person will see or that writes files: propose, ask, write it into the spec, then build.
+- **Try it on a copy.** Copy the tasks folder of a workspace and its `.bregma/workspace.json` into a new folder and run `uv run bregma open COPY`. Never test on a real workspace.
+- **Look at it.** After a UI change use the page in a browser, with real clicks and drags, in light and dark, at 1280 and 375 px, and compare the files before and after.
 - `make check` is green before every commit (needs `uv` and `node`).
 - Python in `bregma/`, React and TypeScript in `ui/`. After a UI change, `npm run build` in `ui/` or `make build`.
 - A file past about 400 lines is split before it grows further.
