@@ -1,0 +1,254 @@
+# Bregma: spec
+
+Version 0.2.0, chunk 0 (scaffold).
+
+## 1. What it is
+
+A web home on your own computer for a folder of plain files. You open it to see what matters, act on it and start your tools, without typing commands or prompting an agent.
+
+It points at a **workspace**: any folder. The app holds what everyone could use, the workspace holds one person's files and own tools. Nothing in the app is specific to one person or company. Two workspaces run as two servers on two ports and look different by their theme.
+
+| Part | What it does |
+|---|---|
+| **Server** (`bregma/`) | Python. Runs only on this computer. Reads the workspace, answers `/api/v1`, signs the browser in |
+| **UI** (`ui/`) | React and TypeScript, built with Vite into static files that the server delivers |
+
+The server can run alone (`bregma serve`). An agent or another surface can use the same API later.
+
+## 2. Scope of chunk 0
+
+In: start, sign-in, theme, the app frame, **Home** with one card (Tasks overview), an empty **Tasks** page, **Settings** for the look.
+
+Out, on purpose: a list of tasks, editing tasks, adding or arranging cards in the browser, tools (designed in section 11, not built), inbox, search, more than one workspace in one window, access from another device.
+
+## 3. Layout
+
+```
+bregma/
+  cli.py              open, serve, sign-out
+  workspace.py        the folder: name, known folders, settings
+  store.py            safe reading and writing of .bregma/ files
+  tasks.py            reads task files, counts them
+  theme.py            colours from one base hue (from v1)
+  build.py            builds the UI when it is missing or older than its source
+  server/
+    app.py            routes, static files, request checks, headers
+    api.py            the /api/v1 handlers
+    signin.py         cookie, sign-in links, form token (from v1)
+    launch.py         start, find a running server, ports (from v1)
+  web/                the built UI, not in git
+ui/
+  index.html
+  public/             fonts, signed-out.html, signed-out.css
+  src/
+    api/              client and types: the only place that calls the server
+    app/              frame, navigation, routes
+    components/       buttons, card, stat, bars, empty state, fields
+    cards/            one file per Home card, plus index.ts
+    pages/            Home, Tasks, Settings, NotFound
+    styles/           tokens, base, shell, components
+tests/                server tests (pytest)
+```
+
+UI tests sit next to what they test (`*.test.tsx`, Vitest).
+
+## 4. Where things are stored
+
+| What | Where | Why there |
+|---|---|---|
+| Name, folder and field names, theme | `<workspace>/.bregma/workspace.json` | Belongs to the workspace, travels with it |
+| Sign-in secret, running server | `~/.bregma/<id>/`, mode 700, files 600 | Belongs to this computer, must never be synced |
+| Last workspace opened | `~/.bregma/last.json` | Same |
+
+- `<id>` is the first 16 hex characters of the SHA-256 of the resolved workspace path. `BREGMA_STATE_DIR` replaces `~/.bregma` (used by tests).
+- **Opening a folder writes nothing in it.** `.bregma/` appears with the first saved change.
+- Unknown keys are kept when the app saves.
+- A damaged file is never overwritten. Saving answers `409 damaged` with the file's name, and the app keeps working with defaults.
+
+`workspace.json`, everything optional:
+
+```json
+{
+  "schema": 1,
+  "name": "Garden",
+  "folders": {"tasks": "tasks", "notes": "notes"},
+  "tasks": {"fields": {"status": "state", "due": "date"}},
+  "theme": {"base": "slate", "mode": "system", "density": "comfortable", "zoom": 100}
+}
+```
+
+`name` defaults to the folder's name. Known folder keys: `inbox`, `tasks`, `projects`, `people`, `notes`, `reference`, `tools`. Each defaults to a folder of the same name. A mapped path is relative and must stay inside the workspace after links are resolved, otherwise it counts as missing.
+
+## 5. Home cards and the Tasks overview
+
+A card is one React component in `ui/src/cards/`, listed in `cards/index.ts` in the order it shows. What it needs from the server is one read-only address. **Adding a card** is those two things and nothing else. Arranging cards in the browser comes when there are enough of them to arrange.
+
+**Task files.** Every `*.md` directly in the tasks folder is a task; subfolders (such as an archive) are not read. The fields come from the block between `---` lines at the top, one `key: value` per line. It is read line by line, not as full YAML, because titles with a colon are common in hand-written files. Quotes around a value are removed, nested values are ignored.
+
+| Field | Default name | Meaning |
+|---|---|---|
+| `status` | `status` | `done`, `dropped`, `cancelled` and `archived` are closed, everything else is open. `waiting` is counted as waiting. Case does not matter |
+| `due` | `due` | `YYYY-MM-DD`, a time after it is ignored |
+
+The names in the files can differ: `tasks.fields` in the settings maps them.
+
+**What the card shows**, all about open tasks:
+- Four numbers: Open, Overdue, Due in 7 days (today included), Waiting.
+- One bar chart, "When open tasks are due": Overdue, Today, Next 7 days, Later, No date. Each open task is in exactly one bar. A waiting task is counted by its date like any other.
+- "Next 7 days" in the chart leaves out today, which has its own bar. So Due in 7 days is Today plus Next 7 days.
+- A date that cannot be read counts as No date, and the card says how many there are.
+- A file that cannot be read is skipped, and the card says how many.
+
+The card refreshes when the window gets the focus and every 30 seconds while it is visible, because an agent or an editor may change the files.
+
+## 6. API
+
+All under `/api/v1`, JSON in UTF-8. Every call needs the sign-in cookie. Every `PUT` also needs the header `X-Bregma-Token` (from `bootstrap`) and `Content-Type: application/json`.
+
+**`GET /api/v1/bootstrap`**
+
+```json
+{
+  "app": {"version": "0.2.0"},
+  "token": "...",
+  "workspace": {
+    "name": "Garden",
+    "path": "/path/to/garden",
+    "folders": [{"key": "tasks", "path": "tasks", "exists": true}]
+  },
+  "theme": {"base": "slate", "hue": null, "mode": "system", "density": "comfortable", "zoom": 100},
+  "options": {
+    "bases": [{"name": "slate", "light": "#4b6682", "dark": "#a0bad6"}],
+    "modes": ["system", "light", "dark"],
+    "densities": ["compact", "comfortable", "spacious"],
+    "zooms": [90, 100, 110, 125]
+  },
+  "problems": ["..."]
+}
+```
+
+`folders` lists all seven known keys in the order of section 4. `problems` holds plain sentences about settings that were ignored, for example a damaged file.
+
+**`GET /api/v1/tasks/summary`**
+
+```json
+{
+  "folder": {"path": "tasks", "exists": true},
+  "today": "2026-12-25",
+  "open": 12, "overdue": 3, "due_soon": 4, "waiting": 2,
+  "due": {"overdue": 3, "today": 1, "week": 3, "later": 4, "none": 1},
+  "bad_dates": 0, "unreadable": 0
+}
+```
+
+`due_soon` is `today` plus `week`. The five numbers in `due` add up to `open`. Without a tasks folder `exists` is false and every number is 0. `today` is the server's local day.
+
+**`PUT /api/v1/theme`** takes `{"base", "hue", "mode", "density", "zoom"}`, all five. `base` is the name of one of the options or `"custom"`; `hue` is a whole number from 0 to 359 with `"custom"`, otherwise `null`. Answers the saved `theme` in the shape of `bootstrap`.
+
+**Errors** have one shape: `{"error": {"code": "invalid", "message": "A sentence for the person."}}`
+
+| Status | Code | When |
+|---|---|---|
+| 400 | `bad_request` | Not JSON, or not an object |
+| 401 | `signed_out` | No valid cookie |
+| 403 | `refused` | Wrong token, or a request from another site |
+| 404 | `not_found` | Unknown address |
+| 405 | `not_allowed` | Wrong method |
+| 409 | `damaged` | See section 4 |
+| 413 | `too_large` | Body over 1 MB |
+| 415 | `not_json` | Wrong content type |
+| 421 | `wrong_host` | Host is not on the allow-list |
+| 422 | `invalid` | A value breaks a rule. The message names it |
+| 500 | `failed` | Anything else. No details in the answer |
+
+Other addresses: `/`, `/tasks` and `/settings` give `index.html` when signed in, otherwise `signed-out.html` with 401. `/login?token=...`, `/hello`, `/theme.css`, `/assets/...` and `/fonts/...` need no sign-in. An unknown address gives `index.html` with 404 when signed in; the UI shows "Page not found".
+
+`/theme.css` holds the colour variables, the zoom and nothing personal. Density is set by the UI as `data-density` on `<html>`.
+
+## 7. Security
+
+The server can read private files, so any web page or program that reaches it is a threat.
+
+1. **This computer only.** It binds `127.0.0.1`. There is no option to change that.
+2. **Host allow-list.** Only `127.0.0.1:<port>` and `localhost:<port>`. Stops DNS rebinding.
+3. **Signing in.** `bregma open` makes a link that works once, for two minutes, for that one running server. It is swapped for a cookie: signed, `HttpOnly`, `SameSite=Strict`, named per workspace, good for 30 days. `bregma sign-out` ends every session at once.
+4. **Proof before a link.** Before making a link for a server that already runs, the CLI challenges it (`/hello`). A program squatting on the port gets no link.
+5. **Other sites.** Requests that the browser marks as coming from another site or port are refused, and a `PUT` with a foreign `Origin` is refused. No CORS headers, ever.
+6. **Token on every write,** compared in constant time.
+7. **Strict headers on every answer.** CSP with only `'self'` (no inline script or style, no `data:`), `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cache-Control: no-store`. Static files may use `no-cache` instead.
+8. **Writes stay in `.bregma/`.** Paths are never taken from a request. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
+9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
+10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used.
+11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log.
+12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server.
+
+A program already running as you can read the same files without Bregma. This does not protect against that.
+
+## 8. Commands
+
+| Command | Does |
+|---|---|
+| `bregma open [folder]` | Starts the server if needed and opens the browser signed in. Without a folder: the last one. Runs until Ctrl-C |
+| `bregma serve [folder]` | Starts the server only and prints a sign-in address |
+| `bregma sign-out [folder]` | Signs every browser out |
+
+`open` and `serve` take `--port` (default 8800, then the next free one). `open` takes `--no-browser` and then only prints the address, which is how an agent opens it in a browser beside the chat. If a server for the folder already runs, both give a new sign-in address for it and exit.
+
+**The UI build.** In a source checkout, `open` and `serve` build the UI first when `bregma/web/` is missing or older than `ui/`, and say so in one line. That needs Node. A packaged install brings the built UI and needs none. There is no Vite development server, so the security rules are the same while developing: `npm run watch` in `ui/` rebuilds on every change, reload the page to see it.
+
+## 9. The look
+
+Carried over from v1: OKLCH colours from one base hue checked for contrast, Geist, square corners, light and dark, three densities, a 3 px accent line on top.
+
+- **Frame.** From 720 px a sidebar: workspace name on top, **Home**, **Tasks**, and **Settings** at the foot. Below 720 px a top bar with the name and a bottom bar with the three places.
+- **Home.** A heading, then the cards in a grid that fills the width (columns at least 320 px, one column on a phone).
+- **Tasks overview.** Title "Tasks" linking to the Tasks page, four numbers, the bar chart. Horizontal bars in the order of time with the name on the left and the count at the end. Overdue is in the critical colour, the others in the accent colour. All zero is shown as "No open tasks". Without a tasks folder: "No tasks folder found in this workspace."
+- **States.** While loading, the card keeps its size. When a refresh fails, the last numbers stay and a line says so, with **Try again**. When the sign-in has ended, the page says how to sign in again.
+- **Tasks.** A heading and an empty state: "Tasks are not built yet. For now they stay in the files in `tasks`."
+- **Settings.** The look: base colour with swatches, or a hue of your own, light or dark, density, zoom. A change saves and shows at once. Below: workspace name, path, version.
+- **Reach.** Everything works by keyboard. Focus is visible and goes back to where it was when a dialog or menu closes. Controls have names. Text contrast is at least 4.5:1. Motion respects `prefers-reduced-motion`.
+
+## 10. Done when
+
+1. `make check` is green.
+2. Every rule in section 7 has a test. Rules 10 and 11 have a check that scans the source.
+3. Opening a folder leaves it unchanged. Saving a theme creates only `.bregma/workspace.json`.
+4. Home, Tasks and Settings were looked at in light and dark, at 1280 and 375 px.
+
+## 11. Tools: design for later, nothing built
+
+Written down now so the scaffold does not get in its way.
+
+**Three kinds**
+
+| Kind | What it is | Examples |
+|---|---|---|
+| Script | Runs in the background on the server, shows its progress and result | A report, a clean-up, an import |
+| Page | A small web page of its own, opened from Bregma | Customer interactions, triage, feedback cycle, pre-release QA |
+| Prompt | A prepared text for an agent session, with the blanks filled in | Prepare a 1:1 |
+
+**Two homes.** The app can bring tools everyone can use. A workspace adds its own in `tools/<id>/`, and those never move into the app by themselves. Both use the same description file, and Bregma lists them in one place with where each comes from.
+
+**A description file** (`tool.json`): id, name, one sentence, kind, what to start, its inputs with a type each (text, number, date, choice), the workspace folders it reads and writes. Taken over from v1: inputs travel as data and never through a shell, each script runs as its own process, a run has a time limit and a log.
+
+**Side by side with an agent.** A page has an address, so an agent session can open the same page in its embedded browser next to the chat. Person and agent then work on the same thing. This works because the state is in files:
+- The tool keeps its data in plain files in the workspace.
+- The page shows a change made from outside without a reload.
+- The agent changes the files, or calls the tool's address, and never needs to click through the page.
+
+**To solve before building**
+1. A page from a workspace is code that the app did not write. It must not get the app's sign-in or API by itself. Likely answer: each page on its own origin with a narrow permission of its own.
+2. The first run of a tool, and of a changed tool, needs a person's yes.
+3. Whether a page made as a published artifact can be brought in as it is.
+
+**What this means now:** everything goes through the API, state stays in files, views refresh by themselves, `/theme.css` can be used by other pages, and `bregma open --no-browser` prints an address an agent can use.
+
+## 12. Next chunks
+
+1. Folders and a one-page `AGENTS.md` for a workspace.
+2. Tasks: Today, This week, Waiting, Everything.
+3. Tools, as in section 11.
+4. Inbox and triage.
+5. Context upkeep.
+
+Each is used for about a week before the next one starts.
