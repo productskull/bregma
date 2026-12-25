@@ -1,6 +1,6 @@
 # Tasks: spec
 
-Version 1, 25.12.2026. **Not built yet.** Follows [SPEC.md](SPEC.md); section 10 lists what changes there when this is built.
+Version 1, 25.12.2026. Follows [SPEC.md](SPEC.md); section 10 lists what changes there when this is built.
 
 ## 1. In short
 
@@ -14,7 +14,7 @@ A `*.md` file with a `---` block, as in SPEC.md section 5. Names in the files ar
 |---|---|---|
 | `title` | text | |
 | `status` | `open`, `in-progress`, `waiting`, `done`, `dropped` | How far it is. Shown as To do, In progress, Waiting, Done, Dropped |
-| `priority` | `untriaged`, `critical`, `prioritized`, empty | How much it matters. Empty is shown as Backlog |
+| `priority` | `untriaged`, `critical`, `prioritized`, empty or `backlog` | How much it matters. Empty is shown as Backlog |
 | `due` | date | The only date. Never invented |
 | `project`, `assignee`, `waiting_on` | text | One project. Several people are separated by commas |
 
@@ -127,18 +127,76 @@ The list as it is. The board shows one column at a time with the four names as t
 
 ## 8. API
 
-| Address | Does |
-|---|---|
-| `GET /tasks` | All open tasks and those finished in the last 7 days: `name`, `version`, fields, `shown_priority`, `lifted_by`. No notes. With the order |
-| `GET /tasks/{name}` | One task with its note |
-| `POST /tasks` | Adds one |
-| `PATCH /tasks/{name}` | Changes fields or the note. Takes `version`. Answers the task and an `undo` id |
-| `POST /tasks/{name}/check` | Ticks one checkbox: line, text and new state |
-| `POST /undo/{id}` | Puts the file back |
-| `PUT /tasks/order` | Moves one task: its name, the names before and after it |
-| `GET`, `PUT /views` | The views, with a version |
+Under `/api/v1`, with the rules of SPEC.md section 6. Every `POST`, `PATCH` and `PUT` needs the token. `{name}` is a file name without a path, checked against the folder's own listing.
 
-`{name}` is a file name without a path, checked against the folder's own listing. Filtering, grouping and counting happen in the browser: a few hundred tasks are sent once and refreshed as in SPEC.md section 5. The Home card uses the same numbers as the page.
+**A task**
+
+```json
+{
+  "name": "pay-the-invoice.md", "version": "<hash of the file>", "editable": true,
+  "title": "Pay the invoice",
+  "status": "open", "status_raw": null,
+  "priority": "backlog", "priority_raw": null,
+  "shown_priority": "prioritized", "lifted_by": "due",
+  "due": "2026-12-28", "due_raw": null,
+  "project": "greenhouse", "assignee": ["robin"], "waiting_on": "",
+  "completed": null, "checks": {"done": 1, "total": 3}, "place": 4
+}
+```
+
+- `priority` and `shown_priority`: `untriaged`, `critical`, `prioritized`, `backlog`. In a file, backlog is an empty value; a file that says `backlog` is read the same.
+- `status_raw`, `priority_raw`, `due_raw` hold the file's own words when they are not understood, otherwise `null`.
+- `lifted_by` is `"due"` when the date lifted it, otherwise `null`. `place` is the position in the order, or `null`.
+- `editable` is false for a block without an end.
+
+| Call | Takes | Answers |
+|---|---|---|
+| `GET /tasks` | | `{"today", "folder": {"path", "exists"}, "tasks": [open], "finished": [done in the last 7 days], "bad_dates", "unreadable"}` |
+| `GET /tasks/{name}` | | The task with `"note"` and `"other": [{"key", "value"}]` for fields the app does not use |
+| `POST /tasks` | `{"title", ...fields, "note"}`, only `title` is required | 201 `{"task", "undo"}` |
+| `PATCH /tasks/{name}` | `{"version", "set": {field: value or null}, "note"}`, `set` or `note` or both | `{"task", "undo"}` |
+| `POST /tasks/{name}/check` | `{"version", "line", "text", "checked"}`: the line's number in the note from 0, and its text | `{"task", "undo"}` with the note |
+| `POST /undo/{id}` | | `{"task"}`, or `{"task": null}` when it undid an addition |
+| `PUT /tasks/order` | `{"name", "above": [names], "before": name or null}` | `{"order": [names]}` |
+| `GET /views` | | `{"version", "views": [...], "defaults": [...]}` |
+| `PUT /views` | `{"version", "views"}` | `{"version", "views"}` |
+
+- Setting `status` to `done` or `dropped` moves the file to the archive (section 6). The task in the answer then has its archive file's name. Setting a finished task that is still shown back to `open` moves it back.
+- `above` is what the person sees above the drop point in that group, from the top. Those without a place get one, in that order; then the task goes right after the last of them. With `above` empty it goes right before `before`.
+- `409 changed` also carries `"task"` with the file as it is now, or `null` when it is gone. `410 gone` when an undo has expired (10 minutes) or the file was changed since.
+- `GET /tasks/summary` (SPEC.md section 6) stays and counts from the same code. It gains `"untriaged"`; untriaged tasks are left out of all its other numbers.
+
+**A view**
+
+```json
+{
+  "id": "house", "name": "House",
+  "filters": {"text": "", "focus": null, "status": [], "priority": [], "project": ["house"], "person": [], "waiting_on": [], "due": []},
+  "layout": "list", "group": "priority", "lanes": "none", "sort": "order",
+  "show": ["due", "project", "waiting_on"]
+}
+```
+
+- `id`: `^[a-z0-9-]{1,40}$`, unique. `name`: 1 to 40 characters.
+- `focus`: `null`, `today`, `week`, `triage`. `due`: `overdue`, `today`, `7days`, `later`, `none`. An empty text in a list means "has none".
+- `layout`: `list`, `board`. `group`: `none`, `priority`, `status`, `project`, `person`, `due`. `lanes`: `none`, `priority`, `project`, `person`. `sort`: `order`, `due`, `title`, `newest` (by file name).
+- `show`: any of `status`, `priority`, `due`, `project`, `person`, `waiting_on`, `checks`.
+- Priority filters and groups use `shown_priority`. Unless `priority` or `focus` asks for them, untriaged tasks are left out.
+- Stored in `.bregma/views.json`. Without that file the five first views are served as `views` too.
+
+Filtering, grouping and counting happen in the browser: a few hundred tasks are sent once and refreshed as in SPEC.md section 5. The Home card uses the same numbers as the page.
+
+**For other code in the app.** The package `bregma/tasks/` is the only place that reads or writes task files:
+
+```python
+store = TaskStore(root, settings, today=None)   # settings from workspace.load(root)
+store.open() -> list[Task]; store.finished(days) -> list[Task]; store.get(name) -> Task (with .note)
+store.create(fields: dict, note: str = "", name: str | None = None) -> Task
+store.change(name, version, set: dict | None = None, note: str | None = None) -> Task
+store.append_note(name, text) -> Task           # reads, adds at the end, writes, under the lock
+```
+
+It raises `Changed`, `Missing`, `Invalid` and `NotEditable`. `create` with a `name` that exists, also in the archive, raises `Changed`.
 
 ## 9. Keeping two copies in step
 

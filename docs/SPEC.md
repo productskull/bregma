@@ -180,7 +180,7 @@ The server can read private files, so any web page or program that reaches it is
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
 10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used.
 11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log.
-12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server.
+12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server, `anthropic` only where the mail job runs.
 
 A program already running as you can read the same files without Bregma. This does not protect against that.
 
@@ -248,7 +248,7 @@ Written down now so the scaffold does not get in its way.
 1. Folders and a one-page `AGENTS.md` for a workspace.
 2. Tasks: one page with views, a list and a board. Spec: [TASKS.md](TASKS.md).
 3. Tools, as in section 11.
-4. Inbox and triage.
+4. Inbox and triage. First part: [MAIL.md](MAIL.md), mail to tasks on a machine that runs all the time.
 5. Context upkeep.
 
 Each is used for about a week before the next one starts.
