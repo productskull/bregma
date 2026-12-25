@@ -27,6 +27,7 @@ The aim: capture everything, see little, and let long-term work surface when its
 - **The stored priority is the person's choice.** Nothing changes it by itself.
 - **A date lifts a task while it is close.** A Backlog task due within 7 days, or overdue, is shown as Prioritized with the reason: "due Mon 28.12". This is worked out when it is shown and never written.
 - When the date moves further out, the task sinks back by itself.
+- **No date is not the same as far away.** It can mean as soon as possible. A task the person prioritized stays prioritized without a date, until they change it. It shows in This week and not in Today: what must happen today is Critical, in progress or has a date.
 - Moving a lifted task to Backlog would do nothing, so the page offers what helps: a later date, or no date.
 - Critical is only ever set by a person.
 - Untriaged tasks are never lifted. In Triage, those with a close date come first and the chip says so: "Triage 12, 2 due".
@@ -229,7 +230,7 @@ Known limits of steps 1 to 3:
 - A task finished without a `completed` date does not appear under Done.
 - Date fields show the browser's date format.
 - Dragging by touch is untested. More does the same.
-- If another program also writes `priority` by date, a choice made here can be undone by it. Switch that off there first.
+- If another program also writes `priority` by date, a choice made here can be undone by it. Switch that off there first, or at least for tasks without a date.
 
 ## 12. Done when
 
