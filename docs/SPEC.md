@@ -246,7 +246,7 @@ Written down now so the scaffold does not get in its way.
 ## 12. Next chunks
 
 1. Folders and a one-page `AGENTS.md` for a workspace.
-2. Tasks: Today, This week, Waiting, Everything.
+2. Tasks: one page with views, a list and a board. Spec: [TASKS.md](TASKS.md).
 3. Tools, as in section 11.
 4. Inbox and triage.
 5. Context upkeep.
