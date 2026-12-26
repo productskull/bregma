@@ -1,6 +1,6 @@
 # Wiki: spec
 
-Version 1, 26.12.2026. Follows [SPEC.md](SPEC.md).
+Version 1, 26.12.2026. Built in 0.9.0. Follows [SPEC.md](SPEC.md).
 
 ## 1. What it does
 

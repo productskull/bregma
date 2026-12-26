@@ -1,6 +1,6 @@
 # Setup: spec
 
-Version 2, 26.12.2026. Built in 0.5.0. Follows [SPEC.md](SPEC.md).
+Version 2, 26.12.2026. Built in 0.5.0, the wiki in 0.9.0. Follows [SPEC.md](SPEC.md).
 
 ## 1. What it is for
 

@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## Next
+## 0.9.0 (26.12.2026)
 
 - **Wiki:** put documents, notes and transcripts into the inbox, and Claude Code turns them into pages about people, projects, products, the market and how you work. Every line leads to its source, and the originals are kept unchanged.
 - **Feed:** what each source changed, with the words behind it. Take back a line, or say what is wrong and it is put right.
