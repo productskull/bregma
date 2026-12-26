@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## Unreleased
+## 0.15.0 (26.12.2026)
 
 - **Briefs:** "Prepare today" on the Tasks page looks at the tasks of the Today view and writes a short brief for those that need one: where it stands and one first step, with drafts and numbers folded below. Clear tasks are left alone, and where too little is known you get one question. "Brief this" does a single task. Needs Claude Code. In the terminal: `bregma brief`.
 - **Two dates for a task:** Scheduled is the day you want to work on it, Due the day it must be done. A plan that has passed stays in Today and is never red. Only a missed last day is overdue. "Prepare today" also finds last days that only stand in the text, and offers to set them.
