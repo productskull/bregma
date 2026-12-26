@@ -1,10 +1,11 @@
-import { useEffect, useRef } from "react";
+import { Fragment, useEffect, useRef } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router";
 import { Home } from "../pages/Home";
 import { NotFound } from "../pages/NotFound";
 import { Settings } from "../pages/Settings";
 import { Tasks } from "../pages/Tasks";
 import { hasTools } from "../tools/has";
+import { ToolLinks } from "../tools/ToolLinks";
 import { ToolPage } from "../tools/ToolPage";
 import { Tools } from "../tools/Tools";
 import { hasWiki } from "../wiki/words";
@@ -15,7 +16,7 @@ const PLACES = [
   { to: "/", label: "Home" },
   { to: "/tasks", label: "Tasks" },
   { to: "/wiki", label: "Wiki", only: hasWiki },
-  { to: "/tools", label: "Tools", only: hasTools },
+  { to: "/tools", label: "Tools", only: hasTools, under: ToolLinks },
   { to: "/settings", label: "Settings", foot: true },
 ];
 
@@ -57,10 +58,13 @@ export function Frame() {
           <span className="mark-name">{boot.workspace.name}</span>
         </div>
         <nav className="nav" aria-label="Main">
-          {PLACES.filter((place) => !place.only || place.only(boot)).map(({ to, label, foot }) => (
-            <NavLink key={to} to={to} end={to === "/"} className={foot ? "nav-link nav-foot" : "nav-link"}>
-              {label}
-            </NavLink>
+          {PLACES.filter((place) => !place.only || place.only(boot)).map(({ to, label, foot, under: Under }) => (
+            <Fragment key={to}>
+              <NavLink to={to} end={to === "/"} className={foot ? "nav-link nav-foot" : "nav-link"}>
+                {label}
+              </NavLink>
+              {Under && <Under />}
+            </Fragment>
           ))}
         </nav>
       </header>

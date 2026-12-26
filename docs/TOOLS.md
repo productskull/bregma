@@ -70,7 +70,7 @@ For what a card cannot do: searching, sorting, going through many things. The ca
 
 ## 6. In the browser
 
-**Tools** in the menu where the workspace has the folder: each tool with its sentence, its form, **Run** and what it said last. While one runs the page looks every two seconds. **Home** shows a card for each with `"home": true`.
+**Tools** in the menu where the workspace has the folder, and under it each tool with a page of its own, in the order of the folders. Below 720 px only Tools itself is there. The page Tools: each tool with its sentence, its form, **Run** and what it said last. While one runs the page looks every two seconds. **Home** shows a card for each with `"home": true`.
 
 ## 7. Commands
 

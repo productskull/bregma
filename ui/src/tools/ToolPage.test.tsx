@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Tool } from "../api/tools";
 import { bootstrap, json, mockServer } from "../test/fixtures";
@@ -84,7 +84,24 @@ describe("The page of a tool", () => {
   it("is where the card on Home leads, and the chart is drawn there", async () => {
     serve(tool());
     await renderApp("/");
-    expect((await screen.findByRole("link", { name: "Frogs" })).getAttribute("href")).toBe("/tools/frogs");
+    const home = within(await screen.findByRole("region", { name: "Frogs" }));
+    expect(home.getByRole("link", { name: "Frogs" }).getAttribute("href")).toBe("/tools/frogs");
     expect(screen.getByRole("list", { name: "By pond" }).children).toHaveLength(2);
+  });
+
+  it("stands in the menu under Tools, one without a page does not", async () => {
+    serve(tool());
+    await renderApp("/tools/frogs");
+    const menu = within(await screen.findByRole("group", { name: "Tools with a page" }));
+    const link = menu.getByRole("link", { name: "Frogs" });
+    expect(link.getAttribute("href")).toBe("/tools/frogs");
+    expect(link.getAttribute("aria-current")).toBe("page");
+  });
+
+  it("leaves the menu as it is when no tool has a page", async () => {
+    serve(tool({ page: false }));
+    await renderApp("/tools");
+    await screen.findByRole("article", { name: "Frogs" });
+    expect(screen.queryByRole("group", { name: "Tools with a page" })).toBeNull();
   });
 });

@@ -11,6 +11,11 @@
 .nav-link:hover{background:var(--surface-2)}
 .nav-link[aria-current]{background:var(--nav-active-bg);color:var(--nav-active-fg);font-weight:var(--w-head)}
 .nav-foot{margin-top:auto}
+.nav-sub{display:flex;flex-direction:column;gap:var(--s-1);margin-left:var(--s-4)}
+.nav-sub .nav-link{font-weight:var(--w-text);overflow-wrap:anywhere}
+.nav-sub .nav-link[aria-current]{font-weight:var(--w-head)}
+/* with the open tool marked below it, Tools itself is not marked as well */
+@media (min-width:720px){.nav-link[aria-current]:has(+.nav-sub [aria-current]){background:none;color:var(--text)}}
 .column{margin-left:var(--w-nav);min-width:0}
 main{padding:var(--s-6)}
 .plain{padding:var(--s-6);max-width:var(--w-read)}
@@ -19,6 +24,7 @@ main{padding:var(--s-6)}
 .nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;min-height:var(--h-tabs);background:var(--nav-bg);border-top:var(--w-line) solid var(--border)}
 .nav-link{justify-content:center;min-height:var(--h-tabs)}
 .nav-foot{margin-top:0}
+.nav-sub{display:none}
 .column{margin-left:0;padding-bottom:var(--h-tabs)}
 main,.plain{padding:var(--s-4)}
 }
