@@ -1,6 +1,6 @@
 # Tools: spec
 
-Version 1, 26.12.2026. Follows [SPEC.md](SPEC.md) and [SUMMARY.md](SUMMARY.md), section 3.
+Version 1, 26.12.2026. Built in 0.12.0. Follows [SPEC.md](SPEC.md) and [SUMMARY.md](SUMMARY.md), section 3.
 
 ## 1. In short
 

@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## Unreleased
+## 0.12.0 (26.12.2026)
 
 - **Get started:** say "get me started" to your agent in a new workspace. It takes whatever you have, learns who you are, asks only for the rest and fills the wiki.
 - **Meetings:** a brief with a cheat sheet from participants, topics or both, and tasks and decisions from notes or a transcript afterwards.
