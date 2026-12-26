@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.6.0. The state of each part is in section 2. Tasks, mail, status and setup have specs of their own: [TASKS.md](TASKS.md), [MAIL.md](MAIL.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md).
+Version 0.7.0. The state of each part is in section 2. Tasks, mail, status and setup have specs of their own: [TASKS.md](TASKS.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md).
 
 ## 1. What it is
 
@@ -23,6 +23,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 | Home with one card, the Tasks overview | Built, 0.3.0 |
 | Tasks page: list, board, views, details, editing | Built, 0.3.0. Keeping two copies in step: built, 0.4.0 ([TASKS.md](TASKS.md), section 9) |
 | Mail to tasks | Built, 0.3.0. A set of examples to test changes against is missing ([MAIL.md](MAIL.md), section 8) |
+| Fetching mail from a mailbox or a folder | Built, not released yet ([FETCH.md](FETCH.md)) |
 | Releases and deployment | Built, 0.3.0 |
 | Setup of a new workspace, in English and German | Built, 0.5.0 ([SETUP.md](SETUP.md)) |
 | Status page, watching jobs on another machine | Built, 0.6.0 ([STATUS.md](STATUS.md)) |
@@ -41,7 +42,8 @@ bregma/
   sync/               keeping two copies in step through git
   setup/              making a folder a workspace, and its templates
   status/             watching jobs, sign-ins and models, and what the page says about them
-  jobs/mail/          mail to tasks, for a machine that runs all the time
+  jobs/mail/          mail to tasks, by hand or on a schedule
+  jobs/mail/fetch/    fetching mails from a mailbox or a folder
   theme.py            colours from one base hue (from v1)
   build.py            builds the UI when it is missing or older than its source
   server/
@@ -200,12 +202,12 @@ The server can read private files, so any web page or program that reaches it is
 5. **Other sites.** Requests that the browser marks as coming from another site or port are refused, and a `PUT` with a foreign `Origin` is refused. No CORS headers, ever.
 6. **Token on every write,** compared in constant time.
 7. **Strict headers on every answer.** CSP with only `'self'` (no inline script or style, no `data:`), `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cache-Control: no-store`. Static files may use `no-cache` instead.
-8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The mail job also writes its decisions folder. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes and never changes an existing file apart from the settings; the server cannot start it. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
+8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The mail job also writes its decisions folder, and `bregma mail fetch` the folder `mail.source`. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes and never changes an existing file apart from the settings; the server cannot start it. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
 10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used. A note is rendered from Markdown without raw HTML and without loading pictures; its links open in a new tab, `http` and `https` only.
-11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer. `bregma status check`, on a machine where someone sets it up, asks the Claude API for its list of models and sends nothing of the workspace. It also runs the alert command, if the person named one.
+11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer. `bregma mail fetch` reads the mailboxes named in the settings and changes nothing in them. `bregma status check`, on a machine where someone sets it up, asks the Claude API for its list of models and sends nothing of the workspace. It also runs the alert command, if the person named one.
 12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server, `anthropic` only where the mail job runs.
-13. **The server runs no command from the settings.** The commands of the status check run only from `bregma status check`, as lists without a shell, with a time limit. No address of the API can start or change them.
+13. **The server runs no command from the settings.** The commands of the status check run only from `bregma status check`, as lists without a shell, with a time limit. No address of the API can start or change them. The same goes for the command that gives a mailbox's password, which runs only from `bregma mail fetch` and `bregma mail run --fetch`.
 
 A program already running as you can read the same files without Bregma. This does not protect against that.
 
@@ -217,6 +219,7 @@ A program already running as you can read the same files without Bregma. This do
 | `bregma serve [folder]` | Starts the server only and prints a sign-in address |
 | `bregma sign-out [folder]` | Signs every browser out |
 | `bregma setup FOLDER` | Makes a new or existing folder a workspace ([SETUP.md](SETUP.md)) |
+| `bregma mail fetch`, `run`, `replay`, `explain` | Mail to tasks ([MAIL.md](MAIL.md), [FETCH.md](FETCH.md)) |
 | `bregma status check FOLDER --machine NAME` | Looks at the jobs of this machine once ([STATUS.md](STATUS.md)) |
 
 `open` and `serve` take `--port` (default 8800, then the next free one). `open` takes `--no-browser` and then only prints the address, which is how an agent opens it in a browser beside the chat. If a server for the folder already runs, both give a new sign-in address for it and exit.

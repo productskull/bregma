@@ -23,6 +23,7 @@ class Config:
     prices: dict | None = None  # {"in": per million tokens, "out": ...}
     rules: dict = field(default_factory=lambda: {"leave_out": [], "always_read": []})
     reader: str = ""  # the person's own prompt text
+    fetch: object = None  # as written; read by the fetch package when it is needed
 
 
 def inside(root: Path, given, name: str) -> Path:
@@ -94,6 +95,7 @@ def load(root: Path) -> Config:
     config.prefix = str(mail.get("name_prefix") or "mail")
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,19}", config.prefix):
         raise Stop("mail.name_prefix takes small letters, digits and hyphens.")
+    config.fetch = mail.get("fetch")
     prices = mail.get("prices")
     if isinstance(prices, dict) and all(isinstance(prices.get(k), int | float) for k in ("in", "out")):
         config.prices = prices

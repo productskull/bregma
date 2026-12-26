@@ -1,4 +1,4 @@
-"""`bregma mail run`, `replay` and `explain`."""
+"""`bregma mail fetch`, `run`, `replay` and `explain`."""
 
 import argparse
 import datetime as dt
@@ -14,11 +14,21 @@ from .settings import load
 
 
 def add_parser(subparsers) -> None:
-    words = "turn fetched mails into untriaged tasks"
+    words = "fetch mails and turn them into untriaged tasks"
     mail = subparsers.add_parser("mail", help=words, description=words)
     commands = mail.add_subparsers(dest="mail_command", required=True)
 
+    fetch = commands.add_parser("fetch", help="fetch new mails from the mailboxes in the settings")
+    fetch.add_argument("folder", nargs="?", help="the workspace; default: the last one")
+    fetch.add_argument("--only", metavar="ID", help="only this mailbox")
+    fetch.add_argument("--json", action="store_true", help="print one JSON object")
+    how = fetch.add_mutually_exclusive_group()
+    how.add_argument("--check", action="store_true", help="sign in and look, fetch nothing")
+    how.add_argument("--since", type=dt.date.fromisoformat, metavar="DATE", help="older mails again")
+    fetch.set_defaults(func=_safely(_fetch))
+
     run = commands.add_parser("run", help="handle what is new")
+    run.add_argument("--fetch", action="store_true", help="fetch new mails first")
     run.add_argument("folder", nargs="?", help="the workspace; default: the last one")
     run.add_argument("--json", action="store_true", help="print one JSON object")
     run.add_argument("--limit", type=_count, help="handle at most this many mails")
@@ -61,8 +71,45 @@ def _folder(given: str | None) -> Path:
     return path.resolve()
 
 
+def _fetch(args) -> int:
+    from . import fetch
+    from .run import only_one
+
+    root = _folder(args.folder)
+    config = load(root)
+    if args.check:
+        lines, good = fetch.check(root, config, args.only)
+        for line in lines:
+            print(_plain(line))
+        return 0 if good else 3
+    with only_one(root):
+        report = fetch.fetch(root, config, args.only, args.since)
+    if args.json:
+        print(json.dumps(report, ensure_ascii=False))
+    else:
+        _say_fetched(report)
+    return 0 if fetch.complete(report) else 3
+
+
+def _say_fetched(report: dict) -> None:
+    from .fetch import complete
+
+    for row in report["mailboxes"]:
+        more = "".join(f", {row[k]} {k}" for k in ("known", "partial", "failed") if row[k])
+        print(f"{row['id']}: {row['new']} new{more}")
+        if row["problem"]:
+            print(_plain(f"  {row['problem']['message']}"))
+        for entry in row["needs_person"]:
+            print(_plain(f"  needs you: {entry['subject']} ({entry['why']})"))
+    if complete(report):
+        print(f"Mail fetched: {sum(row['new'] for row in report['mailboxes'])} new.")
+    else:
+        print("Mail was not fetched completely.")
+
+
 def _run(args) -> int:
     from ...tasks import TaskStore
+    from . import fetch
     from .model import Model
     from .run import Run, only_one
 
@@ -70,7 +117,12 @@ def _run(args) -> int:
     config = load(root)
     settings = workspace.load(root)
     with only_one(root):
+        fetched = fetch.fetch(root, config) if args.fetch else None
         run = Run(config, TaskStore(root, settings), Model(config.model, config.effort))
+        if fetched:
+            run.out["fetch"] = fetched
+            if not args.json:
+                _say_fetched(fetched)
         stopped = ""
         try:
             run.go(limit=args.limit)
@@ -83,7 +135,7 @@ def _run(args) -> int:
             _say(run.out)
     if stopped:
         raise Stop(stopped)
-    return 3 if run.out["failed"] else 0
+    return 3 if run.out["failed"] or (fetched and not fetch.complete(fetched)) else 0
 
 
 def _plain(text) -> str:

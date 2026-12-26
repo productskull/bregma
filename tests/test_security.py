@@ -3,6 +3,8 @@
 import ast
 import json
 import stat
+import subprocess
+import sys
 import time
 import tomllib
 from pathlib import Path
@@ -317,7 +319,16 @@ def test_writes_stay_in_the_settings_tasks_and_archive_folders(client, garden):
     assert (garden / "notes" / "keep.md").read_text() == "---\ntitle: Keep\n---\n"
 
 
-def test_other_programs_are_started_in_three_places_only():
-    """Rules 11 and 13: the UI build, git for the sync, and what the status check watches."""
+def test_other_programs_are_started_in_four_places_only():
+    """Rules 11 and 13: the UI build, git, what the status check watches, a mailbox's password."""
     found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "subprocess" in p.read_text()}
-    assert found == {"build.py", "sync/git.py", "status/watch.py"}
+    assert found == {"build.py", "sync/git.py", "status/watch.py", "jobs/mail/fetch/settings.py"}
+
+
+def test_only_the_fetching_opens_a_mailbox_and_the_server_never_does():
+    """Rule 11. Loading the whole server must not even load the code that could."""
+    found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "imaplib" in p.read_text()}
+    assert found == {"jobs/mail/fetch/imap.py"}
+    code = "import sys, bregma.server.app; print([m for m in sys.modules if m.startswith('bregma.jobs')])"
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert done.stdout.strip() == "[]"

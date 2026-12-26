@@ -4,7 +4,7 @@ Version 1, 25.12.2026. Built (0.3.0). Follows [SPEC.md](SPEC.md) and [TASKS.md](
 
 ## 1. What it does
 
-`bregma mail run` reads mails that another program has already fetched as files, and turns those that ask for something into untriaged tasks. It never opens a mailbox, never sends anything and needs no server. It is made for a machine that runs it on a schedule.
+`bregma mail run` reads mails that lie in a folder as files, and turns those that ask for something into untriaged tasks. [`bregma mail fetch`](FETCH.md) puts them there, or a program of your own. `mail run` opens a mailbox only with `--fetch`. Nothing is ever sent, and no server is needed. It is made for a machine that runs it on a schedule.
 
 ## 2. Settings
 
@@ -62,7 +62,8 @@ The task is written before its decision. If the run dies in between, the next on
 
 | Command | Does |
 |---|---|
-| `bregma mail run [folder] [--json] [--limit N]` | Handles what is new. One run at a time, a second one stops with a message |
+| `bregma mail fetch [folder]` | Fetches new mails, see [FETCH.md](FETCH.md), section 6 |
+| `bregma mail run [folder] [--fetch] [--json] [--limit N]` | Handles what is new, with `--fetch` after fetching. One run at a time, a second one stops with a message |
 | `bregma mail replay [folder] --since D [--until D] --out DIR` | The same over old mails in time order. Writes only to `DIR`, which must be new and outside the workspace: tasks, decisions and `report.md`. It starts from a copy of the open tasks that do not carry the prefix |
 | `bregma mail explain [folder] <task name or words>` | Prints the decisions that fit |
 

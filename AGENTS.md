@@ -4,7 +4,7 @@ A local web home for a folder of plain files.
 
 ## Start here
 1. `docs/SPEC.md`: section 2 says what is built and what is not, section 12 what comes next, section 7 the security rules.
-2. The spec of the part you touch: `docs/TASKS.md`, `docs/MAIL.md`, `docs/SETUP.md` or `docs/STATUS.md`.
+2. The spec of the part you touch: `docs/TASKS.md`, `docs/MAIL.md`, `docs/FETCH.md`, `docs/SETUP.md` or `docs/STATUS.md`.
 3. `git log --oneline -20` and `CHANGELOG.md` for what happened last.
 
 What is private about the owner's own setup (machines, what replaces what, open decisions) is not here. It is in the notes of their workspace: ask where, or look for a Bregma page there.
