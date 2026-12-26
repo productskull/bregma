@@ -175,9 +175,12 @@ class Doc:
             text = note.replace("\r\n", "\n").replace("\r", "\n").replace("\n", self.eol)
             self.lines += _split_lines(text)
 
-    def append(self, text: str) -> None:
-        """Add `text` as new lines at the end. The file ends as it did: with a line end or without."""
+    def append(self, text: str, gap: bool = False) -> None:
+        """Add `text` as new lines at the end. The file ends as it did: with a line end or without.
+        `gap` puts an empty line between it and the note that is there."""
         ended = self.lines[-1].endswith("\n")
         self._end_line()
         clean = text.replace("\r\n", "\n").replace("\r", "\n").strip("\n")
+        if gap and len(self.lines) > self.start and self.lines[-1].strip():
+            self.lines.append(self.eol)
         self.lines += _split_lines(clean.replace("\n", self.eol) + (self.eol if ended else ""))

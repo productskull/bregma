@@ -84,6 +84,7 @@ UI tests sit next to what they test (`*.test.tsx`, Vitest).
 |---|---|---|
 | Name, folder and field names, theme | `<workspace>/.bregma/workspace.json` | Belongs to the workspace, travels with it |
 | Sign-in secret, running server | `~/.bregma/<id>/`, mode 700, files 600 | Belongs to this computer, must never be synced |
+| Changes made by a command, for undo, 7 days | `~/.bregma/<id>/undo/` | Private copies of the files before and after |
 | Last workspace opened | `~/.bregma/last.json` | Same |
 
 - `<id>` is the first 16 hex characters of the SHA-256 of the resolved workspace path. `BREGMA_STATE_DIR` replaces `~/.bregma` (used by tests).
@@ -122,8 +123,8 @@ The names in the files can differ: `tasks.fields` in the settings maps them.
 
 **What the card shows**, all about open tasks:
 - Four numbers: Open, Overdue, Due in 7 days (today included), Waiting.
-- One bar chart, "When open tasks are due": Overdue, Today, Next 6 days, Later, No date. Each open task is in exactly one bar. A waiting task is counted by its date like any other.
-- "Next 6 days" in the chart starts tomorrow. So Due in 7 days is Today plus Next 6 days, and covers seven days: today and the six after it.
+- One bar chart, "When open tasks are due": Overdue, Today, Next 7 days, Later, No date. Each open task is in exactly one bar. A waiting task is counted by its date like any other.
+- "Next 7 days" in the chart starts tomorrow. Due in 7 days is Today plus Next 7 days: everything due in 7 days or less, the same as what lifts a task.
 - A date that cannot be read counts as No date, and the card says how many there are.
 - A file that cannot be read is skipped, and the card says how many.
 
@@ -223,6 +224,8 @@ A program already running as you can read the same files without Bregma. This do
 | `bregma serve [folder]` | Starts the server only and prints a sign-in address |
 | `bregma sign-out [folder]` | Signs every browser out |
 | `bregma setup FOLDER` | Makes a new or existing folder a workspace ([SETUP.md](SETUP.md)) |
+| `bregma task ...` | Reads and changes tasks, for agents and scripts ([TASKS.md](TASKS.md), section 14) |
+| `bregma sync [folder]` | Sends and takes in changes once ([TASKS.md](TASKS.md), section 9) |
 | `bregma mail fetch`, `run`, `replay`, `explain` | Mail to tasks ([MAIL.md](MAIL.md), [FETCH.md](FETCH.md)) |
 | `bregma wiki run`, `add`, `feed`, `undo` | Sources to pages ([WIKI.md](WIKI.md)) |
 | `bregma status check FOLDER --machine NAME` | Looks at the jobs of this machine once ([STATUS.md](STATUS.md)) |

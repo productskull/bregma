@@ -4,17 +4,12 @@ import re
 from dataclasses import dataclass
 
 from ...tasks import Missing
+from ...tasks.alike import alike
 from .decisions import Decisions
 from .source import Mail
 
 FINISHED_DAYS = 30
 MOST = 5
-
-_WORDS = """
-the and for with from about your der die das den dem des ein eine einen und für mit von vom zum zur
-bei bis auf pay send book check reply call sign bezahlen senden prüfen antworten
-"""
-_COMMON = frozenset(_WORDS.split())
 
 
 @dataclass
@@ -60,16 +55,6 @@ class Board:
             if marker in note:
                 return Candidate(task.name, task.title, finished, note)
         return None
-
-
-def words(title: str) -> set[str]:
-    return {w for w in re.findall(r"\w{3,}", title.casefold()) if w not in _COMMON}
-
-
-def alike(one: str, other: str) -> bool:
-    a, b = words(one), words(other)
-    shared = len(a & b)
-    return shared >= 2 and shared / min(len(a), len(b)) > 0.5
 
 
 def _same_file(name: str, recorded: set[str]) -> bool:

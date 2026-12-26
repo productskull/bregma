@@ -38,9 +38,12 @@ export function addDays(day: string, days: number): string {
 export const weekEnd = (day: string) =>
   addDays(day, (7 - new Date(`${day}T00:00:00Z`).getUTCDay()) % 7);
 
-/** Overdue, or due today or one of the six days after: close enough to lift. */
+/** A task due in this many days or less is close. The same number as LIFT_DAYS on the server. */
+export const CLOSE_DAYS = 7;
+
+/** Overdue, or due today or one of the seven days after: close enough to lift. */
 export const isClose = (due: string | null, today: string) =>
-  due !== null && due <= addDays(today, 6);
+  due !== null && due <= addDays(today, CLOSE_DAYS);
 
 export const isFinished = (task: Task) => task.status === "done" || task.status === "dropped";
 
@@ -49,8 +52,8 @@ function matchesDue(due: string | null, wanted: DueFilter, today: string): boole
   if (due === null) return false;
   if (wanted === "overdue") return due < today;
   if (wanted === "today") return due === today;
-  if (wanted === "7days") return due >= today && due <= addDays(today, 6);
-  return due > addDays(today, 6);
+  if (wanted === "7days") return due >= today && due <= addDays(today, CLOSE_DAYS);
+  return due > addDays(today, CLOSE_DAYS);
 }
 
 export function inFocus(task: Task, focus: Filters["focus"], today: string): boolean {
@@ -162,7 +165,7 @@ const keysOf: Record<Group, (task: Task, today: string) => string[]> = {
 export function keyLabel(group: Group, key: string): string {
   if (group === "priority") return PRIORITY_NAMES[key as Priority];
   if (group === "status") return STATUS_NAMES[key as Status];
-  if (group === "due") return key === "7days" ? "Next 6 days" : DUE_NAMES[key as DueFilter];
+  if (group === "due") return key === "7days" ? "Next 7 days" : DUE_NAMES[key as DueFilter];
   if (group === "project") return key || "No project";
   if (group === "person") return key || "No one";
   return "All";

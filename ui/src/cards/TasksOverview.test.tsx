@@ -29,7 +29,7 @@ describe("Tasks overview card", () => {
     expect(rows.map((row) => row.textContent)).toEqual([
       "Overdue3",
       "Today1",
-      "Next 6 days3",
+      "Next 7 days3",
       "Later5",
       "No date0",
     ]);

@@ -232,8 +232,8 @@ def test_a_date_lifts_a_backlog_task_and_nothing_is_written(garden):
 
     for name, fields in {
         "late": {"due": day(-9)},
-        "near": {"due": day(6), "priority": "backlog"},
-        "far": {"due": day(7)},
+        "near": {"due": day(7), "priority": "backlog"},
+        "far": {"due": day(8)},
         "new": {"due": day(0), "priority": "untriaged"},
         "crit": {"due": day(0), "priority": "critical"},
         "none": {},

@@ -15,7 +15,7 @@ FINAL = ("done", "dropped")  # setting one of these moves the file to the archiv
 # words from other tools that also mean closed; the file keeps its own word
 CLOSED_WORDS = {"cancelled": "dropped", "archived": "dropped"}
 PRIORITIES = ("untriaged", "critical", "prioritized", "backlog")
-LIFT_DAYS = 7  # today and the six after it, as "Due in 7 days"
+LIFT_DAYS = 7  # "7 days or less": today and the seven after it, as "Due in 7 days"
 DUE = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[T ].*)?")
 CHECKBOX = re.compile(r"(\s*(?:[-*+]|\d{1,9}[.)])[ \t]+\[)([ xX])(\](?:\s.*)?)", re.DOTALL)
 FENCE = re.compile(r"\s{0,3}(```|~~~)")
@@ -117,7 +117,7 @@ def lift(task: Task, today: dt.date) -> None:
     task.shown_priority, task.lifted_by = task.priority, None
     if task.priority != "backlog" or task.closed or not task.due:
         return
-    if (dt.date.fromisoformat(task.due) - today).days < LIFT_DAYS:
+    if (dt.date.fromisoformat(task.due) - today).days <= LIFT_DAYS:
         task.shown_priority, task.lifted_by = "prioritized", "due"
 
 

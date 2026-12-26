@@ -25,7 +25,7 @@ An unknown status counts as To do and an unknown priority as Backlog. Both show 
 The aim: capture everything, see little, and let long-term work surface when its time comes.
 
 - **The stored priority is the person's choice.** Nothing changes it by itself.
-- **A date lifts a task while it is close.** A Backlog task due within 7 days, or overdue, is shown as Prioritized with the reason: "due Mon 28.12". This is worked out when it is shown and never written.
+- **A date lifts a task while it is close.** A Backlog task due in 7 days or less, or overdue, is shown as Prioritized with the reason: "due Mon 28.12". This is worked out when it is shown and never written.
 - When the date moves further out, the task sinks back by itself.
 - **No date is not the same as far away.** It can mean as soon as possible. A task the person prioritized stays prioritized without a date, until they change it. It shows in This week and not in Today: what must happen today is Critical, in progress or has a date.
 - Moving a lifted task to Backlog would do nothing, so the page offers what helps: a later date, or no date.
@@ -226,6 +226,8 @@ For a workspace that is the top folder of a git repository whose branch has a re
 
 **When it cannot.** Another file with uncommitted changes that the other copy changed too, a merge or rebase under way, no branch on the remote, no answer, a refused sign-in: nothing is lost, nothing is half done, and the page says which it is and names the files. No password prompt from git or ssh can appear; the network gets 20 seconds.
 
+**From the terminal.** `bregma sync [folder]` runs one sync now, for changes made by a command or an agent. Exit code 0: both copies are the same, 1: a problem, 3: a question is open. It never answers a question.
+
 **The page** has one quiet line: "Synced 5 minutes ago" and **Sync now**. It only stands out when something is wrong or a question is open. With sync off there is no line.
 
 | Call | Takes | Answers |
@@ -281,3 +283,29 @@ Known limits of steps 1 to 3:
 ## 13. Not now
 
 Editing several at once, repeating tasks, sub-tasks as own tasks, reminders, time tracking, views shared between people, automatic rules.
+
+## 14. Commands
+
+`bregma task` does what the page does with a task, and searches. It is what agents use instead of writing files by hand, and goes through `TaskStore` like the page: same lock, same checks, same archive. A running Bregma shows the changes by itself.
+
+| Command | Does |
+|---|---|
+| `list` | Open tasks by date. `--focus today`, `week`, `triage` or `waiting`, `--status`, `--priority`, `--project`, `--person`, `--due overdue`, `today`, `7days`, `later` or `none`, `--count`. An option given twice means or. The same rules as the page's filters |
+| `find WORDS [--archive]` | Tasks that hold every word in the title, a field, the file name or the note, with the lines |
+| `show NAME...` | Fields, note and version |
+| `history NAME` | What changed when, from git, also across the move to the archive |
+| `add TITLE` | A new task, `untriaged` unless `--priority` says otherwise. Names open tasks with a similar title |
+| `set NAME... FIELD=VALUE...` | Changes fields. `FIELD=` empties one |
+| `edit NAME --old TEXT --new TEXT` | Replaces a passage of the note that is in it exactly once |
+| `note NAME TEXT` | Adds to the note, with the day |
+| `check NAME TEXT [--off]` | Ticks the one checkbox with that text |
+| `done NAME...`, `drop NAME... [--why TEXT]`, `reopen NAME...` | Archive and back |
+| `merge NAME --into NAME` | Adds the note to the other task and archives this one as dropped. Nothing is deleted |
+| `undo ID` | Takes a change back within 7 days, if nobody has changed the file since |
+| `link NAME` | The address of the task, when Bregma runs |
+
+- **Names.** The file name, with or without `.md`. `NAME@VERSION`, as `list` and `show` print it, refuses the change when the file is another version by now, and shows it as it is.
+- **Several tasks** are checked and written one by one. One that fails does not stop the others. `--dry-run` on `add`, `set`, `done`, `drop` and `reopen` only shows what would change.
+- **Folder.** `--folder`, else the workspace the current folder is in, else the last one opened.
+- `--json` on every command. Long text comes from standard input with `-`.
+- **Exit code:** 0 done, 1 something failed, 2 wrong use, 4 a file had changed meanwhile.

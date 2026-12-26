@@ -13,6 +13,7 @@ import os
 import secrets
 import socket
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
@@ -102,6 +103,11 @@ def link(state: Path, live: dict) -> str:
     key = signin.read(Path(state) / signin.SECRET_FILE)
     port = live["port"]
     return f"http://127.0.0.1:{port}/login?token={signin.new_link(key, port, live['server'])}"
+
+
+def task_page(live: dict, name: str) -> str:
+    """The address of a task, for a browser that is signed in."""
+    return f"http://127.0.0.1:{live['port']}/tasks?{urllib.parse.urlencode({'view': 'all', 'task': name})}"
 
 
 def _write_state(state: Path, port: int, server: str) -> None:

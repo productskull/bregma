@@ -232,10 +232,17 @@ class TaskStore:
         except Missing:
             return None
 
-    def change(self, name: str, version: str, set: dict | None = None, note: str | None = None) -> Task:
-        """Change fields, the note or both. `done` and `dropped` move the file to the archive,
-        an open status moves it back."""
-        values = clean(set or {})
+    def change(
+        self,
+        name: str,
+        version: str | None,
+        set: dict | None = None,
+        note: str | None = None,
+        add: str = "",
+    ) -> Task:
+        """Change fields, the note or both; `add` goes to the end of the note. `done` and `dropped`
+        move the file to the archive, an open status moves it back."""
+        values, add = clean(set or {}), _note(add)
         if note is not None:
             note = _note(note)
         with lock(self.root):
@@ -259,6 +266,8 @@ class TaskStore:
             apply(doc, self.names, values)
             if note is not None and note != display(doc.note()):
                 doc.set_note(note)
+            if add.strip():
+                doc.append(add, gap=True)
             after = doc.bytes()
             if len(after) > files.MAX_FILE:
                 raise Invalid("The task is too large.")

@@ -23,7 +23,7 @@ def numbers(garden):
 
 
 def test_the_numbers_add_up_on_a_mixed_folder_with_boundary_days(client, garden):
-    for offset in (-30, -1, 0, 1, 6, 7, 90):
+    for offset in (-30, -1, 0, 1, 7, 8, 90):
         task(garden, f"d{offset}", due=day(offset))
     task(garden, "someday", title="Plant: the pears")
     task(garden, "waits", status="Waiting", due=day(-2))

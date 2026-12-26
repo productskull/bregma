@@ -56,7 +56,7 @@ function Summary({ summary }: { summary: TasksSummary }) {
             items={[
               bar("Overdue", due.overdue, true),
               bar("Today", due.today),
-              bar("Next 6 days", due.week),
+              bar("Next 7 days", due.week),
               bar("Later", due.later),
               bar("No date", due.none),
             ]}

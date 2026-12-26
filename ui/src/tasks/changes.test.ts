@@ -14,9 +14,9 @@ import { NO_FILTERS } from "./views";
 describe("changes", () => {
   it("lifts Backlog with a close date and lets it sink again", () => {
     const low = task("a", { priority: "backlog" });
-    const close = applySet(low, { due: "2026-12-31" }, TODAY);
+    const close = applySet(low, { due: "2027-01-01" }, TODAY);
     expect([close.shown_priority, close.lifted_by]).toEqual(["prioritized", "due"]);
-    expect(applySet(close, { due: "2027-01-01" }, TODAY).shown_priority).toBe("backlog");
+    expect(applySet(close, { due: "2027-01-02" }, TODAY).shown_priority).toBe("backlog");
   });
 
   it("asks only when Backlog would change nothing on screen", () => {

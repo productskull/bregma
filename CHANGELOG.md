@@ -2,6 +2,11 @@
 
 What changed for the person who uses it. Newest first.
 
+## Unreleased
+
+- **Tasks from the terminal:** `bregma task` lists, finds, adds, changes, finishes and merges tasks, shows what happened to one, and takes changes back. Made for agents, so they no longer edit the files by hand. `bregma sync` sends the changes to the other copy.
+- **7 days or less:** a task due in exactly seven days now counts as close, everywhere. Until now it was six.
+
 ## 0.9.0 (26.12.2026)
 
 - **Wiki:** put documents, notes and transcripts into the inbox, and Claude Code turns them into pages about people, projects, products, the market and how you work. Every line leads to its source, and the originals are kept unchanged.

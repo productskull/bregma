@@ -76,8 +76,8 @@ describe("filters", () => {
     expect(found({ due: ["overdue"] })).toEqual(["a"]);
     expect(found({ due: ["later"] })).toEqual(["b"]);
     expect(found({ due: ["none"] })).toEqual(["c"]);
-    expect(matches(task("d", { due: "2026-12-31" }), only({ due: ["7days"] }), TODAY)).toBe(true);
-    expect(matches(task("d", { due: "2027-01-01" }), only({ due: ["7days"] }), TODAY)).toBe(false);
+    expect(matches(task("d", { due: "2027-01-01" }), only({ due: ["7days"] }), TODAY)).toBe(true);
+    expect(matches(task("d", { due: "2027-01-02" }), only({ due: ["7days"] }), TODAY)).toBe(false);
   });
 
   it("uses the priority a task is shown with", () => {
@@ -158,7 +158,7 @@ describe("sorting and grouping", () => {
     const list = [task("a", { due: "2026-12-30" }), task("b", { due: "2026-12-01" }), task("c")];
     expect(groupTasks(list, "due", TODAY).map((g) => g.label)).toEqual([
       "Overdue",
-      "Next 6 days",
+      "Next 7 days",
       "No date",
     ]);
   });

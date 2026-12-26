@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Dialog } from "../components/Dialog";
-import { addDays } from "./logic";
+import { addDays, CLOSE_DAYS } from "./logic";
 import { formatDate } from "./format";
 import type { TaskFields } from "../api/taskTypes";
 import type { Ask } from "./useActions";
@@ -57,7 +57,7 @@ function Waiting({ ask, onAnswer }: Omit<Props, "today">) {
 
 function Lifted({ ask, today, onAnswer }: Props) {
   const [later, setLater] = useState(addDays(today, 30));
-  const usable = later > addDays(today, 6);
+  const usable = later > addDays(today, CLOSE_DAYS);
   return (
     <Dialog title="The date keeps it up" onClose={() => onAnswer(null)}>
       <p>

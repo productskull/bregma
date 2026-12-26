@@ -3,6 +3,7 @@
 import datetime as dt
 from pathlib import Path
 
+from .model import LIFT_DAYS
 from .store import TaskStore
 
 BUCKETS = ("overdue", "today", "week", "later", "none")
@@ -16,7 +17,7 @@ def _bucket(due: str | None, today: dt.date) -> str:
         return "overdue"
     if days == 0:
         return "today"
-    return "week" if days < 7 else "later"
+    return "week" if days <= LIFT_DAYS else "later"
 
 
 def counts(tasks: list, today: dt.date) -> dict:
