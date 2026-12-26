@@ -1,0 +1,90 @@
+# A release tag becomes a package: checked, built once, tried as a finished package on macOS and Linux,
+# and only after a person's approval published to PyPI and as a GitHub release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag, the package, the app and the changelog name the same version
+        run: |
+          mkdir -p handover
+          python3 tools/release_check.py "$GITHUB_REF_NAME" > handover/notes.md
+      # No cache: what is released is built from nothing but this commit and the lock files.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: make check
+      - run: uv build --wheel --out-dir handover/dist
+      - run: cp tools/try_package.py handover/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: handover
+          path: handover
+          if-no-files-found: error
+
+  try:
+    needs: build
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      # no checkout: a new person has no source either
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: handover
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - run: python3 try_package.py dist/*.whl
+
+  publish:
+    needs: try
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The rules of this environment ask a person for approval. No token is stored: PyPI trusts this
+    # workflow in this environment.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/bregma/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: handover
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist
+
+  announce:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: handover
+      - name: GitHub release with the package attached
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.whl --verify-tag --title "Bregma ${GITHUB_REF_NAME#v}" --notes-file notes.md
