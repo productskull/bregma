@@ -13,6 +13,7 @@ Use `bregma task` for every read and change of a task. It answers as text, or as
 | Filter | `bregma task list --project NAME --due overdue`, also `--status`, `--priority`, `--person`, `--count` |
 | Search | `bregma task find WORDS`, with `--archive` for finished ones |
 | Read | `bregma task show NAME`, `bregma task history NAME` |
+| Know where a task stands | `bregma brief show NAME`, a short brief. `bregma brief NAME` makes one |
 | Add | `bregma task add "TITLE" --project NAME --due YYYY-MM-DD --note -` |
 | Change fields | `bregma task set NAME... status=waiting waiting_on=Robin` |
 | Change the note | `bregma task note NAME "TEXT"`, `bregma task edit NAME --old "TEXT" --new "TEXT"`, `bregma task check NAME "TEXT"` |

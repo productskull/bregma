@@ -1,3 +1,4 @@
+import type { Brief } from "../api/briefs";
 import type { Task } from "../api/taskTypes";
 import { PRIORITY_NAMES, STATUS_NAMES, addDays } from "./logic";
 
@@ -17,7 +18,7 @@ export function dueText(day: string, today: string): string {
 }
 
 /** A task as text for an agent session. */
-export function agentText(task: Task, path: string): string {
+export function agentText(task: Task, path: string, brief?: Brief | null): string {
   const lines = [
     `File: ${path}`,
     `Title: ${task.title}`,
@@ -28,5 +29,9 @@ export function agentText(task: Task, path: string): string {
   if (task.project) lines.push(`Project: ${task.project}`);
   if (task.assignee.length) lines.push(`Person: ${task.assignee.join(", ")}`);
   if (task.waiting_on) lines.push(`Waiting on: ${task.waiting_on}`);
+  if (brief?.verdict === "brief") {
+    lines.push("", `Where it stands: ${brief.stands}`, `Start here: ${brief.start}`);
+    if (brief.decide) lines.push(`To decide: ${brief.decide}`);
+  }
   return lines.join("\n");
 }

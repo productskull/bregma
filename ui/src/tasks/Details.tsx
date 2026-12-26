@@ -1,10 +1,12 @@
 // The open task: its fields, its note and where it is.
 import { useEffect, useRef, useState } from "react";
 import type { Task } from "../api/taskTypes";
+import { BriefSection } from "./Brief";
 import { usePage } from "./context";
 import { Fields, TextField } from "./Fields";
 import { agentText, dueText } from "./format";
 import { NoteSection } from "./NoteSection";
+import { useBrief } from "./useBriefs";
 import { useDetail } from "./useDetail";
 
 interface Props {
@@ -17,9 +19,10 @@ interface Props {
 }
 
 export function Details({ name, listed, folder, onClose }: Props) {
-  const { today, store, act, projects, people } = usePage();
+  const { today, store, act, projects, people, briefs } = usePage();
   const { detail, error, reload } = useDetail(name, listed?.version);
   const task = listed ?? detail;
+  const found = useBrief(name, task?.version, briefs.state?.briefs[name]?.at);
   const heading = useRef<HTMLHeadingElement>(null);
   const [copied, setCopied] = useState<string | null>(null);
 
@@ -56,6 +59,7 @@ export function Details({ name, listed, folder, onClose }: Props) {
               This file's block has no end, so it can be read but not changed.
             </p>
           )}
+          <BriefSection task={task} detail={detail} found={found} reload={reload} />
           <div className="controls is-wide" key={`title-${name}`}>
             <TextField label="Title" value={task.title} disabled={!task.editable}
               onSave={(title) => (title ? act(task, { title }) : undefined)} />
@@ -100,7 +104,7 @@ export function Details({ name, listed, folder, onClose }: Props) {
                 Copy path
               </button>
               <button type="button" className="btn"
-                onClick={() => void copy(agentText(task, path), "Copied for an agent.")}>
+                onClick={() => void copy(agentText(task, path, found?.brief), "Copied for an agent.")}>
                 Copy for an agent
               </button>
             </div>

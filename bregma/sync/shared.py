@@ -1,5 +1,7 @@
 """The app's own JSON files from three versions: both changes, and this computer's where they meet."""
 
+import datetime as dt
+
 from .. import store
 from ..tasks import views
 from ..tasks.merge import HERE, three
@@ -75,6 +77,16 @@ def saved_views(base: dict | None, here: dict, there: dict) -> dict:
             merged.append(view)
     plain = [{k: v for k, v in (d or {}).items() if k != "views"} for d in (base, here, there)]
     return {**settings(*plain), "views": merged[: views.LIMIT]}
+
+
+def newer(here: bytes, there: bytes) -> bool:
+    """For a brief: whether this computer's was made later. Two are never mixed."""
+    times = [str((_load(raw, dict) or {}).get("at", "")) for raw in (here, there)]
+    try:
+        first, second = (dt.datetime.fromisoformat(t) for t in times)
+        return first >= second
+    except (ValueError, TypeError):
+        return bool(times[0]) or not times[1]
 
 
 def merge(name: str, base: bytes | None, here: bytes, there: bytes, renamed: dict[str, str]) -> bytes:

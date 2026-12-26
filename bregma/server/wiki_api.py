@@ -1,17 +1,13 @@
 """The /api/v1/wiki handlers. A run is a process of its own, so it goes on when the server ends."""
 
-import os
-import subprocess
 import sys
-import threading
-import time
 from pathlib import Path
 
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from .. import store
+from .. import background, store
 from ..wiki import Changed, Missing, WikiError, feed, show, sources
 from ..wiki.place import Place
 from .api import ApiError, _body, error
@@ -29,29 +25,15 @@ class Starter:
     """Starts `bregma wiki run` for this workspace. Nothing from outside is part of the command."""
 
     def __init__(self, root: Path):
-        self.root, self._lock = root, threading.Lock()
+        self.root, self._starter = root, background.Starter()
 
     def command(self) -> list[str]:
         return [sys.executable, "-m", "bregma", "wiki", "run", str(self.root)]
 
     def start(self) -> None:
         place = Place(self.root)
-        with self._lock:
-            place.ready()
-            if place.is_running():
-                return
-            log = os.open(place.state / "wiki-run.log", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-            try:
-                done = subprocess.Popen(
-                    self.command(), stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True
-                )
-            finally:
-                os.close(log)
-            threading.Thread(target=done.wait, daemon=True).start()
-            # the answer should already show it
-            until = time.monotonic() + 5
-            while time.monotonic() < until and done.poll() is None and not place.is_running():
-                time.sleep(0.05)
+        place.ready()
+        self._starter.start(place.job, self.command())
 
 
 def _place(request: Request) -> Place:

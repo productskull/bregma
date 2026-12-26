@@ -2,14 +2,11 @@
 
 import contextlib
 import datetime as dt
-import fcntl
 import hashlib
-import json
-import os
 import re
 from pathlib import Path
 
-from .. import store, workspace
+from .. import background, store, workspace
 from . import Stop
 
 MODEL = "sonnet"
@@ -66,6 +63,7 @@ class Place:
         given = data.get("wiki")
         self.model = given.get("model", MODEL) if isinstance(given, dict) else MODEL
         self.state = store.state_dir(self.root)
+        self.job = background.Job(self.state, "wiki")
         self.last, self.work = self.state / "wiki-last", self.state / "wiki-work"
 
     def _folder(self, folder: workspace.Folder) -> Path:
@@ -106,36 +104,17 @@ class Place:
 
     @contextlib.contextmanager
     def only_one(self):
-        fd = self._lock()
-        if fd is None:
-            raise Stop("Another run is going on.")
         try:
-            yield
-        finally:
-            os.close(fd)
-
-    def _lock(self) -> int | None:
-        fd = os.open(self.state / "wiki.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return fd
-        except BlockingIOError:
-            os.close(fd)
-            return None
+            with self.job.only_one():
+                yield
+        except background.Busy as err:
+            raise Stop(str(err)) from err
 
     def is_running(self) -> bool:
-        fd = self._lock()
-        if fd is None:
-            return True
-        os.close(fd)
-        return False
+        return self.job.is_running()
 
     def progress(self) -> dict:
-        try:
-            data = json.loads((self.state / "wiki-run.json").read_bytes())
-            return data if isinstance(data, dict) else {}
-        except (OSError, ValueError):
-            return {}
+        return self.job.progress()
 
     def tell(self, **news) -> None:
-        self.write_json(self.state / "wiki-run.json", self.progress() | news)
+        self.job.tell(**news)

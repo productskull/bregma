@@ -13,6 +13,7 @@ Nimm `bregma task`, um Aufgaben zu lesen und zu ändern. Es antwortet als Text o
 | Filtern | `bregma task list --project NAME --due overdue`, auch `--status`, `--priority`, `--person`, `--count` |
 | Suchen | `bregma task find WÖRTER`, mit `--archive` auch in erledigten |
 | Lesen | `bregma task show NAME`, `bregma task history NAME` |
+| Wissen, wo eine Aufgabe steht | `bregma brief show NAME`, eine kurze Übersicht. `bregma brief NAME` macht eine |
 | Neu | `bregma task add "TITEL" --project NAME --due JJJJ-MM-TT --note -` |
 | Felder ändern | `bregma task set NAME... status=waiting waiting_on=Robin` |
 | Notiz ändern | `bregma task note NAME "TEXT"`, `bregma task edit NAME --old "TEXT" --new "TEXT"`, `bregma task check NAME "TEXT"` |

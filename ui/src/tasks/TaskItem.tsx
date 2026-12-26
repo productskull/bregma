@@ -72,7 +72,7 @@ export function TaskItem({ task, cellId, names, card = false }: Props) {
 }
 
 function Meta({ task }: { task: Task }) {
-  const { screen, today } = usePage();
+  const { screen, today, briefs } = usePage();
   const show = new Set(screen.show);
   const parts: { key: string; text: string; tone?: string }[] = [];
   const add = (key: string, text: string, tone?: string) => parts.push({ key, text, tone });
@@ -93,6 +93,9 @@ function Meta({ task }: { task: Task }) {
   if (show.has("checks") && task.checks.total) {
     add("checks", `${task.checks.done}/${task.checks.total} ticked`);
   }
+  const verdict = briefs.state?.briefs[task.name]?.verdict;
+  if (task.status !== "done" && verdict === "brief") add("brief", "has a brief", "is-brief");
+  if (task.status !== "done" && verdict === "ask") add("brief", "has a question", "is-brief");
   if (parts.length === 0) return null;
   return (
     <span className="meta">

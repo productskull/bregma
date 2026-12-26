@@ -20,6 +20,9 @@ from .git import NO_FILE, Git, GitError, SyncProblem
 PLAIN = ("100644", "100755")
 
 
+BRIEFS = f"{store.FOLDER}/briefs/"
+
+
 @dataclass(frozen=True)
 class Blob:
     folder: str  # with a slash at the end, "" for the top
@@ -70,7 +73,7 @@ class Planner:
 
     def _side(self, commit: str) -> dict[str, dict[str, Blob]]:
         """name -> folder -> file, for task files; the app's own files are under their full path."""
-        wanted = [*self.places.folders, f"{store.FOLDER}/"]
+        wanted = [*self.places.folders, f"{store.FOLDER}/", BRIEFS]
         out: dict[str, dict[str, Blob]] = {}
         for line in self.git.run("ls-tree", "-z", commit, "--", *wanted).split(b"\0"):
             if not line:
@@ -79,8 +82,9 @@ class Planner:
             mode, kind, sha = info.split()
             head, _, name = path.rpartition("/")
             folder = f"{head}/"
-            own = folder == f"{store.FOLDER}/"
-            if kind != "blob" or (name not in shared.FILES if own else not name.endswith(".md")):
+            own = folder in (f"{store.FOLDER}/", BRIEFS)
+            known = name.endswith(".json" if folder == BRIEFS else ".md")
+            if kind != "blob" or not (name in shared.FILES if own and folder != BRIEFS else known):
                 continue
             out.setdefault(path if own else name, {})[folder] = Blob(folder, mode, sha)
         return out
@@ -182,6 +186,8 @@ class Planner:
             return self._keep(name, [base, here, there], blob)
         texts = [self._blob(b) if b else None for b in (base, here, there)]
         try:
+            if here.folder == BRIEFS:
+                return self._keep(name, [base, here, there], here if shared.newer(*texts[1:]) else there)
             data = shared.merge(name, *texts, self.renamed)
         except shared.Unusable:
             self.plan.conflicts.append(path)

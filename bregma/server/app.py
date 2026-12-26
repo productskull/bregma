@@ -21,8 +21,19 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Route
 
-from .. import store, streak, sync, tasks, tools, wiki, workspace
-from . import api, running, signin, status_api, sync_api, tasks_api, tools_api, update_api, wiki_api
+from .. import briefs, store, streak, sync, tasks, tools, wiki, workspace
+from . import (
+    api,
+    briefs_api,
+    running,
+    signin,
+    status_api,
+    sync_api,
+    tasks_api,
+    tools_api,
+    update_api,
+    wiki_api,
+)
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 PAGES = ("/", "/tasks", "/settings", "/settings/status", "/wiki", "/wiki/pages", "/tools")
@@ -305,6 +316,10 @@ def _workspace_routes() -> list[Route]:
         write("POST", "/undo/{id}", tasks_api.undo),
         read("/views", tasks_api.views_get),
         write("PUT", "/views", tasks_api.views_put),
+        read("/briefs", briefs_api.state),
+        write("POST", "/briefs/today", briefs_api.today),
+        read("/briefs/{name}", briefs_api.one),
+        write("POST", "/briefs/{name}", briefs_api.make),
         read("/status", status_api.state),
         read("/setup", update_api.setup_state),
         write("POST", "/update/check", update_api.check),
@@ -387,6 +402,7 @@ def create_app(
             api.ApiError: _api_error,
             tasks.TaskError: _task_error,
             store.Damaged: _damaged,
+            briefs.BriefError: briefs_api.answer_error,
             wiki.WikiError: wiki_api.answer_error,
             tools.ToolError: tools_api.answer_error,
         },
@@ -398,6 +414,7 @@ def create_app(
     app.state.undo = tasks.Journal()
     app.state.code = running.Code()
     app.state.sync = sync.Syncer(root)
+    app.state.briefs = briefs_api.Starter(root)
     app.state.wiki = wiki_api.Starter(root)
     app.state.cookie = signin.cookie_name(root)
     return app

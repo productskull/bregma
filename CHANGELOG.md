@@ -2,6 +2,10 @@
 
 What changed for the person who uses it. Newest first.
 
+## Unreleased
+
+- **Briefs:** "Prepare today" on the Tasks page looks at the tasks of the Today view and writes a short brief for those that need one: where it stands and one first step, with drafts and numbers folded below. Clear tasks are left alone, and where too little is known you get one question. "Brief this" does a single task. Needs Claude Code. In the terminal: `bregma brief`.
+
 ## 0.14.0 (26.12.2026)
 
 - **Updates:** `bregma update` installs the newest version and then brings newer skills and templates into your workspace, each after a yes. Settings has a button that checks for a newer version. Bregma never checks by itself.

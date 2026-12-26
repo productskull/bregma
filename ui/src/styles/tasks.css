@@ -154,3 +154,22 @@ select:focus-visible,textarea:focus-visible{border-color:var(--accent);box-shado
 .sync-side{display:block;color:var(--muted)}
 .sync-value{display:block;overflow-wrap:anywhere}
 .sync-value.is-long{max-height:var(--w-field);overflow-y:auto;white-space:pre-wrap;font-family:var(--font-mono)}
+
+/* Briefs: a line on Today, a word in the row, and calm text on top of the details. */
+.briefs-line{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);margin-top:var(--s-4)}
+.meta .is-brief{color:var(--accent-text)}
+.brief{margin:var(--s-4) 0;overflow-wrap:anywhere}
+.brief:has(h3){padding:var(--s-4);border:var(--w-line) solid var(--border);border-left:var(--h-line) solid var(--accent)}
+.brief h3,.brief h4{margin:var(--s-4) 0 var(--s-1);font:var(--w-head) var(--t-small) var(--font-body);letter-spacing:normal;text-transform:none;color:var(--muted)}
+.brief h3:first-child{margin-top:0}
+.brief p{margin:0}
+.brief-start{font-weight:var(--w-strong)}
+.brief summary{min-height:var(--h-control);padding:var(--s-3) 0;color:var(--muted);cursor:pointer}
+.brief ul{margin:0;padding-left:var(--s-5)}
+.brief details .note{margin-top:var(--s-3)}
+.brief-text{white-space:pre-wrap}
+.brief .brief-foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s-3);font:var(--w-text) var(--t-small) var(--font-body);color:var(--muted)}
+.brief .link{font-size:inherit;padding-left:0}
+.brief .link:disabled{opacity:.5;cursor:default}
+.brief-question{display:flex;flex-direction:column;gap:var(--s-2)}
+.brief-question textarea{font-family:var(--font-body)}

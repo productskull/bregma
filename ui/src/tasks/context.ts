@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type { View } from "../api/taskTypes";
 import type { Act } from "./useActions";
+import type { Briefs } from "./useBriefs";
 import type { TaskStore } from "./useTasks";
 
 /** What a row or card needs, without passing it through every level. */
@@ -10,6 +11,7 @@ export interface PageState {
   projects: string[];
   people: string[];
   store: TaskStore;
+  briefs: Briefs;
   act: Act;
   openName: string | null;
   open: (name: string) => void;

@@ -336,8 +336,8 @@ def test_other_programs_are_started_in_known_places_only():
     the browser for a still image, and uv for an update, which only the command starts."""
     found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "subprocess" in p.read_text()}
     assert found == {
-        "build.py", "sync/git.py", "status/watch.py", "secret.py", "setup/system.py", "wiki/engine.py",
-        "server/wiki_api.py", "tools/run.py", "tools/scaffold.py", "chat/still.py", "server/tools_api.py",
+        "build.py", "sync/git.py", "status/watch.py", "secret.py", "setup/system.py", "engine.py",
+        "background.py", "tools/run.py", "tools/scaffold.py", "chat/still.py", "server/tools_api.py",
         "update/cli.py",
     }  # fmt: skip
 

@@ -9,6 +9,7 @@ import { AddTask } from "./AddTask";
 import { Asks } from "./Asks";
 import { Board } from "./Board";
 import { PageContext } from "./context";
+import { BriefsLine } from "./BriefsLine";
 import { Details } from "./Details";
 import { FilterLine } from "./FilterLine";
 import { List } from "./List";
@@ -17,6 +18,7 @@ import { SyncLine, SyncTrouble } from "./SyncLine";
 import { UndoLine } from "./UndoLine";
 import { useActions } from "./useActions";
 import { useAddress } from "./useAddress";
+import type { Briefs } from "./useBriefs";
 import { useKeys } from "./useKeys";
 import type { Sync } from "./useSync";
 import type { TaskStore } from "./useTasks";
@@ -30,9 +32,10 @@ interface Props {
   views: ReturnType<typeof useViews>;
   saved: View[];
   sync: Sync;
+  briefs: Briefs;
 }
 
-export function TasksPage({ store, data, views, saved: all, sync }: Props) {
+export function TasksPage({ store, data, views, saved: all, sync, briefs }: Props) {
   const { boot } = useApp();
   const { today, tasks, finished, folder, bad_dates, unreadable } = data;
   const address = useAddress(all);
@@ -111,6 +114,7 @@ export function TasksPage({ store, data, views, saved: all, sync }: Props) {
     projects: valuesOf(everything, "project"),
     people: valuesOf(everything, "person"),
     store,
+    briefs,
     act,
     openName,
     open: (name: string) => address.openTask(name),
@@ -139,6 +143,7 @@ export function TasksPage({ store, data, views, saved: all, sync }: Props) {
               <FilterLine screen={screen} tasks={everything} changed={changed}
                 full={all.length >= MAX_VIEWS} searchRef={search} onScreen={address.setScreen}
                 onSave={save} onSaveAs={saveAs} onReset={() => address.show(saved)} />
+              {screen.filters.focus === "today" && <BriefsLine briefs={briefs} />}
               {store.error && (
                 <div className="alert" role="status">
                   <p>Could not refresh. These are the last tasks.</p>
