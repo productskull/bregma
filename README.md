@@ -1,49 +1,88 @@
 # Bregma
 
-A web home on your own computer for a folder of plain files. See what matters, act on it, start your own small tools.
+A web home on your own computer for a folder of plain files. You see what matters, act on it and start your own small tools, without typing commands or prompting an agent. Your files stay files: everything works without Bregma too.
 
-Early, used by one person. It has **Home** with an overview of your tasks, a **Tasks** page (views you can change and save, filters, list and board, your own order), a **Wiki** that Claude Code keeps up to date from the documents and notes you put in, with a feed of every change, and **Settings** for the look. A command fetches your mail and turns what asks for something into tasks, by hand or on a schedule. What each version brought is in [CHANGELOG.md](CHANGELOG.md), what comes next in [docs/SPEC.md](docs/SPEC.md), section 12.
+- **Tasks:** one file for each task, as a list or a board, with views you can change and save.
+- **Wiki:** Claude Code turns the documents and notes you put in into pages about people, projects and decisions. Every line leads to its source, and every change is in a feed.
+- **Skills for your agent:** getting started, meetings, a weekly reset, and building your own tools.
+- **Mail to tasks:** a command turns mail that asks for something into tasks, by hand or on a schedule.
 
-## Start it
+**State:** early, made and used by one person. Things still change, and the [changelog](https://github.com/productskull/bregma/blob/main/CHANGELOG.md) says what. Contributions from others are not taken for now.
 
-You need [uv](https://docs.astral.sh/uv/) and [Node](https://nodejs.org/) 22 or newer.
+## Install
+
+You need macOS or Linux and [uv](https://docs.astral.sh/uv/). Windows does not work. The wiki and the skills also need [Claude Code](https://claude.com/claude-code), tasks work without.
 
 ```bash
-uv run bregma open /path/to/your/folder
+uv tool install bregma
 ```
 
-Starting from nothing? This asks a few questions, shows what it will create, and makes the folders, templates and rules for agents, in English or German:
+Make a workspace. This asks a few questions, shows what it will create, and makes the folders, templates and rules for agents, in English or German:
 
 ```bash
-uv run bregma setup /path/to/new/folder
+bregma setup ~/my-workspace
 ```
 
-The first start builds the interface, which takes a moment. Then your browser opens, signed in. Bregma runs until you press Ctrl-C in the terminal. Next time `uv run bregma open` is enough: it remembers the folder.
+```bash
+bregma open ~/my-workspace
+```
 
-Opening a folder changes nothing in it. Settings and views are kept in a `.bregma` folder there. Changing a task changes its file, and only the line it is about.
+Your browser opens, signed in. Bregma runs until you press Ctrl-C in the terminal. Next time `bregma open` is enough: it remembers the folder.
 
-Your files use other names for things? Say so in `.bregma/workspace.json`, see [docs/SPEC.md](docs/SPEC.md), section 4.
+You have a folder already? `bregma open` changes nothing in it. Settings and views are kept in a `.bregma` folder there, and changing a task changes its file, only the line it is about. If your files use other names for things, say so in `.bregma/workspace.json`, see the [spec](https://github.com/productskull/bregma/blob/main/docs/SPEC.md), section 4.
+
+With mail to tasks: `uv tool install "bregma[mail]"`.
+
+## Update
+
+```bash
+bregma update
+```
+
+It installs the newest version and then shows which skills and templates in your workspace have a newer one. Both only after your yes. Files you changed are never overwritten. Bregma never checks for updates by itself; Settings has a button for it.
+
+Back to an older version: `uv tool install bregma==VERSION`.
+
+## Where your data goes
+
+Bregma runs only on your computer, and every browser has to be signed in. No analytics, no account. Something leaves only when you start it or set it up:
+
+| What | When | Where to |
+|---|---|---|
+| The question for the newest version | You run `bregma update` or press the button | PyPI |
+| A new source and the pages of the wiki | You start a run of the wiki | Claude, through Claude Code |
+| The text of mails | You set up mail to tasks | The Claude API |
+| Titles, dates, projects and names of pressing tasks | You set up a chat for the summary | Your Discord channel or Slack webhook |
+| Your files, through git | You switch on sync | Your own git remote |
+
+All rules are in the [spec](https://github.com/productskull/bregma/blob/main/docs/SPEC.md), section 7. Found a hole? See [SECURITY.md](https://github.com/productskull/bregma/blob/main/SECURITY.md).
 
 ## Documents
 
+In the folder [docs](https://github.com/productskull/bregma/tree/main/docs):
+
 | Read | For |
 |---|---|
-| [docs/SPEC.md](docs/SPEC.md) | What it is, storage, API, security, what comes next |
-| [docs/TASKS.md](docs/TASKS.md) | Tasks: fields, page, views, writing files |
-| [docs/WIKI.md](docs/WIKI.md) | Sources, pages, checks, the feed |
-| [docs/MAIL.md](docs/MAIL.md) | Mail to tasks |
-| [docs/FETCH.md](docs/FETCH.md) | Fetching mail from a mailbox or a folder, and ways to run it |
-| [docs/SETUP.md](docs/SETUP.md) | Setting up a new workspace, its folders and templates |
-| [docs/STATUS.md](docs/STATUS.md) | Watching jobs, sign-ins and models on another machine |
-| [docs/RELEASING.md](docs/RELEASING.md) | Versions, deployment, replacing an older system |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How something gets into Bregma: app or workspace, worktrees, merging |
-| [AGENTS.md](AGENTS.md) | Rules for anyone who changes the code |
+| `SPEC.md` | What it is, storage, API, security, what comes next |
+| `TASKS.md` | Tasks: fields, page, views, writing files |
+| `WIKI.md` | Sources, pages, checks, the feed |
+| `MAIL.md`, `FETCH.md` | Mail to tasks, and fetching it from a mailbox or a folder |
+| `SETUP.md` | A new workspace, its folders and templates |
+| `UPDATE.md` | Updating the app and the skills |
+| `TOOLS.md` | Your own small tools |
+| `SUMMARY.md` | The day and the week as a card, for the terminal or a chat |
+| `STATUS.md` | Watching jobs, sign-ins and models on another machine |
+| `RELEASING.md` | Versions, the package, deployment |
 
-## Safety
+How something gets into Bregma is in `CONTRIBUTING.md`, rules for whoever changes the code are in `AGENTS.md`.
 
-It runs only on this computer, every browser has to be signed in, and the web home sends nothing anywhere. The mail job reads the mailboxes you name, sends the text of mails to the Claude API, and does so only where someone sets it up. A run of the wiki sends the new source and the pages to Claude through Claude Code, and only when you start it. The rules are in [docs/SPEC.md](docs/SPEC.md), section 7.
+## From source
 
-## Develop
+You need uv and [Node](https://nodejs.org/) 22 or newer. The first start builds the interface.
+
+```bash
+uv run bregma open ~/my-workspace
+```
 
 ```bash
 make check
@@ -51,4 +90,4 @@ make check
 
 ## Licence
 
-Apache-2.0. See `LICENSE` and `NOTICE`.
+Apache-2.0. See `LICENSE` and `NOTICE`. The licences of the packages and fonts in the interface come with the package.

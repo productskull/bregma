@@ -1,5 +1,7 @@
 # How something gets into Bregma
 
+**Contributions from others are not taken for now.** Bregma is made by one person, "the owner" on this page. The licence lets you change your own copy as you like. A security problem is welcome in private, see [SECURITY.md](SECURITY.md).
+
 For people and agents. It covers where an addition belongs, how it is built beside other work, and how it reaches the workspaces that use it. What to watch in the code is in [AGENTS.md](AGENTS.md), releases are in [docs/RELEASING.md](docs/RELEASING.md).
 
 **The app** is this repository. **A workspace** is a folder the app points at, with one person's files, settings and own tools. The app is the same for everyone, a workspace is not.
@@ -51,7 +53,7 @@ Your decision: workspace, or app?
 | A page for one company's checks before a release | Workspace, in `tools/` | Question 2 |
 | A prompt that prepares a talk with one person | Workspace first, the app after a week of use | Question 5, later 4 |
 
-An own page or card inside Bregma is not possible yet ([docs/SPEC.md](docs/SPEC.md), section 11). Until then it is a script or a page of its own.
+A tool of a workspace can have a card on Home and a page of its own, see [docs/TOOLS.md](docs/TOOLS.md).
 
 ## 2. From a workspace into the app
 
@@ -59,8 +61,6 @@ An own page or card inside Bregma is not possible yet ([docs/SPEC.md](docs/SPEC.
 2. **Build it new from that spec.** Never copy the file, its texts or its data across.
 3. **Release it** and update the workspace's Bregma.
 4. **Switch the workspace over,** then delete its own version. Two versions of one thing are not kept.
-
-**When the workspace belongs to an employer:** Bregma is only used there, not developed. Tools made there stay there. No file, text, screenshot or data leaves it. A general idea can be built new for the app on a private computer and in private time, once it is clear that the contract allows it. The release then replaces the tool made at work. If that is not clear or not worth it, the tool simply stays where it is.
 
 ## 3. Build it beside other work
 
@@ -73,7 +73,8 @@ An own page or card inside Bregma is not possible yet ([docs/SPEC.md](docs/SPEC.
 - **When two pieces of work touch the same files,** stop and ask who goes first.
 - **Agents that help an agent** work in its worktree, each in folders of its own. They do not commit, merge or release.
 - **Try it on a copy** of a workspace and on a port of its own. A real workspace only ever sees a released version.
-- **Push the branch** to the private remote at the end of each working block.
+- **A branch is named after the feature,** never after a person or a company.
+- **Push the branch** to the remote for development at the end of each working block.
 
 ## 4. Merge
 
