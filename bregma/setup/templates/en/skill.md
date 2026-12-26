@@ -14,7 +14,7 @@ Use `bregma task` for every read and change of a task. It answers as text, or as
 | Search | `bregma task find WORDS`, with `--archive` for finished ones |
 | Read | `bregma task show NAME`, `bregma task history NAME` |
 | Know where a task stands | `bregma brief show NAME`, a short brief. `bregma brief NAME` makes one |
-| Add | `bregma task add "TITLE" --project NAME --due YYYY-MM-DD --note -` |
+| Add | `bregma task add "TITLE" --project NAME --scheduled YYYY-MM-DD --due YYYY-MM-DD --note -` |
 | Change fields | `bregma task set NAME... status=waiting waiting_on=Robin` |
 | Change the note | `bregma task note NAME "TEXT"`, `bregma task edit NAME --old "TEXT" --new "TEXT"`, `bregma task check NAME "TEXT"` |
 | Close or bring back | `bregma task done NAME...`, `drop NAME... --why "TEXT"`, `reopen NAME` |
@@ -31,7 +31,7 @@ Use `bregma task` for every read and change of a task. It answers as text, or as
 1. Search before you add, also with `--archive`.
 2. A task the person asks for gets what they say. Without a priority: `--priority backlog`.
 3. A task you think of yourself stays `untriaged`, which is the default.
-4. Never invent a date. Never set `critical` without being told.
+4. `scheduled` is the day the person wants to work on it or look at it again, `due` the day it must be done. Put a date into `due` only for a real deadline. Never invent one. Never set `critical` without being told.
 5. Triage is the person's decision: suggest, then change what they confirm.
 6. Several tasks at once: show the list with `--dry-run` first.
 7. For ordering, the board or a long triage, send the person to the page Tasks.

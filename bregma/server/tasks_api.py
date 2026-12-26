@@ -42,9 +42,12 @@ def task_list(request: Request) -> JSONResponse:
         {
             "today": today.isoformat(),
             "folder": _folder(store),
+            "two_dates": bool(store.names["scheduled"]),
             "tasks": [t.json() for t in open_tasks],
             "finished": [t.json() for t in finished],
-            "bad_dates": sum(t.due_raw is not None and t.priority != "untriaged" for t in open_tasks),
+            "bad_dates": sum(
+                bool(t.due_raw or t.scheduled_raw) and t.priority != "untriaged" for t in open_tasks
+            ),
             "unreadable": unreadable,
         }
     )

@@ -46,7 +46,7 @@ def find(store: TaskStore, words: list[str], archive: bool = False) -> list[Foun
                 continue
             hits = [(i, line) for i, line in enumerate(note, 1) if any(w in line.casefold() for w in wanted)]
             out.append(Found(store._task(name, parsed, {}, archived), hits))
-    return sorted(out, key=lambda f: (f.task.closed, f.task.due or "9999", f.task.name))
+    return sorted(out, key=lambda f: (f.task.closed, f.task.when or "9999", f.task.name))
 
 
 def _edited(store: TaskStore, name: str, version: str | None, change) -> Task:

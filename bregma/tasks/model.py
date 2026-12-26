@@ -8,14 +8,16 @@ from dataclasses import dataclass, field
 from .errors import Invalid
 from .frontmatter import Doc, quote
 
-FIELDS = ("title", "status", "priority", "due", "project", "assignee", "waiting_on", "completed")
-TYPED = ("status", "priority", "due", "completed")
+FIELDS = ("title", "status", "priority", "scheduled", "due", "project", "assignee", "waiting_on", "completed")
+TYPED = ("status", "priority", "scheduled", "due", "completed")
+DATES = ("scheduled", "due", "completed")
 STATUSES = ("open", "in-progress", "waiting", "done", "dropped")
 FINAL = ("done", "dropped")  # setting one of these moves the file to the archive
 # words from other tools that also mean closed; the file keeps its own word
 CLOSED_WORDS = {"cancelled": "dropped", "archived": "dropped"}
 PRIORITIES = ("untriaged", "critical", "prioritized", "backlog")
-LIFT_DAYS = 7  # "7 days or less": today and the seven after it, as "Due in 7 days"
+LIFT_DAYS = 7  # "7 days or less": today and the seven after it
+BUCKETS = ("overdue", "today", "week", "later", "none")
 DUE = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[T ].*)?")
 CHECKBOX = re.compile(r"(\s*(?:[-*+]|\d{1,9}[.)])[ \t]+\[)([ xX])(\](?:\s.*)?)", re.DOTALL)
 FENCE = re.compile(r"\s{0,3}(```|~~~)")
@@ -34,7 +36,9 @@ class Task:
     priority_raw: str | None = None
     shown_priority: str = "backlog"
     lifted_by: str | None = None
-    due: str | None = None
+    scheduled: str | None = None  # the day to work on it, or to look at it again
+    scheduled_raw: str | None = None
+    due: str | None = None  # the day it has to be done
     due_raw: str | None = None
     project: str = ""
     assignee: list[str] = field(default_factory=list)
@@ -49,6 +53,22 @@ class Task:
     @property
     def closed(self) -> bool:
         return self.status in FINAL
+
+    @property
+    def when(self) -> str | None:
+        """The day it comes up: the earlier of its two dates."""
+        return min((d for d in (self.scheduled, self.due) if d), default=None)
+
+    def bucket(self, today: dt.date) -> str:
+        """Overdue is only what had to be done. A day it was planned for that has passed is today."""
+        if self.when is None:
+            return "none"
+        now = today.isoformat()
+        if self.due and self.due < now:
+            return "overdue"
+        if self.when <= now:
+            return "today"
+        return "week" if self.when <= (today + dt.timedelta(days=LIFT_DAYS)).isoformat() else "later"
 
     def json(self, full: bool = False) -> dict:
         out = {k: v for k, v in self.__dict__.items() if k not in ("note", "other", "archived")}
@@ -97,13 +117,14 @@ def meaning(values: dict[str, str]) -> dict:
     priority, priority_raw = priority_word or "backlog", None
     if priority not in PRIORITIES:
         priority, priority_raw = "backlog", values["priority"]
-    due = parse_date(values["due"]) if values["due"] else None
-    completed = parse_date(values["completed"]) if values["completed"] else None
+    scheduled, due, completed = (parse_date(values[n]) if values[n] else None for n in DATES)
     return {
         "status": status,
         "status_raw": status_raw,
         "priority": priority,
         "priority_raw": priority_raw,
+        "scheduled": scheduled,
+        "scheduled_raw": values["scheduled"] if values["scheduled"] and scheduled is None else None,
         "due": due,
         "due_raw": values["due"] if values["due"] and due is None else None,
         "project": values["project"],
@@ -115,10 +136,13 @@ def meaning(values: dict[str, str]) -> dict:
 
 def lift(task: Task, today: dt.date) -> None:
     task.shown_priority, task.lifted_by = task.priority, None
-    if task.priority != "backlog" or task.closed or not task.due:
+    if task.priority != "backlog" or task.closed:
         return
-    if (dt.date.fromisoformat(task.due) - today).days <= LIFT_DAYS:
-        task.shown_priority, task.lifted_by = "prioritized", "due"
+    near = (today + dt.timedelta(days=LIFT_DAYS)).isoformat()
+    for name in ("due", "scheduled"):
+        if (date := getattr(task, name)) and date <= near:
+            task.shown_priority, task.lifted_by = "prioritized", name
+            return
 
 
 def checkboxes(note_lines: list[str]) -> dict:
@@ -170,7 +194,7 @@ def clean(changes: dict) -> dict:
             text = text or "backlog"
             if text not in PRIORITIES:
                 raise Invalid(f"priority must be one of {', '.join(PRIORITIES)}.")
-        elif name in ("due", "completed"):
+        elif name in DATES:
             if text and (len(text) != 10 or parse_date(text) != text):
                 raise Invalid(f"{name} must be a date as YYYY-MM-DD.")
             out[name] = text or None
@@ -185,14 +209,18 @@ def written(name: str, value) -> str:
         value = ", ".join(value)
     if name == "priority" and value == "backlog":
         value = ""
-    if name in ("due", "completed"):
+    if name in DATES:
         return value or ""
     return quote(value)
 
 
 def apply(doc: Doc, names: dict[str, str], changes: dict) -> None:
     """Change the lines of the fields whose meaning differs from what the file says."""
+    if changes.get("scheduled") and not names["scheduled"]:
+        raise Invalid("This workspace keeps one date for each task. See tasks.fields in the settings.")
     for name, value in changes.items():
+        if not names[name]:
+            continue
         keys = doc.keys()
         now = {n: field_value(doc, keys, names, n) for n in FIELDS}
         current = meaning(now) | {"title": now["title"]}

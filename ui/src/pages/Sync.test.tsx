@@ -72,7 +72,7 @@ describe("Syncing", () => {
     const { sent } = syncServer({ questions: [question, noteQuestion] });
     await openTasks();
     fireEvent.click(await screen.findByRole("button", { name: "Choose" }));
-    const date = screen.getByRole("group", { name: "Fix gate: Date" });
+    const date = screen.getByRole("group", { name: "Fix gate: Due" });
     expect(within(date).getByText("Mon 28.12.2026")).toBeTruthy();
     expect(within(date).queryByText("Keep both")).toBeNull();
     fireEvent.click(within(date).getByRole("radio", { name: /The other copy.*Empty/ }));

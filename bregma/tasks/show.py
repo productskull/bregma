@@ -12,7 +12,8 @@ def plain(text: str) -> str:
 
 def _about(task: Task) -> list[str]:
     priority = task.shown_priority + (" by date" if task.lifted_by else "")
-    out = [f"due {task.due}" if task.due else "no date", priority]
+    dates = [f"{name} {day}" for name in ("scheduled", "due") if (day := getattr(task, name))]
+    out = [*(dates or ["no date"]), priority]
     if task.status != "open":
         out.append(task.status + (f" {task.completed}" if task.closed and task.completed else ""))
     if task.project:
@@ -34,7 +35,7 @@ def full(task: Task) -> str:
     rows = [line(task)]
     if task.archived:
         rows[0] += "  [archive]"
-    for name in ("status", "priority", "due"):
+    for name in ("status", "priority", "scheduled", "due"):
         if raw := getattr(task, f"{name}_raw"):
             rows.append(f"  {name} in the file is not understood: {raw}")
     if not task.editable:

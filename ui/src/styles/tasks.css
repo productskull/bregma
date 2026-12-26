@@ -167,6 +167,7 @@ select:focus-visible,textarea:focus-visible{border-color:var(--accent);box-shado
 .brief summary{min-height:var(--h-control);padding:var(--s-3) 0;color:var(--muted);cursor:pointer}
 .brief ul{margin:0;padding-left:var(--s-5)}
 .brief details .note{margin-top:var(--s-3)}
+.brief-due{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-2);margin-top:var(--s-4)}
 .brief-text{white-space:pre-wrap}
 .brief .brief-foot{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s-3);font:var(--w-text) var(--t-small) var(--font-body);color:var(--muted)}
 .brief .link{font-size:inherit;padding-left:0}

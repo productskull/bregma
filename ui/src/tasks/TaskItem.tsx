@@ -5,7 +5,7 @@ import { dropPosition, moveBack } from "./changes";
 import { usePage } from "./context";
 import { useDragItem } from "./dnd";
 import { Fields } from "./Fields";
-import { dueText, formatDate } from "./format";
+import { dateTexts, formatDate } from "./format";
 import { PRIORITY_NAMES, STATUS_NAMES } from "./logic";
 
 interface Props {
@@ -80,10 +80,10 @@ function Meta({ task }: { task: Task }) {
     add("status", task.status_raw ?? STATUS_NAMES[task.status]);
   }
   if (show.has("priority")) add("priority", PRIORITY_NAMES[task.shown_priority]);
-  if (show.has("due") && task.due) {
-    const late = task.due < today && task.status !== "done";
-    const text = task.status === "done" ? formatDate(task.due) : dueText(task.due, today);
-    add("due", text, late ? "is-critical" : undefined);
+  if (show.has("due") && task.status === "done") {
+    if (task.due) add("due", formatDate(task.due));
+  } else if (show.has("due")) {
+    for (const { key, text, late } of dateTexts(task, today)) add(key, text, late ? "is-critical" : undefined);
   }
   if (show.has("project") && task.project) add("project", task.project);
   if (show.has("person") && task.assignee.length) add("person", task.assignee.join(", "));
@@ -93,7 +93,10 @@ function Meta({ task }: { task: Task }) {
   if (show.has("checks") && task.checks.total) {
     add("checks", `${task.checks.done}/${task.checks.total} ticked`);
   }
-  const verdict = briefs.state?.briefs[task.name]?.verdict;
+  const { verdict, last_day } = briefs.state?.briefs[task.name] ?? {};
+  if (last_day && !task.due && task.status !== "done") {
+    add("last-day", `names a last day, ${formatDate(last_day)}`, "is-brief");
+  }
   if (task.status !== "done" && verdict === "brief") add("brief", "has a brief", "is-brief");
   if (task.status !== "done" && verdict === "ask") add("brief", "has a question", "is-brief");
   if (parts.length === 0) return null;

@@ -369,5 +369,5 @@ def test_the_command_of_the_page_is_fixed(garden):
 def test_text_for_agents_names_the_deadline(garden):
     task(garden, note="File it by 31.03.2030.")
     go(garden, BRIEF | {"deadline": {"date": "2030-03-31", "quote": "by 31.03.2030"}})
-    assert "deadline: 2030-03-31" in show.text(keep.load(garden, "pond.md"))
+    assert "last day: 2030-03-31" in show.text(keep.load(garden, "pond.md"))
     assert dt.date(2030, 3, 31) > TODAY

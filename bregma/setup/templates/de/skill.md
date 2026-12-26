@@ -14,7 +14,7 @@ Nimm `bregma task`, um Aufgaben zu lesen und zu ändern. Es antwortet als Text o
 | Suchen | `bregma task find WÖRTER`, mit `--archive` auch in erledigten |
 | Lesen | `bregma task show NAME`, `bregma task history NAME` |
 | Wissen, wo eine Aufgabe steht | `bregma brief show NAME`, eine kurze Übersicht. `bregma brief NAME` macht eine |
-| Neu | `bregma task add "TITEL" --project NAME --due JJJJ-MM-TT --note -` |
+| Neu | `bregma task add "TITEL" --project NAME --scheduled JJJJ-MM-TT --due JJJJ-MM-TT --note -` |
 | Felder ändern | `bregma task set NAME... status=waiting waiting_on=Robin` |
 | Notiz ändern | `bregma task note NAME "TEXT"`, `bregma task edit NAME --old "TEXT" --new "TEXT"`, `bregma task check NAME "TEXT"` |
 | Schließen oder zurückholen | `bregma task done NAME...`, `drop NAME... --why "TEXT"`, `reopen NAME` |
@@ -31,7 +31,7 @@ Nimm `bregma task`, um Aufgaben zu lesen und zu ändern. Es antwortet als Text o
 1. Erst suchen, auch mit `--archive`, dann anlegen.
 2. Eine Aufgabe, um die der Mensch bittet, bekommt, was er sagt. Ohne Priorität: `--priority backlog`.
 3. Eine Aufgabe, auf die du selbst kommst, bleibt `untriaged`. Das ist die Vorgabe.
-4. Nie ein Datum erfinden. Nie `critical` setzen, ohne dass es jemand sagt.
+4. `scheduled` ist der Tag, an dem die Person daran arbeiten oder wieder hinsehen will, `due` der Tag, an dem es fertig sein muss. In `due` kommt nur eine echte Frist. Nie ein Datum erfinden. Nie `critical` setzen, ohne dass es jemand sagt.
 5. Über neue Aufgaben entscheidet der Mensch: vorschlagen, dann ändern, was er bestätigt.
 6. Mehrere Aufgaben auf einmal: erst die Liste mit `--dry-run` zeigen.
 7. Zum Ordnen, für das Board oder viele neue Aufgaben auf die Seite Tasks verweisen.

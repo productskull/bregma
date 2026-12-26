@@ -21,7 +21,7 @@ describe("Tasks overview card", () => {
   it("shows the four numbers and a bar per time", async () => {
     mockServer();
     show();
-    const list = await screen.findByRole("list", { name: "When open tasks are due" });
+    const list = await screen.findByRole("list", { name: "When open tasks come up" });
     expect(stat("Open").textContent).toBe("Open12");
     expect(stat("Due in 7 days").textContent).toBe("Due in 7 days4");
     expect(stat("Waiting").textContent).toBe("Waiting2");

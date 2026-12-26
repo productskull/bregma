@@ -32,7 +32,7 @@ def add_parser(subparsers) -> None:
         sub.set_defaults(func=writes(func) if func.__module__ == writing.__name__ else safely(func))
         return sub
 
-    lists = command("list", reading.list_, "open tasks, by date")
+    lists = command("list", reading.list_, "open tasks, by the day they come up")
     lists.add_argument("--focus", choices=FOCUS)
     lists.add_argument("--status", action="append", choices=STATUSES, default=[])
     lists.add_argument("--priority", action="append", choices=PRIORITIES, default=[], help="as shown")
@@ -58,7 +58,7 @@ def add_parser(subparsers) -> None:
     add.add_argument("title")
     add.add_argument("--priority", choices=PRIORITIES, default="untriaged", help="default: untriaged")
     add.add_argument("--status", choices=[s for s in STATUSES if s not in FINAL], default="open")
-    for option in ("due", "project", "assignee", "waiting-on"):
+    for option in ("scheduled", "due", "project", "assignee", "waiting-on"):
         add.add_argument(f"--{option}", default="")
     add.add_argument("--name", help="a fixed file name; refused when it exists, also in the archive")
     add.add_argument("--note", default="", help="- reads it from standard input")

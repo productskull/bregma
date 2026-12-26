@@ -111,6 +111,7 @@ export function TasksPage({ store, data, views, saved: all, sync, briefs }: Prop
   const page = {
     screen,
     today,
+    twoDates: data.two_dates,
     projects: valuesOf(everything, "project"),
     people: valuesOf(everything, "person"),
     store,
@@ -176,7 +177,7 @@ export function TasksPage({ store, data, views, saved: all, sync, briefs }: Prop
             folder={`${boot.workspace.path}/${folder.path}`} onClose={close} />
         )}
         <UndoLine notice={store.notice} />
-        {actions.ask && <Asks ask={actions.ask} today={today} onAnswer={actions.answer} />}
+        {actions.ask && <Asks ask={actions.ask} today={today} twoDates={data.two_dates} onAnswer={actions.answer} />}
       </div>
     </PageContext.Provider>
   );

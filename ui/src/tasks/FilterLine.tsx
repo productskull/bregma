@@ -7,7 +7,7 @@ import { NameForm } from "./ViewChips";
 
 const GROUPS: [Group, string][] = [
   ["priority", "Priority"], ["status", "Status"], ["project", "Project"],
-  ["person", "Person"], ["due", "Due"], ["none", "None"],
+  ["person", "Person"], ["due", "Date"], ["none", "None"],
 ];
 const LANES: [Lanes, string][] = [
   ["priority", "Priority"], ["project", "Project"], ["person", "Person"], ["none", "None"],

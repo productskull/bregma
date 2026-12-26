@@ -50,13 +50,13 @@ def test_what_is_in_it(busy):
     ]
     got = {s.title: [r.text for r in s.rows] for s in m.sections}
     assert got["Now"] == ["Fix the *pump*", "Late @everyone <!channel>", "Today 0", "Today 1", "Today 2"]
-    assert got["Also overdue or due today"] == ["Today 3", "Today 4", "Today 5"]
-    assert got["Due in 7 days"] == ["Soon"] and got["Prioritized, no date"] == ["Chosen"]
+    assert got["Also for today"] == ["Today 3", "Today 4", "Today 5"]
+    assert got["Next 7 days"] == ["Soon"] and got["Prioritized, no date"] == ["Chosen"]
     now = m.sections[0].rows
     assert [[b.words for b in r.buttons] for r in now[:3]] == [
         ["Done", "Start"],
-        ["Done", "Tomorrow"],
-        ["Done", "Start", "Tomorrow"],
+        ["Done"],
+        ["Done", "Start"],
     ]
     assert now[1].about == ["1 day overdue", "started"] and now[0].about == ["critical", "beds"]
 
@@ -65,16 +65,16 @@ def test_a_quiet_day(garden):
     write_settings(garden, {})
     m = message.build(garden, TODAY)
     assert (m.sections, m.block) == ([], [])
-    assert "Nothing is due." in card.words(m)
-    assert "Nothing is due." in shown("discord", garden, m)["embeds"][1]["description"]
-    assert "Nothing is due." in json.dumps(shown("slack", garden, m))
+    assert "Nothing is planned or due." in card.words(m)
+    assert "Nothing is planned or due." in shown("discord", garden, m)["embeds"][1]["description"]
+    assert "Nothing is planned or due." in json.dumps(shown("slack", garden, m))
 
 
 def test_discord_gets_buttons_only_when_a_bot_listens(busy):
     m = message.build(busy, TODAY)
     assert shown("discord", busy, m)["components"] == []
     made = shown("discord", busy, m, True)
-    assert [len(r["components"]) for r in made["components"]] == [2, 2, 3, 3, 3]
+    assert [len(r["components"]) for r in made["components"]] == [2, 1, 2, 2, 2]
     assert made["components"][0]["components"][0]["custom_id"] == "task:done:crit"
     body = made["embeds"][1]["description"]
     assert "\\*pump\\*" in body and "\\@everyone" in body and "\\<!channel" in body
@@ -213,7 +213,7 @@ def test_an_empty_week(garden):
     write_settings(garden, {})
     m = week.build(garden, MONDAY)
     assert dict(m.numbers)["Closed"] == "0, as many as the week before" and m.sections == []
-    assert "Nothing is 14 days overdue." in shown("discord", garden, m)["embeds"][1]["description"]
+    assert "Nothing is 14 days past its date." in shown("discord", garden, m)["embeds"][1]["description"]
 
 
 def test_the_history_for_charts(busy, capsys):

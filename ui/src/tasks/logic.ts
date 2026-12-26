@@ -41,6 +41,10 @@ export const weekEnd = (day: string) =>
 /** A task due in this many days or less is close. The same number as LIFT_DAYS on the server. */
 export const CLOSE_DAYS = 7;
 
+/** The day a task comes up: the earlier of its two dates. */
+export const whenOf = (task: Task): string | null =>
+  task.scheduled && (!task.due || task.scheduled < task.due) ? task.scheduled : task.due;
+
 /** Overdue, or due today or one of the seven days after: close enough to lift. */
 export const isClose = (due: string | null, today: string) =>
   due !== null && due <= addDays(today, CLOSE_DAYS);
@@ -60,12 +64,13 @@ export function inFocus(task: Task, focus: Filters["focus"], today: string): boo
   if (focus === null) return true;
   if (focus === "triage") return task.shown_priority === "untriaged";
   const critical = task.shown_priority === "critical";
+  const when = whenOf(task);
   if (focus === "today") {
-    return critical || task.status === "in-progress" || (task.due !== null && task.due <= today);
+    return critical || task.status === "in-progress" || (when !== null && when <= today);
   }
   // A waiting task belongs to this week by its date, whatever its priority.
   if (task.status === "waiting") {
-    return critical || (task.due !== null && task.due <= weekEnd(today));
+    return critical || (when !== null && when <= weekEnd(today));
   }
   return critical || task.shown_priority === "prioritized" || task.status === "in-progress";
 }
@@ -119,7 +124,7 @@ export function select(view: View, open: Task[], finished: Task[], today: string
 export function countView(view: View, open: Task[], today: string) {
   const found = open.filter((task) => matches(task, view.filters, today));
   const due =
-    view.filters.focus === "triage" ? found.filter((t) => isClose(t.due, today)).length : 0;
+    view.filters.focus === "triage" ? found.filter((t) => isClose(whenOf(t), today)).length : 0;
   return { total: found.length, due };
 }
 
@@ -127,7 +132,7 @@ const last = <T,>(a: T | null, b: T | null, compare: (a: T, b: T) => number) =>
   a === null ? (b === null ? 0 : 1) : b === null ? -1 : compare(a, b);
 const byText = (a: string, b: string) => a.localeCompare(b);
 const byTitle = (a: Task, b: Task) => byText(a.title, b.title) || byText(a.name, b.name);
-const byDue = (a: Task, b: Task) => last(a.due, b.due, byText) || byTitle(a, b);
+const byDue = (a: Task, b: Task) => last(whenOf(a), whenOf(b), byText) || byTitle(a, b);
 
 export function sortTasks(tasks: Task[], sort: Sort, today: string, triage = false): Task[] {
   const compare: Record<Sort, (a: Task, b: Task) => number> = {
@@ -138,7 +143,7 @@ export function sortTasks(tasks: Task[], sort: Sort, today: string, triage = fal
   };
   // In Triage "by date" means: the close dates first, then the newest.
   if (triage && (sort === "due" || sort === "newest")) {
-    const close = (t: Task) => (isClose(t.due, today) ? t.due : null);
+    const close = (t: Task) => (isClose(whenOf(t), today) ? whenOf(t) : null);
     return [...tasks].sort((a, b) => last(close(a), close(b), byText) || compare.newest(a, b));
   }
   return [...tasks].sort(compare[sort]);
@@ -151,15 +156,22 @@ export interface Bucket {
   tasks: Task[];
 }
 
+/** Overdue is only what had to be done. A day it was planned for that has passed counts as today. */
+export function comesUp(task: Task, today: string): DueFilter {
+  const when = whenOf(task);
+  if (when === null) return "none";
+  if (task.due !== null && task.due < today) return "overdue";
+  if (when <= today) return "today";
+  return isClose(when, today) ? "7days" : "later";
+}
+
 const keysOf: Record<Group, (task: Task, today: string) => string[]> = {
   none: () => [""],
   priority: (task) => [task.shown_priority],
   status: (task) => [task.status],
   project: (task) => [task.project],
   person: (task) => (task.assignee.length ? task.assignee : [""]),
-  due: (task, today) => [
-    DUES.find((wanted) => wanted !== "7days" && matchesDue(task.due, wanted, today)) ?? "7days",
-  ],
+  due: (task, today) => [comesUp(task, today)],
 };
 
 export function keyLabel(group: Group, key: string): string {

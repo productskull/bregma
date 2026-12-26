@@ -23,7 +23,7 @@ def test_a_new_task(garden):
     task = s.create({"title": "Öl für Größe: Été!", "priority": "untriaged"}, "Note")
     assert task.name == "oel-fuer-groesse-ete.md"
     assert (garden / "tasks" / task.name).read_text() == (
-        '---\ntitle: "Öl für Größe: Été!"\nstatus: open\npriority: untriaged\ndue:\n---\nNote'
+        '---\ntitle: "Öl für Größe: Été!"\nstatus: open\npriority: untriaged\nscheduled:\ndue:\n---\nNote'
     )
     assert s.create({"title": "Öl für Größe: Été!"}).name == "oel-fuer-groesse-ete-2.md"
     long = s.create({"title": "pear " * 40})

@@ -8,7 +8,7 @@ description: Look back at the week and choose what matters in the next one. Use 
 About fifteen minutes. The result: three outcomes for the week, and what will not happen.
 
 1. **Look back.** Last week's file in `{{folder:notes}}/`, `bregma summary --week`, `bregma task list --status done --days 7`. For each outcome of last week one line: what moved, or "no change".
-2. **Look ahead.** `bregma task list --focus week`, `--due overdue` and `--focus waiting`. Name what has a hard date, what waits too long, and what has been untouched for weeks.
+2. **Look ahead.** `bregma task list --focus week`, `--due overdue` and `--focus waiting`. Name what has a last day (`due`), what waits too long, and what has been untouched for weeks.
 3. **Propose three outcomes.** Outcomes, not activities: "the pilot list is agreed", not "work on the pilot". One line why for each. For a fourth, ask which one it replaces.
 4. **Propose what not to do this week.** Tempting things that serve none of the three.
 5. The person decides. Then save `{{folder:notes}}/YYYY-Www-week.md` with last week, the three, not this week, and hard dates.

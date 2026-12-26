@@ -194,6 +194,8 @@ def _fill(text: str, answers: Answers, settings: workspace.Settings) -> str:
             if not wanted:
                 continue
             line = line[match.end() :]
+        if "{{field:scheduled}}" in line and not settings.fields["scheduled"]:
+            continue  # a workspace whose files hold one date
         lines.append(re.sub(r"[ \t]+$", "", BLANK.sub(value, line), flags=re.MULTILINE))
     return "".join(lines)
 

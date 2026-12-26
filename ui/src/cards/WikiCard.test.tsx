@@ -19,7 +19,7 @@ describe("Wiki card", () => {
   it("is not there without a wiki, and asks nothing", async () => {
     const fetch = mockServer();
     await renderApp("/");
-    await screen.findByRole("list", { name: "When open tasks are due" });
+    await screen.findByRole("list", { name: "When open tasks come up" });
     expect(screen.queryByRole("region", { name: "Wiki" })).toBeNull();
     expect(fetch.mock.calls.some(([url]) => url === "/api/v1/wiki")).toBe(false);
   });

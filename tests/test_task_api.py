@@ -10,8 +10,8 @@ from task_helpers import make, put
 
 KEYS = {
     "name", "version", "editable", "title", "status", "status_raw", "priority", "priority_raw",
-    "shown_priority", "lifted_by", "due", "due_raw", "project", "assignee", "waiting_on", "completed",
-    "checks", "place",
+    "shown_priority", "lifted_by", "scheduled", "scheduled_raw", "due", "due_raw", "project", "assignee",
+    "waiting_on", "completed", "checks", "place",
 }  # fmt: skip
 
 
@@ -53,7 +53,7 @@ def test_a_task_is_added_changed_finished_and_undone(send, client, garden):
     ).json()
     assert done["task"]["status"] == "done" and done["task"]["completed"] == "2030-03-10"
     listed = client.get("/api/v1/tasks").json()
-    assert set(listed) == {"today", "folder", "tasks", "finished", "bad_dates", "unreadable"}
+    assert set(listed) == {"today", "folder", "two_dates", "tasks", "finished", "bad_dates", "unreadable"}
     assert listed["tasks"] == [] and [t["name"] for t in listed["finished"]] == [task["name"]]
 
     back = send("POST", f"/undo/{done['undo']}")

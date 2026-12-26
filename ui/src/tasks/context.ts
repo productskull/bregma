@@ -8,6 +8,8 @@ import type { TaskStore } from "./useTasks";
 export interface PageState {
   screen: View;
   today: string;
+  /** A day to work on it and a day it is due, or one date for both. */
+  twoDates: boolean;
   projects: string[];
   people: string[];
   store: TaskStore;

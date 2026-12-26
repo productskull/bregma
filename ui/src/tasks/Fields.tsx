@@ -1,6 +1,7 @@
 // The controls for a task's fields, used by More and by the details. Each saves on change.
 import { useId, useState } from "react";
 import type { Priority, Status, Task, TaskFields } from "../api/taskTypes";
+import { usePage } from "./context";
 import { PRIORITIES, PRIORITY_NAMES, STATUSES, STATUS_NAMES } from "./logic";
 import type { Outcome } from "./useTasks";
 
@@ -68,6 +69,7 @@ interface Props {
 
 export function Fields({ task, projects, people, onSet }: Props) {
   const disabled = !task.editable;
+  const { twoDates } = usePage();
   return (
     <div className="controls">
       <label className="control">
@@ -98,8 +100,17 @@ export function Fields({ task, projects, people, onSet }: Props) {
           ))}
         </select>
       </label>
+      {twoDates && (
+        <TextField
+          label="Scheduled"
+          type="date"
+          value={task.scheduled ?? ""}
+          disabled={disabled}
+          onSave={(scheduled) => onSet({ scheduled: scheduled || null })}
+        />
+      )}
       <TextField
-        label="Date"
+        label={twoDates ? "Due" : "Date"}
         type="date"
         value={task.due ?? ""}
         disabled={disabled}

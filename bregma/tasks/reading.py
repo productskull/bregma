@@ -17,7 +17,7 @@ def list_(args) -> int:
     if set(args.status) & set(FINAL):
         tasks += store.finished(args.days)
     tasks = [t for t in tasks if matches(t, wanted, store.today)]
-    tasks.sort(key=lambda t: (t.due or "9999", t.title.casefold(), t.name))
+    tasks.sort(key=lambda t: (t.when or "9999", t.title.casefold(), t.name))
     if args.count:
         print_json({"count": len(tasks)}) if args.json else print(len(tasks))
     elif args.json:

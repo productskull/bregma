@@ -127,7 +127,9 @@ class TaskStore:
         """Every task that is not closed: by place, then date, then title."""
         self.unreadable = 0
         found = [t for t in self._scan(self.folder, self._places(), False) if not t.closed]
-        found.sort(key=lambda t: (t.place is None, t.place or 0, t.due or "9999", t.title.casefold(), t.name))
+        found.sort(
+            key=lambda t: (t.place is None, t.place or 0, t.when or "9999", t.title.casefold(), t.name)
+        )
         return found
 
     def finished(self, days: int) -> list[Task]:
@@ -192,6 +194,8 @@ class TaskStore:
         values.setdefault("status", "open")
         if values["status"] in FINAL or values.get("completed"):
             raise Invalid("A new task starts open.")
+        if values.get("scheduled") and not self.names["scheduled"]:
+            raise Invalid("This workspace keeps one date for each task. See tasks.fields in the settings.")
         note = _note(note or "")
         if name is not None:
             try:
@@ -201,7 +205,7 @@ class TaskStore:
                     raise Missing()
             except (Missing, UnicodeEncodeError) as err:
                 raise Invalid("That is not a file name for a task.") from err
-        keys = ["title", "status", "priority", "due"]
+        keys = ["title", "status", "priority", *(["scheduled"] if self.names["scheduled"] else []), "due"]
         keys += [k for k in ("project", "assignee", "waiting_on") if values.get(k)]
         lines = ["---"]
         for key in keys:

@@ -46,7 +46,7 @@ def in_focus(task: Task, focus: str | None, today: dt.date) -> bool:
     if focus == "waiting":
         return task.status == "waiting"
     critical = task.shown_priority == "critical"
-    due = dt.date.fromisoformat(task.due) if task.due else None
+    due = dt.date.fromisoformat(task.when) if task.when else None
     if focus == "today":
         return critical or task.status == "in-progress" or (due is not None and due <= today)
     if task.status == "waiting":  # belongs to this week by its date, whatever its priority

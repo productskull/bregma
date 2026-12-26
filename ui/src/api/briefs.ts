@@ -15,7 +15,8 @@ export interface BriefsState {
     ask: number;
     failed: number;
   } | null;
-  briefs: Record<string, { verdict: Verdict; at: string }>;
+  /** `last_day`: a day the text names, while the task has none. */
+  briefs: Record<string, { verdict: Verdict; at: string; last_day: string | null }>;
 }
 
 export interface Brief {

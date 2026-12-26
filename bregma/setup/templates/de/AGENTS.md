@@ -52,7 +52,8 @@ Aufgaben liest und ändert man mit `bregma task`, nicht von Hand: Es hält Archi
 |---|---|
 | `{{field:status}}` | `open`, `in-progress`, `waiting`, `done`, `dropped` |
 | `{{field:priority}}` | `untriaged`, `critical`, `prioritized`, `backlog` |
-| `{{field:due}}` | `YYYY-MM-DD`, nur wenn es einen echten Termin gibt |
+| `{{field:scheduled}}` | `YYYY-MM-DD`, der Tag, an dem die Person daran arbeiten oder wieder hinsehen will |
+| `{{field:due}}` | `YYYY-MM-DD`, der Tag, an dem es fertig sein muss. Nur eine echte Frist |
 | `{{field:waiting_on}}` | Auf wen oder was gewartet wird |
 
 - Eine Aufgabe, die ein Agent anlegt, ist `untriaged`. Die Priorität legt der Mensch fest.

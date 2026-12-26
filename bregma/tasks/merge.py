@@ -93,7 +93,7 @@ def merge(
         return _whole(base, here, there, ask, text_merge)
     mine = docs[1]
     b, h, t = (_parts(doc) for doc in docs)
-    app_name = {word: name for name, word in names.items()}
+    app_name = {word: name for name, word in names.items() if word}
     open_questions: list[Question] = []
 
     def value(parts: dict, key: str) -> str:

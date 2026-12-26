@@ -1,15 +1,14 @@
 // What a change, a drop or a new task does. Pure.
 import type { Filters, Group, Priority, Status, Task, TaskFields } from "../api/taskTypes";
-import { isClose } from "./logic";
+import { isClose, isFinished, whenOf } from "./logic";
 
 /** The priority a task is shown with: a close date lifts Backlog. */
 export function withShown<T extends Task>(task: T, today: string): T {
-  const open = task.status !== "done" && task.status !== "dropped";
-  const lifted = open && task.priority === "backlog" && isClose(task.due, today);
+  const lifted = !isFinished(task) && task.priority === "backlog" && isClose(whenOf(task), today);
   return {
     ...task,
     shown_priority: lifted ? "prioritized" : task.priority,
-    lifted_by: lifted ? "due" : null,
+    lifted_by: lifted ? (isClose(task.due, today) ? "due" : "scheduled") : null,
   };
 }
 
@@ -25,6 +24,10 @@ export function applySet<T extends Task>(task: T, set: TaskFields, today: string
     next.priority = set.priority;
     next.priority_raw = null;
   }
+  if (set.scheduled !== undefined) {
+    next.scheduled = set.scheduled;
+    next.scheduled_raw = null;
+  }
   if (set.due !== undefined) {
     next.due = set.due;
     next.due_raw = null;
@@ -39,8 +42,9 @@ export function applySet<T extends Task>(task: T, set: TaskFields, today: string
 export const needsDateChoice = (task: Task, set: TaskFields, today: string) =>
   set.priority === "backlog" &&
   set.due === undefined &&
+  set.scheduled === undefined &&
   task.priority !== "untriaged" &&
-  isClose(task.due, today);
+  isClose(whenOf(task), today);
 
 export interface OrderMove {
   name: string;

@@ -26,7 +26,7 @@ A task is looked at again only when its title, note, due date, project, whom it 
 
 **Tone** (`bregma/briefs/instructions.md`): for someone who has forgotten the details. It says who a person is. It never says how late something is, how often it was moved or what was missed. No praise, no pressure, no list of everything that is left. It says when something is not known.
 
-**A deadline.** When the text names a last day and the task has no due date, the brief offers to set it. Code checks that the words with this day really stand there. It is never set by itself.
+**A last day.** When the text names one and the task has no due date, the row and the task say so, whatever the verdict is, and the task offers to set it. Code checks that the words with this day really stand there. It is never set by itself.
 
 ## 4. What the model gets
 
@@ -61,7 +61,7 @@ All optional. `never` holds files and folders, `projects` extra files for the ta
 
 | Call | Takes | Answers |
 |---|---|---|
-| `GET /briefs` | | `{"running", "problem", "failed", "result", "briefs": {name: {"verdict", "at"}}}` |
+| `GET /briefs` | | `{"running", "problem", "failed", "result", "briefs": {name: {"verdict", "at", "last_day"}}}` |
 | `GET /briefs/{name}` | | `{"name", "brief" or null, "fresh"}` |
 | `POST /briefs/today` | `{}` | The state. Starts a run |
 | `POST /briefs/{name}` | `{}` | The state. Starts a run for this task |

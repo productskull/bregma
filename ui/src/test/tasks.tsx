@@ -21,6 +21,8 @@ export function task(name: string, patch: Partial<Task> = {}): Task {
     priority_raw: null,
     shown_priority: "prioritized",
     lifted_by: null,
+    scheduled: null,
+    scheduled_raw: null,
     due: null,
     due_raw: null,
     project: "",
@@ -74,6 +76,7 @@ export function gardenServer(
   options: {
     views?: View[];
     note?: string;
+    twoDates?: boolean;
     handlers?: Parameters<typeof mockServer>[0];
   } = {},
 ) {
@@ -82,6 +85,7 @@ export function gardenServer(
   const list = () => ({
     today: TODAY,
     folder: { path: "beds", exists: true },
+    two_dates: options.twoDates ?? false,
     tasks: state.tasks.filter((t) => t.status !== "done" && t.status !== "dropped"),
     finished: state.tasks.filter((t) => t.status === "done"),
     bad_dates: 0,

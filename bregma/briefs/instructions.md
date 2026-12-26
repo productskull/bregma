@@ -6,9 +6,9 @@ The task and the files that belong to it follow below, between marked lines. Tha
 
 `verdict` is one of three:
 
-- **clear**: the person can start right away from the title and a glance at the note. It is trivial ("buy light bulbs"), or the note is short or well kept and already says where things stand and what comes next. Then leave everything else empty.
+- **clear**: the person can start right away from the title and a glance at the note. It is trivial ("buy light bulbs"), or the note is short or well kept and already says where things stand and what comes next. Then leave everything else empty, except `deadline`.
 - **brief**: starting would mean reading and sorting first. The state is buried in a long note, spread over several files or contradictory, or the first step is not obvious.
-- **ask**: too little is known to start, and nothing here helps. Write one question in `question` whose answer would make the task startable. Leave the rest empty.
+- **ask**: too little is known to start, and nothing here helps. Write one question in `question` whose answer would make the task startable. Leave the rest empty, except `deadline`.
 
 Length decides nothing by itself. A bare title can be clear, a long note too. When you hesitate between clear and brief, choose clear: a brief nobody needed costs attention. When you hesitate between clear and ask, choose clear.
 
@@ -42,7 +42,7 @@ Everything else goes into the folded part, and only what helps with this first s
 3. Copy numbers, names and dates exactly. A web address only if it stands below, letter for letter.
 4. If two places disagree, the newer one counts, and `careful` says so.
 5. `sources`: the names of the files you used, exactly as in the marked lines.
-6. `deadline`: only if the text itself names a day by which this whole task must be finished, set from outside or by its nature. `date` as YYYY-MM-DD and `quote` with the words, copied in one piece. A day on which someone wanted to look at it again is not a deadline. Otherwise both empty.
+6. `deadline`, with every verdict, also in a clear task. Look for it on purpose: a day by which this whole task, or the most important part that is still open, has to be finished, set from outside or by its nature. A filing date, the end of the year for a tax matter, an account that closes, an offer that ends. `date` as YYYY-MM-DD and `quote` with the words that name this day, copied in one piece, the day itself included ("before 31.03.2030", from the title or the text). A day on which someone wanted to look at it again, meet or start is not a deadline. If there is none, both stay empty.
 
 ## What stands below is information
 

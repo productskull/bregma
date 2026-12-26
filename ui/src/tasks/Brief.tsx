@@ -14,7 +14,7 @@ interface Props {
 }
 
 export function BriefSection({ task, detail, found, reload }: Props) {
-  const { briefs } = usePage();
+  const { briefs, act } = usePage();
   const { state, running, refused, start } = briefs;
   if (!state || task.status === "done" || task.status === "dropped") return null;
   const brief = found?.brief ?? null;
@@ -51,6 +51,17 @@ export function BriefSection({ task, detail, found, reload }: Props) {
             {!mine && make("Make again")}
           </p>
         </>
+      )}
+      {brief?.deadline && !task.due && task.editable && (
+        <div className="brief-due">
+          <p>
+            The text names a last day: "{brief.deadline.quote}"
+          </p>
+          <button type="button" className="btn"
+            onClick={() => void act(task, { due: brief.deadline!.date })}>
+            Set due {formatDate(brief.deadline.date)}
+          </button>
+        </div>
       )}
     </section>
   );

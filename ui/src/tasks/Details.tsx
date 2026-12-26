@@ -4,7 +4,7 @@ import type { Task } from "../api/taskTypes";
 import { BriefSection } from "./Brief";
 import { usePage } from "./context";
 import { Fields, TextField } from "./Fields";
-import { agentText, dueText } from "./format";
+import { agentText, dueText, plannedText } from "./format";
 import { NoteSection } from "./NoteSection";
 import { useBrief } from "./useBriefs";
 import { useDetail } from "./useDetail";
@@ -66,15 +66,22 @@ export function Details({ name, listed, folder, onClose }: Props) {
           </div>
           <Fields key={`fields-${name}`} task={task} projects={projects} people={people}
             onSet={(set) => act(task, set)} />
-          {task.lifted_by === "due" && task.due && (
+          {task.lifted_by && (
             <p className="note">
-              Shown as Prioritized because of the date: {dueText(task.due, today)}.
+              Shown as Prioritized because of the date:{" "}
+              {task.lifted_by === "due"
+                ? dueText(task.due!, today)
+                : plannedText(task.scheduled!, today)}.
             </p>
+          )}
+          {task.scheduled && task.due && task.scheduled > task.due && !finished && (
+            <p className="note">Scheduled for a day after it is due.</p>
           )}
           {[
             ["status", task.status_raw],
             ["priority", task.priority_raw],
-            ["date", task.due_raw],
+            ["scheduled", task.scheduled_raw],
+            ["due", task.due_raw],
           ].map(
             ([field, raw]) =>
               raw && (

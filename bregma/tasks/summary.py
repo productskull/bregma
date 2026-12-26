@@ -3,21 +3,9 @@
 import datetime as dt
 from pathlib import Path
 
-from .model import LIFT_DAYS
+from .filters import due_is
+from .model import BUCKETS
 from .store import TaskStore
-
-BUCKETS = ("overdue", "today", "week", "later", "none")
-
-
-def _bucket(due: str | None, today: dt.date) -> str:
-    if due is None:
-        return "none"
-    days = (dt.date.fromisoformat(due) - today).days
-    if days < 0:
-        return "overdue"
-    if days == 0:
-        return "today"
-    return "week" if days <= LIFT_DAYS else "later"
 
 
 def counts(tasks: list, today: dt.date) -> dict:
@@ -25,16 +13,16 @@ def counts(tasks: list, today: dt.date) -> dict:
     triaged = [t for t in tasks if t.priority != "untriaged"]
     due = dict.fromkeys(BUCKETS, 0)
     for task in triaged:
-        due[_bucket(task.due, today)] += 1
+        due[task.bucket(today)] += 1
     return {
         "today": today.isoformat(),
         "open": len(triaged),
         "overdue": due["overdue"],
-        "due_soon": due["today"] + due["week"],
+        "due_soon": sum(due_is(t, "7days", today) for t in triaged),
         "waiting": sum(t.status == "waiting" for t in triaged),
         "untriaged": len(tasks) - len(triaged),
         "due": due,
-        "bad_dates": sum(t.due_raw is not None for t in triaged),
+        "bad_dates": sum(t.due_raw is not None or t.scheduled_raw is not None for t in triaged),
     }
 
 

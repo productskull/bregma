@@ -9,7 +9,7 @@ from ..streak import record
 from ..tasks.model import LIFT_DAYS, Task
 from .day import days_of, section, unread, week_block
 
-LONG = 14  # days overdue after which a task is put up for a decision
+LONG = 14  # days after its date which a task is put up for a decision
 MOST = 8
 
 
@@ -17,8 +17,8 @@ def _weight(task: Task) -> str:
     """Its priority on the day it was finished, with what the date lifted."""
     if task.priority in ("critical", "prioritized"):
         return task.priority
-    if task.due and task.completed:
-        days = (dt.date.fromisoformat(task.due) - dt.date.fromisoformat(task.completed)).days
+    if task.when and task.completed:
+        days = (dt.date.fromisoformat(task.when) - dt.date.fromisoformat(task.completed)).days
         return "prioritized" if days <= LIFT_DAYS else "other"
     return "other"
 
@@ -66,13 +66,13 @@ def build(root: Path, today: dt.date | None = None) -> Card:
     if days["on"] and not days["problem"]:
         numbers.append(("Streak", days_of(days["streak"])))
     limit = (today - dt.timedelta(days=LONG)).isoformat()
-    long = sorted((t for t in live if t.due and t.due <= limit), key=lambda t: (t.due, t.title.casefold()))
-    part = section(f"Decide: drop or plan again, {LONG} days overdue or more", long, today, MOST)
+    long = sorted((t for t in live if t.when and t.when <= limit), key=lambda t: (t.when, t.title.casefold()))
+    part = section(f"Decide: drop or plan again, {LONG} days past their date or more", long, today, MOST)
     return Card(
         title=f"{settings.name}, week {monday.isocalendar()[1]}",
         numbers=numbers,
         block=week_block(days.get("week", [])),
         sections=[part] if part.rows else [],
-        empty=f"Nothing is {LONG} days overdue.",
+        empty=f"Nothing is {LONG} days past its date.",
         footer=skipped,
     )

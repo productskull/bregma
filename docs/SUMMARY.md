@@ -61,9 +61,9 @@ Only `title` is required. Anything else than these names is refused.
 
 `bregma summary [folder]` prints the day, `--week` the week that ended last Sunday. `--send` sends it, `--payload discord` or `slack` prints exactly what that chat would get, with `--buttons` and `--image NAME` for a bot that posts it itself. `--data` prints the colours and the last 100 days for a chart: when the open tasks were due at the start of each day, and how many were closed.
 
-**The day:** the numbers of the Home card, the streak and its week if it is on, and up to four lists: **Now** (critical, due today or overdue, the first five, numbered), the rest of those, due in 7 days, and prioritized without a date. Untriaged tasks are only a number. The numbered ones have the buttons `task:<done, start or tomorrow>:<file name without .md>`.
+**The day:** the numbers of the Home card, the streak and its week if it is on, and up to four lists: **Now** (critical, scheduled for today or earlier, due today or overdue, the first five, numbered), the rest of those, the next 7 days, and prioritized without a date. A day it was planned for is said as that, only a last day can be overdue. **Tomorrow** is there where moving the plan takes the task out of today. Untriaged tasks are only a number. The numbered ones have the buttons `task:<done, start or tomorrow>:<file name without .md>`.
 
-**The week:** how many were closed, compared with the week before and by priority, due dates kept, open and overdue now, the streak, and what has been overdue for 14 days or more, to be dropped or planned again.
+**The week:** how many were closed, compared with the week before and by priority, due dates kept, open and overdue now, the streak, and what is 14 days or more past its date, to be dropped or planned again.
 
 ## 5. The chat
 

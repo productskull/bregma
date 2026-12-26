@@ -1,32 +1,35 @@
 import { useState, type FormEvent } from "react";
 import { Dialog } from "../components/Dialog";
-import { addDays, CLOSE_DAYS } from "./logic";
-import { formatDate } from "./format";
+import { addDays, CLOSE_DAYS, isClose } from "./logic";
+import { formatDate, plannedText } from "./format";
 import type { TaskFields } from "../api/taskTypes";
 import type { Ask } from "./useActions";
 
 interface Props {
   ask: Ask;
   today: string;
+  twoDates: boolean;
   onAnswer: (extra: TaskFields | null) => void;
 }
 
-export function Asks({ ask, today, onAnswer }: Props) {
+export function Asks({ ask, today, twoDates, onAnswer }: Props) {
   return ask.kind === "waiting" ? (
-    <Waiting ask={ask} onAnswer={onAnswer} />
+    <Waiting ask={ask} twoDates={twoDates} onAnswer={onAnswer} />
   ) : (
     <Lifted ask={ask} today={today} onAnswer={onAnswer} />
   );
 }
 
-function Waiting({ ask, onAnswer }: Omit<Props, "today">) {
+function Waiting({ ask, twoDates, onAnswer }: Omit<Props, "today">) {
+  const field = twoDates ? "scheduled" : "due";
+  const before = ask.task[field] ?? "";
   const [who, setWho] = useState(ask.task.waiting_on);
-  const [when, setWhen] = useState(ask.task.due ?? "");
+  const [when, setWhen] = useState(before);
   const save = (event: FormEvent) => {
     event.preventDefault();
     const extra: TaskFields = {};
     if (who.trim() !== ask.task.waiting_on) extra.waiting_on = who.trim() || null;
-    if (when !== (ask.task.due ?? "")) extra.due = when || null;
+    if (when !== before) extra[field] = when || null;
     onAnswer(extra);
   };
   return (
@@ -55,19 +58,25 @@ function Waiting({ ask, onAnswer }: Omit<Props, "today">) {
   );
 }
 
-function Lifted({ ask, today, onAnswer }: Props) {
+function Lifted({ ask, today, onAnswer }: Omit<Props, "twoDates">) {
+  const { due, scheduled, title } = ask.task;
+  // Only the dates that are close keep it up; the other one stays.
+  const both = (day: string | null): TaskFields => ({
+    ...(isClose(scheduled, today) && { scheduled: day }),
+    ...(isClose(due, today) && { due: day }),
+  });
   const [later, setLater] = useState(addDays(today, 30));
   const usable = later > addDays(today, CLOSE_DAYS);
   return (
     <Dialog title="The date keeps it up" onClose={() => onAnswer(null)}>
       <p>
-        "{ask.task.title}" is due {formatDate(ask.task.due!)}. A task due within 7 days shows as
-        Prioritized, so moving it to Backlog would change nothing you see.
+        "{title}" is {isClose(due, today) ? `due ${formatDate(due!)}` : plannedText(scheduled!, today)}. A task
+        with a date within 7 days shows as Prioritized, so moving it to Backlog would change nothing you see.
       </p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (usable) onAnswer({ due: later });
+          if (usable) onAnswer(both(later));
         }}
       >
         <label className="field">
@@ -78,7 +87,7 @@ function Lifted({ ask, today, onAnswer }: Props) {
           <button type="submit" className="btn is-main" disabled={!usable}>
             Set this date
           </button>
-          <button type="button" className="btn" onClick={() => onAnswer({ due: null })}>
+          <button type="button" className="btn" onClick={() => onAnswer(both(null))}>
             No date
           </button>
           <button type="button" className="btn" onClick={() => onAnswer(null)}>

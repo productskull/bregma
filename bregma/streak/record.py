@@ -8,7 +8,6 @@ import datetime as dt
 from pathlib import Path
 
 from .. import store, tasks, workspace
-from ..tasks.model import LIFT_DAYS
 
 NAME = "days.json"
 KEEP = 400  # days
@@ -16,14 +15,12 @@ DUE = ("overdue", "soon", "later", "none")  # together every open task
 
 
 def buckets(open_tasks: list, today: dt.date) -> dict[str, int]:
-    """When the open tasks are due. `soon` is today and the days that lift a task."""
+    """When the open tasks come up. `soon` is today, what was planned for a day that has passed, and
+    the days that lift a task. Overdue is only what had to be done."""
     out = dict.fromkeys(DUE, 0)
     for task in open_tasks:
-        days = (dt.date.fromisoformat(task.due) - today).days if task.due else None
-        if days is None:
-            out["none"] += 1
-        else:
-            out["overdue" if days < 0 else "soon" if days <= LIFT_DAYS else "later"] += 1
+        kind = task.bucket(today)
+        out["soon" if kind in ("today", "week") else kind] += 1
     return out
 
 

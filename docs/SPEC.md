@@ -178,7 +178,7 @@ All under `/api/v1`, JSON in UTF-8. Every call needs the sign-in cookie. Every `
 }
 ```
 
-`due_soon` is `today` plus `week`. The five numbers in `due` add up to `open`. Without a tasks folder `exists` is false and every number is 0. `today` is the server's local day.
+`overdue` and `due_soon` count last days only. The numbers in `due` say when the open tasks come up, by the earlier of their two dates ([TASKS.md](TASKS.md), section 3), and add up to `open`. Without a tasks folder `exists` is false and every number is 0. `today` is the server's local day.
 
 **`PUT /api/v1/theme`** takes `{"base", "hue", "mode", "density", "zoom"}`, all five. `base` is the name of one of the options or `"custom"`; `hue` is a whole number from 0 to 359 with `"custom"`, otherwise `null`. Answers the saved `theme` in the shape of `bootstrap`.
 

@@ -53,7 +53,7 @@ function Summary({ summary }: { summary: TasksSummary }) {
             <Stat label="Waiting" value={waiting} />
           </dl>
           <BarList
-            caption="When open tasks are due"
+            caption="When open tasks come up"
             items={[
               bar("Overdue", due.overdue, true),
               bar("Today", due.today),

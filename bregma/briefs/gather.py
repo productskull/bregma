@@ -182,6 +182,7 @@ def _fields(task: Task) -> str:
         ("Title", task.title),
         ("Status", task.status),
         ("Due", task.due or ""),
+        ("Planned for", task.scheduled or ""),
         ("Project", task.project),
     ]
     rows += [("For", ", ".join(task.assignee)), ("Waiting on", task.waiting_on)]

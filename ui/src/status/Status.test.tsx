@@ -87,7 +87,7 @@ describe("Status card", () => {
   it("is not there while all is fine", async () => {
     serve({ newer: [{ model: "Fern 2", newer: "Fern 3", used_by: ["Water"] }] });
     await renderApp("/");
-    await screen.findByRole("list", { name: "When open tasks are due" });
+    await screen.findByRole("list", { name: "When open tasks come up" });
     expect(screen.queryByRole("heading", { name: "Status" })).toBeNull();
   });
 

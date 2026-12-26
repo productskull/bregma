@@ -2,6 +2,7 @@
 {{field:title}}:
 {{field:status}}: open
 {{field:priority}}: untriaged
+{{field:scheduled}}:
 {{field:due}}:
 {{field:project}}:
 {{field:assignee}}: {{person}}

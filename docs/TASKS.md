@@ -15,8 +15,11 @@ A `*.md` file with a `---` block, as in SPEC.md section 5. Names in the files ar
 | `title` | text | |
 | `status` | `open`, `in-progress`, `waiting`, `done`, `dropped` | How far it is. Shown as To do, In progress, Waiting, Done, Dropped |
 | `priority` | `untriaged`, `critical`, `prioritized`, empty or `backlog` | How much it matters. Empty is shown as Backlog |
-| `due` | date | The only date. Never invented |
+| `scheduled` | date | The day to work on it, or to look at it again |
+| `due` | date | The day it must be done. Only a real deadline, never invented |
 | `project`, `assignee`, `waiting_on` | text | One project. Several people are separated by commas |
+
+**A workspace with one date.** Where the settings give another field the word `scheduled`, such as `"fields": {"due": "scheduled"}` from before there were two dates, the files hold one date and it works as it did: one field **Date**, which is `due`. `two_dates` is false then. Taking that line out of the settings makes the old dates plans and leaves `due` empty. All computers that share the workspace need 0.15.0 or newer first, because an older one would then find no dates.
 
 An unknown status counts as To do and an unknown priority as Backlog. Both show their own word in the details and are not changed until the person changes them.
 
@@ -25,7 +28,8 @@ An unknown status counts as To do and an unknown priority as Backlog. Both show 
 The aim: capture everything, see little, and let long-term work surface when its time comes.
 
 - **The stored priority is the person's choice.** Nothing changes it by itself.
-- **A date lifts a task while it is close.** A Backlog task due in 7 days or less, or overdue, is shown as Prioritized with the reason: "due Mon 28.12". This is worked out when it is shown and never written.
+- **Two dates, two meanings.** `scheduled` is a plan. When it has passed, the task stays in Today and says "planned for Tue 01.12.", without a warning. `due` is a promise: only it can be overdue. What comes first of the two is the day a task **comes up**; Today, This week, sorting, groups by date and lifting go by it. A plan after the last day is allowed and named.
+- **A date lifts a task while it is close.** A Backlog task that comes up in 7 days or less, or has, is shown as Prioritized with the reason: "due Mon 28.12". This is worked out when it is shown and never written.
 - When the date moves further out, the task sinks back by itself.
 - **No date is not the same as far away.** It can mean as soon as possible. A task the person prioritized stays prioritized without a date, until they change it. It shows in This week and not in Today: what must happen today is Critical, in progress or has a date.
 - Moving a lifted task to Backlog would do nothing, so the page offers what helps: a later date, or no date.
@@ -61,14 +65,14 @@ Prioritized 4
 | View | Holds | Starts as |
 |---|---|---|
 | Triage | Untriaged | List, close dates first, then newest |
-| Today | Critical, in progress, due today or overdue | List by priority |
+| Today | Critical, in progress, scheduled for today or earlier, due today or overdue | List by priority |
 | This week | Critical, Prioritized (chosen or lifted), in progress, waiting with a date up to Sunday | Board, lanes by priority |
 | Waiting | Status Waiting | List by date |
 | All | Every open task that is triaged | List by priority |
 
 These five are ordinary views that come with the app: change, rename, move or remove them. "Restore the first views" brings back missing ones and touches no others. At most 30 views.
 
-**Filters:** text, focus (Today, This week), status, priority, project, person, waiting on, due (overdue, today, 7 days, later, none). Several values of one filter mean *or*, different filters mean *and*. Projects and people are the values found in the files; there is no list to maintain.
+**Filters:** text, focus (Today, This week), status, priority, project, person, waiting on, due (overdue, today, 7 days, later, none; only the last day). Several values of one filter mean *or*, different filters mean *and*. Projects and people are the values found in the files; there is no list to maintain.
 
 **Group** (list) and **lanes** (board): priority, status (list only), project, person, due, none.
 **Sort inside a group:** my order (default), date, title.
@@ -87,7 +91,7 @@ Columns To do, In progress, Waiting, Done. Done holds what was finished in the l
 |---|---|
 | Between two tasks | The order |
 | Another group or lane | That field: priority, project, person. In groups by date, dropping is off |
-| Another column | The status. Waiting asks for whom and when to look again; both can stay empty |
+| Another column | The status. Waiting asks for whom and when to look again (`scheduled`); both can stay empty |
 
 Everything dragging does is also in More, for keyboard and touch: Priority, Status, Project, Person, Date, Move up, Move down, To the top.
 
@@ -140,7 +144,7 @@ Under `/api/v1`, with the rules of SPEC.md section 6. Every `POST`, `PATCH` and 
   "status": "open", "status_raw": null,
   "priority": "backlog", "priority_raw": null,
   "shown_priority": "prioritized", "lifted_by": "due",
-  "due": "2026-12-28", "due_raw": null,
+  "scheduled": null, "scheduled_raw": null, "due": "2026-12-28", "due_raw": null,
   "project": "greenhouse", "assignee": ["robin"], "waiting_on": "",
   "completed": null, "checks": {"done": 1, "total": 3}, "place": 4
 }
@@ -148,12 +152,12 @@ Under `/api/v1`, with the rules of SPEC.md section 6. Every `POST`, `PATCH` and 
 
 - `priority` and `shown_priority`: `untriaged`, `critical`, `prioritized`, `backlog`. In a file, backlog is an empty value; a file that says `backlog` is read the same.
 - `status_raw`, `priority_raw`, `due_raw` hold the file's own words when they are not understood, otherwise `null`.
-- `lifted_by` is `"due"` when the date lifted it, otherwise `null`. `place` is the position in the order, or `null`.
+- `lifted_by` is `"due"` or `"scheduled"` when that date lifted it, otherwise `null`. `place` is the position in the order, or `null`.
 - `editable` is false for a block without an end.
 
 | Call | Takes | Answers |
 |---|---|---|
-| `GET /tasks` | | `{"today", "folder": {"path", "exists"}, "tasks": [open], "finished": [done in the last 7 days], "bad_dates", "unreadable"}` |
+| `GET /tasks` | | `{"today", "folder": {"path", "exists"}, "two_dates", "tasks": [open], "finished": [done in the last 7 days], "bad_dates", "unreadable"}` |
 | `GET /tasks/{name}` | | The task with `"note"` and `"other": [{"key", "value"}]` for fields the app does not use |
 | `POST /tasks` | `{"title", ...fields, "note"}`, only `title` is required | 201 `{"task", "undo"}` |
 | `PATCH /tasks/{name}` | `{"version", "set": {field: value or null}, "note"}`, `set` or `note` or both | `{"task", "undo"}` |
@@ -292,7 +296,7 @@ Editing several at once, repeating tasks, sub-tasks as own tasks, reminders, tim
 
 | Command | Does |
 |---|---|
-| `list` | Open tasks by date. `--focus today`, `week`, `triage` or `waiting`, `--status`, `--priority`, `--project`, `--person`, `--due overdue`, `today`, `7days`, `later` or `none`, `--count`. An option given twice means or. The same rules as the page's filters |
+| `list` | Open tasks by date. `--focus today`, `week`, `triage` or `waiting`, `--status`, `--priority`, `--project`, `--person`, `--due overdue`, `today`, `7days`, `later` or `none`, `--count`. `add` and `set` take `scheduled` and `due`. An option given twice means or. The same rules as the page's filters |
 | `find WORDS [--archive]` | Tasks that hold every word in the title, a field, the file name or the note, with the lines |
 | `show NAME...` | Fields, note and version |
 | `history NAME` | What changed when, from git, also across the move to the archive |

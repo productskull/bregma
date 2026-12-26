@@ -70,7 +70,8 @@ def _folder(root: Path, key: str, mapped: dict, problems: list) -> Folder:
 
 
 def _fields(given: dict, problems: list) -> dict[str, str]:
-    """The name in the files of each field the app knows. No two fields share one."""
+    """The name in the files of each field the app knows. No two fields share one. `scheduled` is
+    empty where another field has that name in the files, so such a workspace keeps one date."""
     fields = {}
     for field in FIELDS:
         if field in given:
@@ -79,6 +80,8 @@ def _fields(given: dict, problems: list) -> dict[str, str]:
                 problems.append(f"tasks.fields.{field} is not a field name, {field} is used.")
             else:
                 fields[field] = other
+    if "scheduled" not in fields and "scheduled" in fields.values():
+        fields["scheduled"] = ""  # from before there were two dates: the files have one, under this word
     for field in FIELDS:
         if field not in fields:
             fields[field] = field

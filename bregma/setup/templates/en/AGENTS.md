@@ -52,7 +52,8 @@ Read and change tasks with `bregma task`, not by hand: it keeps the archive and 
 |---|---|
 | `{{field:status}}` | `open`, `in-progress`, `waiting`, `done`, `dropped` |
 | `{{field:priority}}` | `untriaged`, `critical`, `prioritized`, `backlog` |
-| `{{field:due}}` | `YYYY-MM-DD`, only when there is a real date |
+| `{{field:scheduled}}` | `YYYY-MM-DD`, the day the person wants to work on it or look at it again |
+| `{{field:due}}` | `YYYY-MM-DD`, the day it must be done. Only a real deadline |
 | `{{field:waiting_on}}` | Who or what it waits for |
 
 - A task an agent adds is `untriaged`. The person decides the priority.

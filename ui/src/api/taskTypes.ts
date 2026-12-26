@@ -11,7 +11,11 @@ export interface Task {
   priority: Priority;
   priority_raw: string | null;
   shown_priority: Priority;
-  lifted_by: "due" | null;
+  lifted_by: "due" | "scheduled" | null;
+  /** The day to work on it, or to look at it again. */
+  scheduled: string | null;
+  scheduled_raw: string | null;
+  /** The day it has to be done. */
   due: string | null;
   due_raw: string | null;
   project: string;
@@ -30,6 +34,8 @@ export interface TaskDetail extends Task {
 export interface TaskList {
   today: string;
   folder: { path: string; exists: boolean };
+  /** False where the files hold only one date for each task. It is `due` then. */
+  two_dates: boolean;
   tasks: Task[];
   finished: Task[];
   bad_dates: number;
@@ -41,6 +47,7 @@ export interface TaskFields {
   title?: string;
   status?: Status;
   priority?: Priority;
+  scheduled?: string | null;
   due?: string | null;
   project?: string | null;
   assignee?: string[] | null;

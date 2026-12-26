@@ -66,7 +66,10 @@ def _file_name(given: str | None) -> str | None:
 
 def add(args) -> int:
     store = open_store(args)
-    fields = {k: getattr(args, k) for k in ("title", "priority", "status", "due", "project", "assignee")}
+    fields = {
+        k: getattr(args, k)
+        for k in ("title", "priority", "status", "scheduled", "due", "project", "assignee")
+    }
     fields["waiting_on"] = args.waiting_on
     fields = {k: v for k, v in fields.items() if v}
     note = texts(args.note)[0]
