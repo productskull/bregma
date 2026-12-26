@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.13.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md), [TOOLS.md](TOOLS.md), [UPDATE.md](UPDATE.md).
+Version 0.14.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md), [TOOLS.md](TOOLS.md), [UPDATE.md](UPDATE.md).
 
 ## 1. What it is
 
@@ -29,7 +29,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 | Status page, watching jobs on another machine | Built, 0.6.0 ([STATUS.md](STATUS.md)) |
 | Wiki: sources become pages, with a feed of every change | Built, 0.9.0 ([WIKI.md](WIKI.md)) |
 | Tools of a workspace | Built, 0.12.0 ([TOOLS.md](TOOLS.md)). |
-| Updating the app and the skills of a workspace, by hand | Built, not released yet ([UPDATE.md](UPDATE.md)) |
+| Updating the app and the skills of a workspace, by hand | Built, 0.14.0 ([UPDATE.md](UPDATE.md)) |
 
 Out, on purpose, until there is a reason: arranging cards in the browser, more than one workspace in one window, opening it from another device, plugins.
 

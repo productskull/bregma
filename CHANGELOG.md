@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## Unreleased
+## 0.14.0 (26.12.2026)
 
 - **Updates:** `bregma update` installs the newest version and then brings newer skills and templates into your workspace, each after a yes. Settings has a button that checks for a newer version. Bregma never checks by itself.
 - **Home and `bregma open`** say when your workspace has older skills than the app. `bregma setup FOLDER --update` renews them without asking the setup questions again.
