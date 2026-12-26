@@ -10,6 +10,7 @@ stop() { echo "release: $*" >&2; exit 1; }
 [ "$(git branch --show-current)" = main ] || stop "releases are made from main"
 [ -z "$(git status --porcelain)" ] || stop "commit or put aside your changes first"
 git rev-parse -q --verify "refs/tags/v$version" >/dev/null && stop "v$version exists. A released version is never changed."
+grep -q '^## Unreleased' CHANGELOG.md && stop "CHANGELOG.md still says '## Unreleased'. Make it '## $version (DD.MM.YYYY)' and commit"
 grep -q "^## $version " CHANGELOG.md || stop "CHANGELOG.md has no section '## $version (DD.MM.YYYY)'"
 
 python3 - "$version" <<'PY'

@@ -36,6 +36,7 @@ Your files use other names for things? Say so in `.bregma/workspace.json`, see [
 | [docs/SETUP.md](docs/SETUP.md) | Setting up a new workspace, its folders and templates |
 | [docs/STATUS.md](docs/STATUS.md) | Watching jobs, sign-ins and models on another machine |
 | [docs/RELEASING.md](docs/RELEASING.md) | Versions, deployment, replacing an older system |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How something gets into Bregma: app or workspace, worktrees, merging |
 | [AGENTS.md](AGENTS.md) | Rules for anyone who changes the code |
 
 ## Safety

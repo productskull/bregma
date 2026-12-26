@@ -5,7 +5,8 @@ A local web home for a folder of plain files.
 ## Start here
 1. `docs/SPEC.md`: section 2 says what is built and what is not, section 12 what comes next, section 7 the security rules.
 2. The spec of the part you touch: `docs/TASKS.md`, `docs/WIKI.md`, `docs/MAIL.md`, `docs/FETCH.md`, `docs/SETUP.md` or `docs/STATUS.md`.
-3. `git log --oneline -20` and `CHANGELOG.md` for what happened last.
+3. [CONTRIBUTING.md](CONTRIBUTING.md) before you build anything: where it belongs, worktrees, merging.
+4. `git log --oneline -20` and `CHANGELOG.md` for what happened last.
 
 What is private about the owner's own setup (machines, what replaces what, open decisions) is not here. It is in the notes of their workspace: ask where, or look for a Bregma page there.
 
@@ -19,8 +20,10 @@ What is private about the owner's own setup (machines, what replaces what, open 
 7. Never weaken a rule in the Security section of the spec to make something work.
 
 ## Working
+- **Propose the place first.** Before building something new, say whether it belongs in the workspace or in the app, why, and what the other choice would mean, in the form of `CONTRIBUTING.md` section 1. Then wait for the owner's decision. Never decide it silently.
+- **Work in a worktree of your own,** never in the main checkout. See who else is working on what before you start.
 - **Agree on the design before building.** For anything a person will see or that writes files: propose, ask, write it into the spec, then build.
-- **Try it on a copy.** Copy the tasks folder of a workspace and its `.bregma/workspace.json` into a new folder and run `uv run bregma open COPY`. Never test on a real workspace.
+- **Try it on a copy.** Copy the tasks folder of a workspace and its `.bregma/workspace.json` into a new folder and run `uv run bregma open COPY`. Never test on a real workspace, and never open one from a checkout that is being edited.
 - **Look at it.** After a UI change use the page in a browser, with real clicks and drags, in light and dark, at 1280 and 375 px, and compare the files before and after.
 - `make check` is green before every commit (needs `uv` and `node`).
 - Python in `bregma/`, React and TypeScript in `ui/`. After a UI change, `npm run build` in `ui/` or `make build`.
