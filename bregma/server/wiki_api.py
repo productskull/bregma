@@ -144,7 +144,7 @@ def _on_entry(kinds: dict, change):
             place = _place(request)
             place.ready()
             with store.lock(place.root):
-                return JSONResponse(change(place, request.path_params["id"], *data.values()))
+                return JSONResponse(change(place, request.path_params["id"], *(data[k] for k in kinds)))
 
         return await run_in_threadpool(work)
 
@@ -153,19 +153,8 @@ def _on_entry(kinds: dict, change):
 
 undo = _on_entry({"change": (int, type(None))}, feed.undo)
 settle = _on_entry({"conflict": int}, feed.settle)
-
-
-async def take_place(request: Request) -> JSONResponse:
-    data = _fields(await _body(request), {"place": int, "take": bool})
-
-    def work():
-        place = _place(request)
-        place.ready()
-        with store.lock(place.root):
-            entry_id = request.path_params["id"]
-            return JSONResponse(feed.take_place(place, entry_id, data["place"], data["take"]))
-
-    return await run_in_threadpool(work)
+take_place = _on_entry({"place": int, "take": bool}, feed.take_place)
+gone = _on_entry({"gone": int, "keep": bool}, feed.decide_gone)
 
 
 async def again(request: Request) -> JSONResponse:

@@ -171,6 +171,33 @@ describe("Wiki feed", () => {
     expect(sent(fetch, `/wiki/feed/${ID}/settle`)).toEqual([{ conflict: 0 }]);
   });
 
+  it("asks about lines that are no longer in the document", async () => {
+    const lines = ["Seven trees are planted.", "The hedge is cut."];
+    const open = lines.map((line) => ({
+      page: "projects/orchard.md", line, quote: "", state: "open" as const,
+    }));
+    const kept = [{ ...open[0]!, state: "kept" as const }, open[1]!];
+    const out = [kept[0]!, { ...open[1]!, state: "out" as const }];
+    let answers = 0;
+    const fetch = serveWiki({
+      "/wiki/feed": () => json({ entries: [entry({ gone: open })], more: false }),
+      [`/wiki/feed/${ID}/gone`]: () => json(entry({ gone: ++answers === 1 ? kept : out })),
+    });
+    await renderApp("/wiki");
+    await loaded();
+    expect(screen.getByRole("heading", { name: "No longer in the document" })).toBeTruthy();
+    click("Keep: Seven trees are planted.");
+    expect(await screen.findByText("Kept")).toBeTruthy();
+    expect(document.activeElement?.tagName).toBe("LI");
+    click("Take out: The hedge is cut.");
+    expect(await screen.findByText("Taken out")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^(Keep|Take out):/ })).toBeNull();
+    expect(sent(fetch, `/wiki/feed/${ID}/gone`)).toEqual([
+      { gone: 0, keep: true },
+      { gone: 1, keep: false },
+    ]);
+  });
+
   it("dismisses a place", async () => {
     const answered = entry();
     answered.places = [{ ...answered.places[0]!, state: "dismissed" }];

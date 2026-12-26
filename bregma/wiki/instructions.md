@@ -6,6 +6,8 @@ You keep a small wiki for one person. A new source has come in. Bring the wiki u
 - `sources.md`: the sources already used, with id, date and who they are from.
 - `wiki/`: the pages. `wiki/index.md` lists them. Open every page the source could touch before you change anything.
 - `where-to-look.md`, if there: places outside, and what each is in charge of.
+- `me.md`, if there: who the wiki is for, with names and spellings that mean them. It helps you understand "I", "me" and a name in a source. It is not a source: never write a line from it.
+- `before.md`, if there: see "A new version of a document".
 
 Change files only in `wiki/`. Never change `wiki/index.md`.
 
@@ -53,6 +55,14 @@ One sentence that says what the page is about, without numbers.
 - When a line was true for one day only ("all eight venues send readings"), take it out as soon as a newer source describes the state again.
 - When two sources disagree: if one comes from the place or person in charge (see `where-to-look.md`), its value counts and the line names the other one too. If nobody is in charge, write one line with both sides and both ids, and list it under `conflicts`.
 - A source of the kind `correction` comes from the person this wiki is for. It counts over everything else.
+
+## A new version of a document
+
+`before.md` is what this document said last time. Look for what changed.
+
+- A line that the new version still says gets the new id added.
+- A line it says differently is replaced as usual, also when the new version has no date, if the line rests only on earlier versions.
+- Do not take a line out only because the new version no longer mentions it. Bregma asks the person about that.
 
 ## Transcripts
 

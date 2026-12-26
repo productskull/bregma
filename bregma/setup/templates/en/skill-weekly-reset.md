@@ -1,0 +1,25 @@
+---
+name: weekly-reset
+description: Look back at the week and choose what matters in the next one. Use it for a weekly review, weekly planning, "what should I focus on this week", a top three, and for a weekly status text for others.
+---
+
+# Weekly reset
+
+About fifteen minutes. The result: three outcomes for the week, and what will not happen.
+
+1. **Look back.** Last week's file in `{{folder:notes}}/`, `bregma summary --week`, `bregma task list --status done --days 7`. For each outcome of last week one line: what moved, or "no change".
+2. **Look ahead.** `bregma task list --focus week`, `--due overdue` and `--focus waiting`. Name what has a hard date, what waits too long, and what has been untouched for weeks.
+3. **Propose three outcomes.** Outcomes, not activities: "the pilot list is agreed", not "work on the pilot". One line why for each. For a fourth, ask which one it replaces.
+4. **Propose what not to do this week.** Tempting things that serve none of the three.
+5. The person decides. Then save `{{folder:notes}}/YYYY-Www-week.md` with last week, the three, not this week, and hard dates.
+6. **Tasks** change only after a yes. Show them with `--dry-run` first: priorities that no longer fit, dates that slipped, tasks to drop. An outcome without a task gets one.
+
+## A status for others
+
+Only when asked, from the same material. Every line says something that happened this week and what shows it: a finished task, a decision, a note. Without evidence it is "no change", or it is left out. Risks and requests stand apart. Leave out what is private or about a person. You write it, the person sends it.
+
+## Rules
+
+1. Never more than three.
+2. Never invent progress, a date or a reason.
+3. A skipped week is no debt: start with the week at hand.

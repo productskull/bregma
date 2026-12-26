@@ -31,6 +31,7 @@ class Settings:
     problems: list[str]
     archive: str = ARCHIVE  # as configured, relative to the tasks folder
     sync: bool = False  # keep two copies in step through git
+    sync_all: bool = False  # the whole folder, not only tasks and settings
 
 
 def short_text(value, limit: int) -> str | None:
@@ -104,11 +105,14 @@ def _archive(root: Path, tasks: Folder, given: dict, problems: list) -> str:
     return path
 
 
-def _sync(data: dict, problems: list) -> bool:
-    on = _group(data, "sync", problems).get("git", False)
+def _sync(data: dict, problems: list) -> tuple[bool, bool]:
+    given = _group(data, "sync", problems)
+    on, everything = given.get("git", False), given.get("everything", False)
     if not isinstance(on, bool):
         problems.append("sync.git is neither true nor false, so nothing is synced.")
-    return on is True
+    if not isinstance(everything, bool):
+        problems.append("sync.everything is neither true nor false, so only tasks and settings are synced.")
+    return on is True, everything is True
 
 
 def load(root: Path) -> Settings:
@@ -128,7 +132,7 @@ def load(root: Path) -> Settings:
     archive = _archive(root, folders["tasks"], tasks, problems)
     look = theme.resolve(data.get("theme"))
     sync = _sync(data, problems)
-    return Settings(name, folders, fields, look, problems + look.problems, archive, sync)
+    return Settings(name, folders, fields, look, problems + look.problems, archive, *sync)
 
 
 def save_theme(root: Path, posted: dict) -> dict:

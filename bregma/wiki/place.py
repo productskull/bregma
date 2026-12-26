@@ -14,6 +14,8 @@ from . import Stop
 
 MODEL = "sonnet"
 WHERE = "where-to-look.md"
+ME = "me.md"
+MAX_ME = 20_000
 MAX_TEXT = 4 * 1024 * 1024
 
 
@@ -57,7 +59,9 @@ class Place:
         self.own = self.root / store.FOLDER / "wiki"
         self.feed, self.corrections = self.own / "feed", self.own / "corrections"
         self.where = self.root / WHERE
-        self.person = workspace.short_text(data.get("person"), 80) or "The owner"
+        self.named = workspace.short_text(data.get("person"), 80)
+        self.person = self.named or "The owner"
+        self.me = self.root / ME
         self.language = "German" if data.get("language") == "de" else "English"
         given = data.get("wiki")
         self.model = given.get("model", MODEL) if isinstance(given, dict) else MODEL
@@ -69,6 +73,13 @@ class Place:
         if path == self.root or not path.is_relative_to(self.root):
             raise Stop(f"The folder {folder.path} must stay inside the workspace.")
         return path
+
+    def about_me(self) -> str:
+        """What me.md at the top says, only from a plain file."""
+        if self.me.is_symlink() or not self.me.is_file():
+            return ""
+        with self.me.open("rb") as file:
+            return file.read(MAX_ME * 4).decode("utf-8-sig", "replace")[:MAX_ME]
 
     def ready(self) -> None:
         """Says what is wrong before anything is touched."""

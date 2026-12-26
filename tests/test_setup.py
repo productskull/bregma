@@ -1,4 +1,5 @@
 import json
+import shutil
 
 import pytest
 from conftest import BASE, PORT, TODAY
@@ -8,7 +9,10 @@ from bregma import cli, workspace
 from bregma.server import signin
 from bregma.server.app import create_app
 from bregma.setup import plan as plans
+from bregma.setup import system
 from bregma.tasks.frontmatter import Doc
+
+SKILLS = ("bregma", "get-started", "meeting-brief", "meeting-notes", "weekly-reset")
 
 
 @pytest.fixture
@@ -52,10 +56,17 @@ def test_a_new_folder_gets_everything(shed):
         "CLAUDE.md",
         "where-to-look.md",
         ".bregma/workspace.json",
-        ".claude/skills/bregma/SKILL.md",
-        *(f"templates/{n}.md" for n in ("task", "project", "meeting", "decision")),
+        "me.md",
+        ".gitignore",
+        *(f".claude/skills/{n}/SKILL.md" for n in SKILLS),
+        *(f"templates/{n}.md" for n in ("task", "project", "meeting", "decision", "role-log")),
     }
-    assert settings(shed) == {
+    saved = settings(shed)
+    made = saved["setup"].pop("files")
+    assert set(made) == set(tree(shed)) - {
+        "me.md", ".gitignore", "where-to-look.md", ".bregma/workspace.json",
+    }  # fmt: skip
+    assert saved == {
         "schema": 1,
         "name": "shed",
         "language": "en",
@@ -114,6 +125,7 @@ def test_left_out_folders_take_their_templates_and_lines_along(shed):
     assert "projects" not in text and "notes/" not in text and "people/" in text
     names = {p.name for p in (shed / "templates").iterdir()}
     assert names == {"task.md", "person.md"}
+    assert {p.name for p in (shed / ".claude/skills").iterdir()} == {"bregma", "get-started"}
     assert "wiki" not in text and not (shed / "sources").exists() and not (shed / "where-to-look.md").exists()
 
 
@@ -217,7 +229,7 @@ def test_questions_keep_asking_and_write_after_a_yes(shed, monkeypatch, capsys):
     assert "The language must be one of en, de." in capsys.readouterr().out
     saved = settings(shed)
     assert (saved["name"], saved["person"], saved["language"]) == ("Tool shed", "Robin", "de")
-    assert saved["setup"] == {"without": ["tools"]} and saved["theme"] == {"base": "teal"}
+    assert saved["setup"]["without"] == ["tools"] and saved["theme"] == {"base": "teal"}
     assert not (shed / ".git").exists()
 
 
@@ -239,3 +251,110 @@ def test_git_is_started_once_and_nothing_is_committed(shed):
 def test_names_with_line_breaks_are_refused(shed):
     assert setup(shed, "--name", "a\nb") == 2
     assert not shed.exists()
+
+
+# A newer Bregma brings newer files -------------------------------------------------------------
+
+BRIEF = ".claude/skills/meeting-brief/SKILL.md"
+
+
+@pytest.fixture
+def newer(tmp_path, monkeypatch):
+    """The next version of the templates."""
+
+    def bring(*names):
+        folder = tmp_path / "newer"
+        shutil.copytree(plans.TEMPLATES, folder, dirs_exist_ok=True)
+        for name in names:
+            path = folder / "en" / name
+            path.write_text(path.read_text("utf-8") + "\nMore.\n", "utf-8")
+        monkeypatch.setattr(plans, "TEMPLATES", folder)
+
+    return bring
+
+
+def test_a_file_nobody_changed_gets_the_newer_version(shed, newer, capsys):
+    assert setup(shed) == 0
+    newer("skill-meeting-brief.md", "AGENTS.md")
+    assert setup(shed) == 0
+    assert "Updated, nobody changed them" in capsys.readouterr().out
+    assert (shed / BRIEF).read_text().endswith("\nMore.\n")
+    assert (shed / "AGENTS.md").read_text().endswith("\nMore.\n")
+    before = tree(shed)
+    assert setup(shed) == 0
+    assert tree(shed) == before and "Updated, nobody" not in capsys.readouterr().out
+
+
+def test_a_file_the_person_changed_stays_and_the_newer_one_can_be_seen(shed, newer, capsys):
+    assert setup(shed) == 0
+    (shed / BRIEF).write_text("mine")
+    assert setup(shed) == 0
+    assert "newer version" not in capsys.readouterr().out
+    newer("skill-meeting-brief.md")
+    assert setup(shed) == 0
+    assert "Changed by you" in capsys.readouterr().out
+    assert (shed / BRIEF).read_text() == "mine"
+    assert cli.main(["setup", str(shed), "--show", BRIEF]) == 0
+    assert capsys.readouterr().out.endswith("\nMore.\n")
+    assert (shed / BRIEF).read_text() == "mine"
+    assert cli.main(["setup", str(shed), "--show", "me.md"]) == 2
+
+
+def test_pages_that_belong_to_the_person_are_never_updated(shed, newer, capsys):
+    assert setup(shed) == 0
+    before = (shed / "me.md").read_bytes(), (shed / "where-to-look.md").read_bytes()
+    newer("me.md", "where-to-look.md")
+    assert setup(shed) == 0
+    assert "newer version" not in capsys.readouterr().out
+    assert ((shed / "me.md").read_bytes(), (shed / "where-to-look.md").read_bytes()) == before
+
+
+def test_a_workspace_from_before_keeps_its_files(shed, newer):
+    assert setup(shed) == 0
+    saved = settings(shed)
+    del saved["setup"]["files"]
+    (shed / ".bregma/workspace.json").write_text(json.dumps(saved))
+    before = (shed / BRIEF).read_bytes()
+    newer("skill-meeting-brief.md")
+    assert setup(shed) == 0
+    assert (shed / BRIEF).read_bytes() == before
+
+
+def test_a_change_between_the_look_and_the_writing_is_kept(shed, newer):
+    assert setup(shed) == 0
+    newer("skill-meeting-brief.md")
+    plan = plans.make(shed, plans.before(shed))
+    (shed / BRIEF).write_text("mine")
+    assert plans.write(plan) == [BRIEF]
+    assert (shed / BRIEF).read_text() == "mine"
+
+
+def test_a_link_is_not_updated_through(shed, newer, tmp_path):
+    assert setup(shed) == 0
+    outside = tmp_path / "elsewhere.md"
+    outside.write_bytes((shed / BRIEF).read_bytes())
+    (shed / BRIEF).unlink()
+    (shed / BRIEF).symlink_to(shed / "copy.md")
+    (shed / "copy.md").write_bytes(outside.read_bytes())
+    newer("skill-meeting-brief.md")
+    assert setup(shed) == 0
+    assert (shed / "copy.md").read_bytes() == outside.read_bytes()
+
+
+# What the computer knows -----------------------------------------------------------------------
+
+
+def test_the_name_of_the_account_is_only_offered(shed, monkeypatch):
+    monkeypatch.setattr(system, "person", lambda: "Robin Vale")
+    answer(monkeypatch, "", "", "", "", "", "n", "y")
+    assert cli.main(["setup", str(shed)]) == 0
+    assert settings(shed)["person"] == "Robin Vale"
+    text = (shed / "me.md").read_text()
+    assert "**Name:** Robin Vale" in text and "Europe/Oslo" in text
+
+
+def test_a_name_that_was_left_empty_is_not_offered_again(shed, monkeypatch):
+    assert setup(shed, "--person", "Robin") == 0
+    assert setup(shed, "--person", "") == 0
+    monkeypatch.setattr(system, "person", lambda: "Somebody Else")
+    assert plans.before(shed).person == ""

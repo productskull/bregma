@@ -1,5 +1,6 @@
-"""What a workspace is missing, and writing exactly that. A file that exists is never changed."""
+"""What a workspace is missing, and writing exactly that. A file the person changed is never touched."""
 
+import hashlib
 import os
 import re
 import secrets
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from .. import store, theme, workspace
 from ..tasks.frontmatter import quote
+from . import system
 
 LANGUAGES = {"en": "English", "de": "Deutsch"}
 OPTIONAL = tuple(key for key in workspace.FOLDER_KEYS if key != "tasks")
@@ -24,8 +26,17 @@ FILES = {
     "meeting.md": ("notes", "templates/meeting.md"),
     "decision.md": ("notes", "templates/decision.md"),
     "where-to-look.md": ("wiki", "where-to-look.md"),
+    "me.md": (None, "me.md"),
+    "gitignore": (None, ".gitignore"),
+    "role-log.md": ("notes", "templates/role-log.md"),
     "skill.md": (None, ".claude/skills/bregma/SKILL.md"),
+    "skill-get-started.md": (None, ".claude/skills/get-started/SKILL.md"),
+    "skill-meeting-brief.md": ("notes", ".claude/skills/meeting-brief/SKILL.md"),
+    "skill-meeting-notes.md": ("notes", ".claude/skills/meeting-notes/SKILL.md"),
+    "skill-weekly-reset.md": ("notes", ".claude/skills/weekly-reset/SKILL.md"),
 }
+# only a start: from the first day on they are the person's, so a newer version is of no use
+THEIRS = {"me.md", "gitignore", "glossary.md", "where-to-look.md"}
 ONLY_WITH = re.compile(r"\[\[(\w+)\]\]")
 BLANK = re.compile(r"\{\{(\w+)(?::(\w+))?\}\}")
 
@@ -50,6 +61,13 @@ class Plan:
     folders: list[str] = field(default_factory=list)  # to make, parents first
     files: dict[str, str] = field(default_factory=dict)  # to write: path and text
     kept: list[str] = field(default_factory=list)  # files that are there already
+    updates: dict[str, str] = field(default_factory=dict)  # nobody changed them and there is a newer version
+    newer: dict[str, str] = field(default_factory=dict)  # the person changed them, so they are only named
+    made: dict[str, str] = field(default_factory=dict)  # what setup wrote, by path: the mark of its text
+
+
+def mark(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()[:16]
 
 
 def checked(answers: Answers) -> Answers:
@@ -81,8 +99,10 @@ def before(root: Path) -> Answers:
     without = known.get("without") if isinstance(known, dict) else None
     return Answers(
         name=settings.name,
-        person=workspace.short_text(data.get("person"), 80) or "",
-        language=language if isinstance(language, str) and language in LANGUAGES else "en",
+        person=(workspace.short_text(data.get("person"), 80) or "") if "person" in data else system.person(),
+        language=language
+        if isinstance(language, str) and language in LANGUAGES
+        else system.language(LANGUAGES),
         without=tuple(k for k in OPTIONAL if isinstance(without, list) and k in without),
         base=settings.theme.base,
     )
@@ -113,6 +133,8 @@ def _fill(text: str, answers: Answers, settings: workspace.Settings) -> str:
             return settings.folders[key].path
         if kind == "field":
             return settings.fields[key]
+        if kind == "time_zone":
+            return system.time_zone()
         return {"name": answers.name, "person": answers.person, "archive": settings.archive}[kind]
 
     lines = []
@@ -131,6 +153,31 @@ def _fill(text: str, answers: Answers, settings: workspace.Settings) -> str:
     return "".join(lines)
 
 
+def _made(root: Path) -> dict[str, str]:
+    """What setup wrote the last time, by path."""
+    known = store.read_settings(root)[0].get("setup")
+    files = known.get("files") if isinstance(known, dict) else None
+    files = files if isinstance(files, dict) else {}
+    return {k: v for k, v in files.items() if isinstance(v, str)}
+
+
+def _compare(plan: Plan, relative: str, path: Path, text: str) -> None:
+    """A file that is there: it stays, unless nobody changed it since setup wrote it."""
+    was, new = plan.made.get(relative), mark(text.encode("utf-8"))
+    try:
+        here = mark(path.read_bytes()) if path.is_file() and not path.is_symlink() else ""
+    except OSError:
+        here = ""
+    if was is None or not here or new in (was, here):
+        if was is not None and here == new:
+            plan.made[relative] = new
+        plan.kept.append(relative)
+    elif here == was:
+        plan.updates[relative] = text
+    else:
+        plan.newer[relative] = text
+
+
 def make(root: Path, answers: Answers) -> Plan:
     """Compares the folder with what a workspace has. Writes nothing."""
     root = Path(root).resolve()
@@ -139,7 +186,7 @@ def make(root: Path, answers: Answers) -> Plan:
     settings = workspace.load(root)
     if wrong := [p for p in settings.problems if p.startswith(("folders", "tasks."))]:
         raise Refused(" ".join(wrong))
-    plan = Plan(root, answers)
+    plan = Plan(root, answers, made=_made(root))
     unused = _unused(root, answers, settings)
 
     def want_folder(relative: str) -> None:
@@ -160,16 +207,19 @@ def make(root: Path, answers: Answers) -> Plan:
             continue
         relative = target.format(folder=settings.folders[key].path if key else "")
         path = _inside(root, relative)
-        if os.path.lexists(path):
-            plan.kept.append(relative)
-            continue
-        if template == "skill.md":
-            want_folder(os.path.dirname(relative))
         text = (TEMPLATES / answers.language / template).read_text("utf-8")
         # a name in a task file is a value of its block, so it is quoted where that needs it
         person = quote(answers.person) if template == "task.md" else answers.person
         values = Answers(answers.name, person, answers.language, unused, answers.base)
-        plan.files[relative] = _fill(text, values, settings)
+        text = _fill(text, values, settings)
+        if os.path.lexists(path):
+            _compare(plan, relative, path, text)
+            continue
+        if relative.startswith(".claude/"):
+            want_folder(os.path.dirname(relative))
+        plan.files[relative] = text
+        if template not in THEIRS:
+            plan.made[relative] = mark(text.encode("utf-8"))
     return plan
 
 
@@ -208,13 +258,23 @@ def _save_answers(plan: Plan) -> None:
             look["base"] = answers.base
         data["theme"] = look
         kept = data["setup"] if isinstance(data.get("setup"), dict) else {}
-        data["setup"] = kept | {"without": list(answers.without)}
+        data["setup"] = kept | {"without": list(answers.without), "files": dict(sorted(plan.made.items()))}
 
     store.update_settings(plan.root, change)
 
 
+def _update(plan: Plan, relative: str, text: str) -> bool:
+    """The newer version, only over exactly what setup wrote."""
+    path = _inside(plan.root, relative)
+    with store.open_dir(path.parent.resolve()) as folder:
+        if path.is_symlink() or not path.is_file() or mark(path.read_bytes()) != plan.made[relative]:
+            return False
+        store.write_atomic(folder, path.name, text.encode("utf-8"), 0o644)
+    return True
+
+
 def write(plan: Plan) -> list[str]:
-    """Writes the plan. Returns the files that appeared meanwhile and were left alone.
+    """Writes the plan. Returns the files that appeared or changed meanwhile and were left alone.
 
     The answers go first: if this stops half way, the next setup knows them and adds the rest.
     """
@@ -222,8 +282,18 @@ def write(plan: Plan) -> list[str]:
     _save_answers(plan)
     for relative in plan.folders:
         _inside(plan.root, relative).mkdir(parents=True, exist_ok=True)
-    return [
+    left = [
         relative
         for relative, text in plan.files.items()
         if not _create(_inside(plan.root, relative), text.encode("utf-8"))
     ]
+    for relative, text in plan.updates.items():
+        if _update(plan, relative, text):
+            plan.made[relative] = mark(text.encode("utf-8"))
+        else:
+            left.append(relative)
+    if left or plan.updates:
+        for relative in set(left) & set(plan.files):
+            plan.made.pop(relative, None)
+        _save_answers(plan)  # with the marks of what was really written
+    return left

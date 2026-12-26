@@ -20,6 +20,8 @@ MAX_CHARS = 400_000
 MAX_BYTES = 100 * 1024 * 1024
 MAX_FILES = 200
 ABOUT = ("title", "from", "date", "link")
+# the last part of a link that says how a document is opened, not which one it is
+WAYS = ("edit", "view", "preview", "copy")
 
 
 @dataclass
@@ -177,6 +179,37 @@ def with_place(one: dict, folder: str) -> dict:
     out |= {"id": one["id"], "folder": folder, "date": day(out["date"])}
     out["main"] = f"{folder}/{one_line(one.get('main')) or 'original.md'}"
     return out
+
+
+def link_key(link: str) -> str:
+    """A web link in one form, to tell whether two name the same document. Otherwise nothing."""
+    form = r"(https?)://([^/?#\s\[\]]+)([^?#\s]*)(?:\?([^#\s]*))?(?:#\S*)?"
+    found = re.fullmatch(form, link.strip(), re.IGNORECASE)
+    if not found:
+        return ""
+    path = found[3].rstrip("/")
+    head, _, last = path.rpartition("/")
+    where = f"{found[1]}://{found[2]}".lower()
+    if last in WAYS:
+        return where + head.rstrip("/")
+    # here the query may say which document it is: open?id=1 and open?id=2
+    query = sorted(p for p in (found[4] or "").split("&") if p and not p.startswith(("utm_", "usp=")))
+    return where + path + ("?" + "&".join(query) if query else "")
+
+
+def versions(kept: dict[str, dict], source: dict) -> list[str]:
+    """The ids of the earlier versions of a document, newest last. Nothing when this is no next one."""
+    key = link_key(source["link"])
+    if source["kind"] != "document" or not key:
+        return []
+    found = [
+        one for one in kept.values()
+        if one["id"] != source["id"] and one["kind"] == "document" and link_key(one["link"]) == key
+    ]  # fmt: skip
+    found.sort(key=lambda one: (one["date"] or one["received"][:10], one["received"]))
+    if found and source["date"] and found[-1]["date"] and source["date"] < found[-1]["date"]:
+        return []
+    return [one["id"] for one in found]
 
 
 def text_of(place: Place, one: dict) -> str:

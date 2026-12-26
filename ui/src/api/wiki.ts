@@ -37,6 +37,14 @@ export interface WikiConflict {
   settled: boolean;
 }
 
+/** A line that a new version of its document no longer says. */
+export interface WikiGone {
+  page: string;
+  line: string;
+  quote: string;
+  state: "open" | "kept" | "out";
+}
+
 export interface WikiPlace {
   name: string;
   link: string;
@@ -58,6 +66,8 @@ export interface WikiEntry {
   heard: { heard: string; meant: string }[];
   conflicts: WikiConflict[];
   places: WikiPlace[];
+  /** Not there in older entries. */
+  gone?: WikiGone[];
   seconds: number;
 }
 
@@ -140,6 +150,9 @@ export const undoWiki = (id: string, change: number | null, token: string) =>
 
 export const settleConflict = (id: string, conflict: number, token: string) =>
   request<WikiEntry>(`${entry(id)}/settle`, write("POST", { conflict }, token));
+
+export const decideGone = (id: string, gone: number, keep: boolean, token: string) =>
+  request<WikiEntry>(`${entry(id)}/gone`, write("POST", { gone, keep }, token));
 
 export const takePlace = (id: string, place: number, take: boolean, token: string) =>
   request<WikiEntry>(`${entry(id)}/place`, write("POST", { place, take }, token));

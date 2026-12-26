@@ -170,6 +170,22 @@ def test_settling_places_and_trying_again(send, garden, place):
     assert send("/feed/..%2F..%2Fworkspace/undo", {"change": None}).status_code == 404
 
 
+def test_deciding_a_line_that_is_no_longer_in_the_document(send, client, garden, place):
+    block = "---\nlink: https://docs.example/d/pond\n---\n"
+    drop(garden, "a.md", block + "The pond gets four frogs.")
+    run(garden, lambda c: c.page(PLOT, ("The pond gets 4 frogs.", "gets four frogs")))
+    drop(garden, "b.md", block + "Nothing about frogs.")
+    entry = run(garden)[0][0]
+    assert read(client, "")["needs"] == 1
+    where = f"/feed/{entry['id']}/gone"
+    assert client.post(f"/api/v1/wiki{where}", json={"gone": 0, "keep": True}).status_code == 403
+    for body in ({"gone": 0}, {"gone": True, "keep": True}, {"gone": 0, "keep": 1}):
+        assert send(where, body).status_code == 422
+    assert send(where, {"gone": 3, "keep": True}).status_code == 404
+    assert send(where, {"keep": False, "gone": 0}).json()["gone"][0]["state"] == "out"
+    assert "## Earlier" in page(garden) and read(client, "")["needs"] == 0
+
+
 def test_the_command_is_fixed_and_the_answer_shows_the_run(garden, place, app, monkeypatch):
     assert app.state.wiki.command() == [sys.executable, "-m", "bregma", "wiki", "run", str(garden)]
     code = (

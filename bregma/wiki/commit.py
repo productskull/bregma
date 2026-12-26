@@ -136,5 +136,5 @@ def blank(source: dict) -> dict:
     return {
         "id": feed.new_id(source["id"]), "at": source["received"], "state": "done", "why": "",
         "source": shown, "summary": "", "changes": [], "not_taken": [], "left_out": [], "heard": [],
-        "conflicts": [], "places": [], "seconds": 0,
+        "conflicts": [], "places": [], "gone": [], "seconds": 0,
     }  # fmt: skip

@@ -1,6 +1,7 @@
 // One entry of the feed: what a source changed and what is left for the person.
 import { useId } from "react";
 import {
+  decideGone,
   runAgain,
   settleConflict,
   takePlace,
@@ -73,6 +74,7 @@ export function Entry(props: Props) {
       {!props.page && (
         <>
           <Conflicts {...props} />
+          <Dropped {...props} />
           <Places {...props} />
           <Rest entry={entry} />
           {changes.some((change) => !change.undone) && <UndoAll {...props} title={title} />}
@@ -212,6 +214,56 @@ function Conflict({ entry, index, onEntry }: Props & { index: number }) {
           >
             Settle
           </button>
+        )}
+      </div>
+      {error && <Trouble message={error} />}
+    </li>
+  );
+}
+
+function Dropped(props: Props) {
+  const gone = props.entry.gone ?? [];
+  if (gone.length === 0) return null;
+  return (
+    <>
+      <h3>No longer in the document</h3>
+      <ul className="wiki-list">
+        {gone.map((_, index) => (
+          <Gone key={index} {...props} index={index} />
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Gone({ entry, index, onEntry }: Props & { index: number }) {
+  const { token } = useApp().boot;
+  const { error, act } = useAct();
+  const { page, line, state } = entry.gone![index]!;
+  const button = (label: string, keep: boolean) => (
+    <button
+      type="button"
+      className="btn"
+      aria-label={`${label}: ${plain(line)}`}
+      onClick={(e) => act(e, async () => onEntry(await decideGone(entry.id, index, keep, token)))}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <li tabIndex={-1}>
+      <p>
+        <Line text={line} />
+      </p>
+      <PageLink path={page} />
+      <div className="buttons">
+        {state === "open" ? (
+          <>
+            {button("Keep", true)}
+            {button("Take out", false)}
+          </>
+        ) : (
+          <span className="note">{state === "kept" ? "Kept" : "Taken out"}</span>
         )}
       </div>
       {error && <Trouble message={error} />}

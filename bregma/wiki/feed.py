@@ -6,7 +6,7 @@ import re
 
 from . import Changed, Missing, WikiError, sources
 from .pages import EARLIER, INDEX, NAME, Line, Page, index, parse, render
-from .place import WHERE, Place, one_line, sha
+from .place import WHERE, Place, one_line, sha, shown
 
 ENTRY = re.compile(r"\d{8}T\d{9}-s-[0-9a-f]{8}")
 PAGE_SIZE = 30
@@ -56,6 +56,7 @@ def needs(entry: dict) -> int:
         (entry["state"] == "failed")
         + sum(not c["settled"] for c in entry["conflicts"])
         + sum(p["state"] == "suggested" for p in entry["places"])
+        + sum(g["state"] == "open" for g in entry.get("gone", []))
     )
 
 
@@ -152,13 +153,16 @@ def undo(place: Place, entry_id: str, change_id: int | None) -> dict:
             done.append(change["page"])
     if not done:
         raise Changed("The page has moved on since, so this cannot be undone any more. Correct it instead.")
-    for name in dict.fromkeys(done):
-        page = pages[name]
-        path = place.wiki.relative_to(place.root)
-        write_page(place, name, None if page.empty() else render(page, name, known, path))
+    _write_pages(place, {name: pages[name] for name in done}, known)
     write_index(place)
     save(place, entry)
     return entry
+
+
+def _write_pages(place: Place, pages: dict[str, Page], known: dict[str, dict]) -> None:
+    path = place.wiki.relative_to(place.root)
+    for name, page in pages.items():
+        write_page(place, name, None if page.empty() else render(page, name, known, path))
 
 
 def forget_failure(place: Place, entry_id: str) -> None:
@@ -173,6 +177,28 @@ def settle(place: Place, entry_id: str, number: int) -> dict:
     if not 0 <= number < len(entry["conflicts"]):
         raise Missing("There is no such question.")
     entry["conflicts"][number]["settled"] = True
+    save(place, entry)
+    return entry
+
+
+def decide_gone(place: Place, entry_id: str, number: int, keep: bool) -> dict:
+    """A line that a new version no longer says stays, or moves to Earlier. The caller holds the lock."""
+    entry = get(place, entry_id)
+    if not 0 <= number < len(entry.get("gone", [])):
+        raise Missing("There is no such line.")
+    one = entry["gone"][number]
+    if one["state"] != "open":
+        return entry
+    if not keep:
+        page = load(place).get(one["page"])
+        found = page.drop(one["line"]) if page else None
+        if found is None:
+            raise Changed("This line is not on the page any more.")
+        until = shown(entry["source"]["date"] or entry["at"][:10])
+        page.section(EARLIER).insert(0, Line(one["line"], found[2].refs, f"Until {until}."))
+        _write_pages(place, {one["page"]: page}, sources.known(place))
+        write_index(place)
+    one["state"] = "kept" if keep else "out"
     save(place, entry)
     return entry
 

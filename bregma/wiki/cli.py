@@ -101,6 +101,9 @@ def _say(entry: dict) -> None:
     for one in entry["conflicts"]:
         if not one["settled"]:
             print(_plain(f"  needs you: {one['text']}"))
+    for one in entry.get("gone", []):
+        if one["state"] == "open":
+            print(_plain(f"  no longer in the document: {one['page']}: {one['line']}"))
 
 
 def _add(args) -> int:

@@ -16,6 +16,7 @@ AFTER_CHANGE = 120  # seconds after the last change made in the app
 SOON = 60  # coming back to the window this soon after a sync does nothing
 AFTER_FAILURE = 600  # the automatic ones wait this long, so nothing keeps asking for a password
 TRIES = 3
+TOO_LARGE = 50 * 1024 * 1024  # some services refuse larger files, and then every later sync as well
 BUSY = ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply")
 log = logging.getLogger("uvicorn.error")
 
@@ -38,6 +39,7 @@ class Copy:
         self.root = Path(root).resolve()
         self.git = Git(self.root)
         self.places = _places(self.root)
+        self.everything = workspace.load(self.root).sync_all
         self._check()
 
     def _check(self) -> None:
@@ -67,12 +69,12 @@ class Copy:
             raise SyncProblem("busy", "A merge or rebase is under way in this folder. Finish it first.")
 
     def _ours(self, path: str) -> bool:
-        return path.startswith((f"{store.FOLDER}/", *self.places.folders))
+        return self.everything or path.startswith((f"{store.FOLDER}/", *self.places.folders))
 
     def commit(self) -> None:
-        """Commit what changed in the app's folders, by name. What else is staged stays staged."""
+        """Commit what changed in the app's folders, or everywhere, by name. What else is staged stays so."""
         self._not_busy()
-        folders = [f for f in (*self.places.folders, f"{store.FOLDER}/")]
+        folders = ["."] if self.everything else [*self.places.folders, f"{store.FOLDER}/"]
         out = self.git.run("status", "--porcelain=v1", "-z", "-uall", "--no-renames", "--", *folders)
         changed = {}
         for line in out.split(b"\0"):
@@ -81,20 +83,35 @@ class Copy:
                 changed[path] = os.fsdecode(line[:2])
         if not changed:
             return
+        if self.everything:
+            self._not_too_large(changed)
 
         def listed(paths) -> bytes:
             return b"".join(os.fsencode(p) + b"\0" for p in paths)
 
+        words = "Changes from Bregma" if self.everything else "Tasks from Bregma"
         names = ("--pathspec-from-file=-", "--pathspec-file-nul")
         add = [p for p, how in changed.items() if how != "D "]  # already out of the index
         if add:
             self.git.run("add", "-A", *names, data=listed(add))
         try:
-            self.git.run("commit", "-q", "--only", "-m", "Tasks from Bregma", *names, data=listed(changed))
+            self.git.run("commit", "-q", "--only", "-m", words, *names, data=listed(changed))
         except GitError as err:
             if self.git.says("diff", "--quiet", "HEAD", "--", *changed):
                 return  # it ended up as it was
             raise unknown(err) from err
+
+    def _not_too_large(self, paths) -> None:
+        large = []
+        for path in paths:
+            try:
+                if (self.root / path).lstat().st_size > TOO_LARGE:
+                    large.append(path)
+            except OSError:
+                continue  # removed
+        if large:
+            words = "Files over 50 MB cannot be synced. Move them, or name them in .gitignore."
+            raise SyncProblem("blocked", words, large)
 
     def fetch(self) -> None:
         try:

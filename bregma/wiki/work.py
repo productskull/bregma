@@ -1,11 +1,12 @@
 """The model's work on one source: what it gets, what it answers, and what of it is taken."""
 
+import contextlib
 import re
 from pathlib import Path
 
-from . import WikiError, checks, commit, feed, sources
-from .pages import EARLIER, INDEX, NAME, Line, Page, bare, index, parse, plain_line
-from .place import WHERE, Place, day, now, one_line, shown
+from . import WikiError, checks, commit, feed, sources, unsaid
+from .pages import EARLIER, INDEX, NAME, Line, Page, bare, compare, index, parse, plain_line
+from .place import ME, WHERE, Place, day, now, one_line, shown
 
 HERE = Path(__file__).parent
 MAX_LIST = 50
@@ -37,6 +38,8 @@ class Work:
     def __init__(self, place: Place, source: dict, text: str):
         self.place, self.source, self.text = place, source, text
         self.known = sources.known(place)
+        earlier = sources.versions(self.known, source)
+        self.versions, self.before = set(earlier), earlier[-1] if earlier else ""
         self.expect = feed.digest(feed.page_files(place))
         self.old = feed.load(place)
         self.folder = place.work / "copy"
@@ -49,7 +52,8 @@ class Work:
         s, put = self.source, self.place.write
         about = {"Id": s["id"], "Kind": s["kind"], "Title": s["title"], "From": s["from"], "Date": s["date"],
                  "Received": s["received"][:10]}  # fmt: skip
-        about["Date"] = s["date"] or "unknown, it may be older than what the wiki says"
+        old = "a new version, see before.md" if self.before else "it may be older than what the wiki says"
+        about["Date"] = s["date"] or f"unknown, {old}"
         head = "\n".join(f"{k}: {v or 'unknown'}" for k, v in about.items())
         put(self.folder / "source.md", f"{head}\n\n--- the source starts here ---\n\n{self.text}".encode())
         rows = [
@@ -57,6 +61,11 @@ class Work:
             for k, v in self.known.items()
         ]
         put(self.folder / "sources.md", ("\n".join(rows) + "\n").encode())
+        if me := self.place.about_me():
+            put(self.folder / ME, me.encode())
+        if self.before:
+            with contextlib.suppress(WikiError, OSError):  # gone: the lines are still asked about
+                put(self.folder / "before.md", sources.text_of(self.place, self.known[self.before]).encode())
         if self.place.where.is_file():
             put(self.folder / WHERE, self.place.where.read_bytes())
         for name, page in self.old.items():
@@ -71,6 +80,11 @@ class Work:
         parts.append(
             f"Today is {now():%d.%m.%Y}. The id of the new source is {self.source['id']}. Start now."
         )
+        if self.place.named:
+            parts.append(f"The wiki is for {self.place.named}.")
+        if self.before:
+            ids = ", ".join(sorted(self.versions))
+            parts.append(f"This source is a new version of a document. Its earlier versions are: {ids}.")
         parts.append(f"Write the pages in {self.place.language}, whatever language the source is in.")
         return "\n\n".join(parts)
 
@@ -89,7 +103,8 @@ class Work:
             self._learn(second)
             answer = second
             new, faults = self._look()
-        return self._entry(answer, self._settle(new, faults), faults)
+        changes = self._settle(new, faults)
+        return self._entry(answer, changes, faults) | {"gone": unsaid.find(self)}
 
     def _learn(self, answer: dict) -> None:
         """The quotes, and what the text says about itself."""
@@ -141,7 +156,7 @@ class Work:
         there = {line.text for _, line in page.lines()}
         for _, line in old.lines():
             newest = max((self.known[r]["date"] for r in line.refs if r in self.known), default="")
-            if line.text in there or (date and date >= newest):
+            if line.text in there or self._only_versions(line.refs) or (date and date >= newest):
                 continue
             how = f"older than {shown(newest)}" if date else "without a date"
             words = (
@@ -149,6 +164,9 @@ class Work:
             )
             out.append((line, words))
         return out
+
+    def _only_versions(self, refs: list[str]) -> bool:
+        return bool(refs) and set(refs) <= self.versions
 
     def _line_faults(self, name: str, page: Page) -> list[dict]:
         old = {line.text for _, line in self.old[name].lines()} if name in self.old else set()
@@ -186,7 +204,14 @@ class Work:
             for text in dropped:
                 page.drop(text)
             if old:
-                self._keep(old, page, bool(dropped), {x.text for x, _ in self._too_old(old, page)})
+                stays = {x.text for x, _ in self._too_old(old, page)}
+                # a new version that only no longer says a line: the person is asked, see unsaid.py
+                stays |= {
+                    c["old"] for c in compare(old, page)
+                    if c["kind"] == "removed"
+                    and any(x.text == c["old"] and self._only_versions(x.refs) for _, x in old.lines())
+                }  # fmt: skip
+                self._keep(old, page, bool(dropped), stays)
             if old and bare(old) == bare(page) or not old and page.empty():
                 continue
             changes += commit.describe(name, old, page, self.quotes)
@@ -205,9 +230,10 @@ class Work:
                 line.refs = known + [r for r in line.refs if r == self.source["id"] and r not in known]
         gone = [(section, line) for section, line in old.lines() if line.text not in now_there]
         earlier = list(old.earlier())
-        for section, line in gone:
-            if bring_back or line.text in must_stay:
-                page.section(section).append(line)
+        for section, lines in old.sections:
+            for at, line in enumerate(lines if section != EARLIER else []):
+                if line.text not in now_there and (bring_back or line.text in must_stay):
+                    page.section(section).insert(at, line)  # where it was
         gone = [] if bring_back else [(s, line) for s, line in gone if line.text not in must_stay]
         if gone:
             until = shown(self.source["date"] or self.source["received"][:10])

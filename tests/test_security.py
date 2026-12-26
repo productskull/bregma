@@ -323,11 +323,11 @@ def test_writes_stay_in_the_settings_tasks_and_archive_folders(client, garden):
     assert (garden / "notes" / "keep.md").read_text() == "---\ntitle: Keep\n---\n"
 
 
-def test_other_programs_are_started_in_six_places_only():
+def test_other_programs_are_started_in_seven_places_only():
     """Rules 11 and 13: the UI build, git, what the status check watches, a password or token,
-    Claude Code for the wiki, and its run."""
+    Claude Code for the wiki, and its run, and what setup asks the system for: a name and a language."""
     found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "subprocess" in p.read_text()}
-    known = {"build.py", "sync/git.py", "status/watch.py", "secret.py"}
+    known = {"build.py", "sync/git.py", "status/watch.py", "secret.py", "setup/system.py"}
     assert found == known | {"wiki/engine.py", "server/wiki_api.py"}
 
 

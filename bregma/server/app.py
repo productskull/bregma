@@ -302,6 +302,7 @@ def _workspace_routes() -> list[Route]:
         write("POST", "/wiki/feed/{id}/undo", wiki_api.undo),
         write("POST", "/wiki/feed/{id}/settle", wiki_api.settle),
         write("POST", "/wiki/feed/{id}/place", wiki_api.take_place),
+        write("POST", "/wiki/feed/{id}/gone", wiki_api.gone),
         write("POST", "/wiki/feed/{id}/again", wiki_api.again),
         read("/wiki/pages", wiki_api.pages),
         read("/wiki/page", wiki_api.page),

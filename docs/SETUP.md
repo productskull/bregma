@@ -15,18 +15,22 @@ Version 2, 26.12.2026. Built in 0.5.0, the wiki in 0.9.0. Follows [SPEC.md](SPEC
 | Question | Option | Default |
 |---|---|---|
 | Name of the workspace | `--name` | The folder's name |
-| Your name | `--person` | Empty |
-| Language | `--language` | `en` |
+| Your name | `--person` | The name of the account on this computer, otherwise the one git uses |
+| Language | `--language` | The first language of this computer there are templates for, otherwise `en` |
 | Folders to leave out | `--without` | None |
 | Theme colour | `--theme` | `slate` |
 | Start a git repository | `--git` | No. Not asked inside an existing repository |
 
 An option answers its question in advance. `--yes` asks nothing and takes the defaults for the rest.
 
+**From this computer** come only the name, the language and the time zone. They are offered, saved after the yes and sent nowhere. Setup does not look at mails, contacts, calendars or other folders. What the person wants to bring along they hand over themselves, with the skill `get-started`.
+
 ## 3. Rules
 
-- **A file that exists is never changed**, whatever is in it. Only the settings are. It is listed as already there.
-- **Repeating is safe.** The answers are kept in the settings and offered again. Only what is missing is added, and a folder that was left out stays out. New versions of the templates never replace a workspace's own.
+- **A file the person changed is never touched**, nor one setup did not make. It is listed as already there.
+- **A file nobody changed since setup wrote it** gets the newer version of a newer Bregma, after the same preview and yes. `setup.files` in the settings holds a mark of each text setup wrote. If the person changed it and there is a newer one, setup names it, and `bregma setup FOLDER --show FILE` prints it, for example for an agent that carries it over.
+- **`me.md`, `where-to-look.md`, `glossary.md` and `.gitignore`** are only a start and belong to the person. They are never updated.
+- **Repeating is safe.** The answers are kept in the settings and offered again. What is missing is added, and a folder that was left out stays out.
 - **Settings:** only the answers are written, all other keys stay. Damaged settings stop setup before anything is written.
 - **Inside the folder only.** A folder or file that leads outside through a link stops setup before anything is written.
 - **Names that are mapped** in the settings (folders, archive, task fields) are used in what is written.
@@ -37,6 +41,8 @@ An option answers its question in advance. `--yes` asks nothing and takes the de
 ```
 AGENTS.md          what is where, and the rules
 CLAUDE.md          points to AGENTS.md
+me.md              who the person is, how they like things, their own rules
+.gitignore         sign-ins and leftovers that never go into git
 inbox/             what the wiki is made from, unsorted
 sources/           the originals, unchanged
 wiki/              what is known, written by Bregma
@@ -46,7 +52,8 @@ tasks/             one file per task
 projects/          <name>/README.md for each project
 notes/             YYYY-MM-DD-topic.md
 tools/             own small tools
-templates/         task, project, meeting, decision
+templates/         task, project, meeting, decision, role log
+.claude/skills/    bregma, get-started, meeting-brief, meeting-notes, weekly-reset
 .claude/skills/bregma/SKILL.md   tells agents how to use the commands
 .bregma/
   workspace.json   the answers
@@ -54,9 +61,20 @@ templates/         task, project, meeting, decision
 
 **With `wiki` left out** there is no `sources/` and no `where-to-look.md`. Instead there are `people/` (one file per person, with a template) and `reference/glossary.md`. With a wiki its pages hold these, so they are made only when their folder is there already.
 
-`tasks` cannot be left out. Without another folder, its templates and its lines in `AGENTS.md` are left out too: `project.md` belongs to `projects`, `person.md` to `people`, `meeting.md` and `decision.md` to `notes`.
+`tasks` cannot be left out. Without another folder, its templates and its lines in `AGENTS.md` are left out too: `project.md` belongs to `projects`, `person.md` to `people`, `meeting.md`, `decision.md`, `role-log.md` and the skills for meetings and the week to `notes`.
 
-Keys in `workspace.json`: `name`, `person`, `language`, `theme.base`, and `setup.without` with the folders left out.
+Keys in `workspace.json`: `name`, `person`, `language`, `theme.base`, `setup.without` with the folders left out, and `setup.files`.
+
+**The skills** are text for an agent, not code:
+
+| Skill | Does |
+|---|---|
+| `get-started` | Takes whatever the person has, sorts it, drafts `me.md`, asks for the rest, fills the wiki in small batches and shows what was understood. Can be used again for a new role or project |
+| `meeting-brief` | From participants, topics or both: a cheat sheet and where things stand, saved in `notes/`. A file in `templates/briefs/` adds questions for a kind of meeting |
+| `meeting-notes` | From a transcript or notes: tasks, decisions and what is open, written after a yes. The original goes into the inbox |
+| `weekly-reset` | Three outcomes for the week and what will not happen. On request a status for others |
+
+`me.md` is read by agents first, and the wiki gets it to know who "I" is ([WIKI.md](WIKI.md), section 5).
 
 ## 5. Language
 
@@ -71,13 +89,14 @@ Changing the language later changes the setting and files that are added from th
 ```
 bregma/setup/
   cli.py               the questions, the preview, the yes
-  plan.py              what is missing, and writing it
+  plan.py              what is missing or older, and writing it
+  system.py            the name, language and time zone of this computer
   templates/<language>/  the files, one folder for each language
 ```
 
 - **A new language** is a new folder with the same files, and its name in `plan.LANGUAGES`. A test compares the folders.
 - **A new file** goes into every language folder and into `plan.FILES`.
-- In a template `{{name}}`, `{{person}}`, `{{archive}}`, `{{folder:KEY}}` and `{{field:KEY}}` are filled in. A line that starts with `[[KEY]]` stays only when that folder is used, with `[[no_wiki]]` only without a wiki, and with `[[person]]` only when a name was given.
+- In a template `{{name}}`, `{{person}}`, `{{archive}}`, `{{time_zone}}`, `{{folder:KEY}}` and `{{field:KEY}}` are filled in. A line that starts with `[[KEY]]` stays only when that folder is used, with `[[no_wiki]]` only without a wiki, and with `[[person]]` only when a name was given.
 
 There is one set of files. Variants for different kinds of workspaces come when a second real one needs them.
 

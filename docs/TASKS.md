@@ -208,6 +208,8 @@ For a workspace that is the top folder of a git repository whose branch has a re
 
 **What is sent.** Every change in the tasks folder, its archive folder and `.bregma/`, whoever made it: the app, an editor or an agent. Those files are committed by name. Nothing else in the folder is committed, staged, stashed or reset. Commits already made by hand on the branch go along with the push.
 
+**The whole folder** goes along with `"sync": {"git": true, "everything": true}`: notes, wiki, sources and all else that `.gitignore` does not name. This is for a workspace whose git remote is its backup. A file over 50 MB stops the sync before anything is committed and is named, because some services refuse it for good. Files that are no tasks meet as git merges them. The wiki may run on one computer only, because each remembers the pages it wrote last. Do not put a repository into a folder that another program syncs, such as a cloud drive: both would change the inside of `.git`.
+
 **How two copies meet.** The merge is worked out beside the folder and lands in one step, only when it is complete. Until then no file is touched.
 
 | Both sides changed | Result |

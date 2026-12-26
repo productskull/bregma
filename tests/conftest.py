@@ -6,6 +6,7 @@ from starlette.testclient import TestClient
 
 from bregma.server import signin
 from bregma.server.app import create_app
+from bregma.setup import system
 
 PORT = 8800
 BASE = f"http://127.0.0.1:{PORT}"
@@ -19,6 +20,14 @@ def state_home(tmp_path, monkeypatch):
     monkeypatch.setenv("BREGMA_STATE_DIR", str(path))
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     return path
+
+
+@pytest.fixture(autouse=True)
+def nobody(monkeypatch):
+    """No test sees who uses this computer."""
+    monkeypatch.setattr(system, "person", lambda: "")
+    monkeypatch.setattr(system, "language", lambda known: "en")
+    monkeypatch.setattr(system, "time_zone", lambda: "Europe/Oslo")
 
 
 @pytest.fixture

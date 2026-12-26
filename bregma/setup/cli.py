@@ -1,6 +1,7 @@
 """`bregma setup`: the questions, the preview and the yes."""
 
 import shlex
+import shutil
 import sys
 from pathlib import Path
 
@@ -21,6 +22,7 @@ def add_parser(commands) -> None:
     sub.add_argument("--theme", choices=theme.BASES, help=f"colour; default {theme.DEFAULT}")
     sub.add_argument("--git", action="store_true", help="start a git repository")
     sub.add_argument("--yes", action="store_true", help="ask nothing, defaults for the rest")
+    sub.add_argument("--show", metavar="FILE", help="print the version of FILE this Bregma brings, and stop")
     sub.set_defaults(func=run)
 
 
@@ -90,6 +92,8 @@ def _show(plan: plans.Plan, git: bool) -> None:
     for title, names in (
         ("New folders", [f"{name}/" for name in plan.folders]),
         ("New files", plan.files),
+        ("Updated, nobody changed them since setup wrote them", plan.updates),
+        ("Changed by you, so they stay. There is a newer version: --show FILE prints it", plan.newer),
         ("Already there, not changed", plan.kept),
     ):
         if names:
@@ -112,10 +116,21 @@ def run(args) -> int:
         return 1
 
 
+def _show_one(root: Path, name: str) -> int:
+    plan = plans.make(root, plans.before(root))
+    texts = plan.files | plan.updates | plan.newer
+    if name not in texts:
+        raise Refused(f"There is no newer version of {name}.")
+    print(texts[name], end="")
+    return 0
+
+
 def _run(args) -> int:
     root = Path(args.folder).expanduser().resolve()
     if root.exists() and not root.is_dir():
         raise Refused(f"{root} is not a folder.")
+    if args.show:
+        return _show_one(root, args.show)
     answers = _answers(root, args)
     git = not _in_git(root) and (args.git or (not args.yes and _ask_yes("Start a git repository?")))
     plan = plans.make(root, answers)
@@ -124,7 +139,7 @@ def _run(args) -> int:
         print("Nothing was written.")
         return 0
     for name in plans.write(plan):
-        print(f"{name} appeared meanwhile and was not changed.")
+        print(f"{name} was made or changed meanwhile and stays as it is.")
     failed = False
     if git:
         try:
@@ -133,4 +148,8 @@ def _run(args) -> int:
             failed = True
             print("bregma: git could not be started. Everything else is done.", file=sys.stderr)
     print(f"\nDone. Open it with:\n  bregma open {shlex.quote(str(root))}")
+    if shutil.which("claude"):
+        print("\nThen start Claude Code in the folder and say: get me started")
+    else:
+        print("\nClaude Code was not found. The wiki and the skills need it, tasks work without.")
     return 1 if failed else 0
