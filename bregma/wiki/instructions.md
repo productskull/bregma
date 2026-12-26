@@ -49,7 +49,8 @@ One sentence that says what the page is about, without numbers.
 - **Keep every line that is still right, word for word.** Never reword for style.
 - When the source says something newer, take the old line out and put the new one in its place. Bregma keeps the old one.
 - When the source confirms a line, add its id to that line.
-- An older source does not replace what a newer one said.
+- An older source does not replace what a newer one said, and a source without a date replaces nothing. Keep the line. If they disagree, add one that names the other value and says that it is from an older or undated source, and list it under `conflicts`.
+- When a line was true for one day only ("all eight venues send readings"), take it out as soon as a newer source describes the state again.
 - When two sources disagree: if one comes from the place or person in charge (see `where-to-look.md`), its value counts and the line names the other one too. If nobody is in charge, write one line with both sides and both ids, and list it under `conflicts`.
 - A source of the kind `correction` comes from the person this wiki is for. It counts over everything else.
 

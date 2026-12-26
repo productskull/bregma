@@ -60,7 +60,7 @@ A trial of the small device at eight venues.
 ```
 
 - One fact is one list line and names its sources. The sentence under the title says what the page is about and holds no numbers.
-- **Written by code:** the "As of" line (date of the newest source on the page), "Earlier", the footnotes, the index.
+- **Written by code:** the "As of" line (date of the newest source on the page that has one), "Earlier", the footnotes, the index.
 - **Edited by hand anyway:** the next run compares each page with the version it wrote last. Changed and new lines stay as they are and are kept as a source of the kind `edit`. Lines taken out stay out. The feed shows it.
 
 ## 5. One source
@@ -88,9 +88,10 @@ One at a time, corrections first, then the inbox by age.
 | 3 | A new line has a quote that stands in this source |
 | 4 | Every number and date in a new line stands in the sources it names, or is their date |
 | 5 | No web address, link, HTML or code, no words that address an agent |
-| 6 | At most a third of a page's lines may go at once (from four lines on) |
+| 6 | An older source, or one without a date, takes no line out. What disagrees stands beside it, and the person is asked. A correction may always |
+| 7 | At most a third of a page's lines may go at once (from four lines on) |
 
-   What fails goes back to the model once. After that a line that still fails is left out, the lines it may have replaced come back, and the feed says so. A page that breaks rule 1 or 6 stays as it was.
+   What fails goes back to the model once. After that a line that still fails is left out, the lines it may have replaced come back, and the feed says so. A page that breaks rule 1 or 7 stays as it was.
 4. **Lines that are gone** were replaced. Code moves them to "Earlier".
 5. **Writing.** Not when a page was changed since step 1: then the source is tried again. Order: source, pages, index, feed, and only then the item leaves the inbox. A run that is killed starts that source again.
 
@@ -171,7 +172,7 @@ State:
 
 - **On top of the feed:** what waits, **Process now**, **Add** (a dialog to paste text, with title, from, date and link). While a run goes: which source, how many are left. It keeps going when the browser is closed.
 - **An entry:** title of the source, from, date, when it was processed. The summary. Changes grouped by page, the old line struck through above the new one, the quote under it, **Undo** and **Correct** for each. Then conflicts, suggested places, what was not taken and why, words set right, and folded what was left out. **Undo all** for the entry.
-- **Filter:** everything, or only what needs the person. A page's name in an entry leads to the page, a source's title to the source.
+- **Filter:** everything, or only what needs the person, with how many things that are. A page's name in an entry leads to the page, a source's title to the source.
 - **Pages:** a list by folder with a search. A page is shown as text without the marks of the file; small numbers behind a line open the source beside it. **Correct** for a line and for the page, no editor. Under the page: the feed entries that changed it.
 - **Home card:** what waits, what needs the person, the last run. Only there when the wiki is in use.
 

@@ -83,6 +83,7 @@ export function AddDialog(props: Common) {
           </label>
         ))}
       </div>
+      <p className="note">Without a date it replaces nothing that is in the wiki already.</p>
     </Form>
   );
 }

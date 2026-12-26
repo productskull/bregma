@@ -11,6 +11,7 @@ EARLIER = "Earlier"
 FOLDERS = ("people", "projects", "products", "market")
 ROOT_PAGES = ("how-we-work.md", "glossary.md")
 INDEX = "index.md"
+SAME_MATTER = 0.4
 NAME = re.compile(rf"(?:(?:{'|'.join(FOLDERS)})/)?[a-z0-9][a-z0-9-]{{0,79}}\.md")
 SOURCE_ID = re.compile(r"s-[0-9a-f]{8}")
 REF = r"\[\^(s-[0-9a-f]{8})\]"
@@ -112,10 +113,8 @@ def refs(line: Line) -> str:
 
 
 def as_of(page: Page, known: dict[str, dict]) -> str:
-    days = [
-        known[r]["date"] or known[r]["received"][:10] for _, x in page.lines() for r in x.refs if r in known
-    ]
-    return max(days, default="")
+    """The newest date of its sources. One without a date says nothing about how fresh the page is."""
+    return max((known[r]["date"] for _, x in page.lines() for r in x.refs if r in known), default="")
 
 
 def _words(text: str) -> str:
@@ -144,7 +143,7 @@ def render(page: Page, path: str, known: dict[str, dict], wiki: Path) -> str:
         one = known[ref]
         where = Path(one["main"])
         link = up + "/".join([".."] * len(wiki.parts) + list(where.parts))
-        date = shown(one["date"] or one["received"][:10])
+        date = shown(one["date"]) or "no date"
         notes.append(f"[^{ref}]: [{_words(one['title'])}, {date}]({link.replace(' ', '%20')})")
     return "\n\n".join(p for p in [*parts, "\n".join(notes)] if p) + "\n"
 
@@ -164,14 +163,23 @@ def compare(old: Page, new: Page) -> list[dict]:
             continue
         gone = [(s, x.text) for s, x in a[i1:i2] if x.text not in kept]
         come = [(s, x.text) for s, x in b[j1:j2] if x.text not in kept]
-        both = min(len(gone), len(come))
-        for (_, before), (section, after) in zip(gone[:both], come[:both], strict=True):
-            say("replaced", section, before, after)
-        for section, before in gone[both:]:
+        for section, after in come:
+            # its predecessor is the gone line it shares most words with, if they speak of the same
+            best = max(gone, key=lambda g: _alike(g[1], after), default=None)
+            if best and _alike(best[1], after) >= SAME_MATTER:
+                gone.remove(best)
+                say("replaced", section, best[1], after)
+            else:
+                say("added", section, "", after)
+        for section, before in gone:
             say("removed", section, before)
-        for section, after in come[both:]:
-            say("added", section, "", after)
     return out
+
+
+def _alike(a: str, b: str) -> float:
+    """How many of their words two lines share."""
+    one, other = (set(re.findall(r"\w{3,}", x.casefold())) for x in (a, b))
+    return len(one & other) / (min(len(one), len(other)) or 1)
 
 
 def index(pages: dict[str, Page]) -> str:

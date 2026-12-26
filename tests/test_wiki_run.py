@@ -7,7 +7,10 @@ from conftest import snapshot
 from wiki_helpers import PLOT, drop, first, page, run, start
 
 from bregma.wiki import Failed, Stop, commit, feed, sources
+from bregma.wiki.pages import compare, parse
 from bregma.wiki.place import Place
+
+LATER = "---\ndate: 2030-04-02\n---\n"
 
 
 @pytest.fixture
@@ -55,7 +58,7 @@ def test_a_newer_fact_moves_the_old_one_to_earlier(garden, place):
 
 def test_what_fails_twice_is_left_out_and_the_old_line_comes_back(garden, place):
     first(garden)
-    drop(garden, "b.md", "We now have seven frogs.")
+    drop(garden, "b.md", LATER + "We now have seven frogs.")
 
     def wrong(copy):
         copy.page(PLOT, ("The pond has 9 frogs.", "now have seven frogs"))
@@ -70,7 +73,7 @@ def test_what_fails_twice_is_left_out_and_the_old_line_comes_back(garden, place)
 
 def test_a_fault_put_right_the_second_time_is_taken(garden, place):
     first(garden)
-    drop(garden, "b.md", "We now have seven frogs.")
+    drop(garden, "b.md", LATER + "We now have seven frogs.")
     entries, _ = run(
         garden,
         lambda c: c.page(PLOT, ("The pond has 9 frogs.", "now have seven frogs")),
@@ -87,7 +90,7 @@ def test_a_page_that_loses_too_much_stays_as_it_was(garden, place):
         lambda c: c.page(PLOT, *[(f"One bed is {x}.", x if len(x) > 5 else "red blue") for x in colours]),
     )
     before = page(garden)
-    drop(garden, "b.md", "All beds are gone now.")
+    drop(garden, "b.md", LATER + "All beds are gone now.")
 
     def empty(copy):
         copy.page(PLOT, ("All beds are gone.", "All beds are gone"))
@@ -193,7 +196,7 @@ def test_a_pdf_is_written_out_first(garden, place):
 
 def test_a_page_changed_meanwhile_is_read_again(garden, place):
     first(garden)
-    drop(garden, "b.md", "We now have seven frogs.")
+    drop(garden, "b.md", LATER + "We now have seven frogs.")
 
     def meanwhile(copy):
         path = garden / "wiki" / PLOT
@@ -298,3 +301,31 @@ def test_a_model_name_that_is_none_is_refused(garden):
     start(garden, wiki={"model": "--dangerous"})
     with pytest.raises(Stop, match="wiki.model"):
         Place(garden).ready()
+
+
+@pytest.mark.parametrize("block", ["", "---\ndate: 2029-01-01\n---\n"])
+def test_an_old_or_undated_source_replaces_nothing(garden, place, block):
+    first(garden)
+    drop(garden, "old.md", f"{block}The pond gets two frogs.")
+
+    def eager(copy):
+        copy.page(PLOT, ("The pond gets 2 frogs.", "gets two frogs"))
+
+    entries, model = run(garden, eager, eager)
+    assert "has to stay" in model.prompts[1]
+    now = page(garden).split("## Earlier")[0]
+    assert "gets 4 frogs" in now and "gets 2 frogs" in now
+    assert "As of 01.03.2030" in now
+    assert [c["kind"] for c in entries[0]["changes"]] == ["added"]
+    assert entries[0]["not_taken"] == [] and "would have replaced" in entries[0]["conflicts"][0]["text"]
+
+
+def test_only_lines_on_the_same_matter_are_paired():
+    old, _ = parse("# P\n\n- The battery lasts 18 months.\n- The fence is red.\n")
+    new, _ = parse("# P\n\n- The release is planned for May.\n- The fence is green.\n")
+    kinds = {(c["kind"], c["old"], c["new"]) for c in compare(old, new)}
+    assert kinds == {
+        ("replaced", "The fence is red.", "The fence is green."),
+        ("removed", "The battery lasts 18 months.", ""),
+        ("added", "", "The release is planned for May."),
+    }

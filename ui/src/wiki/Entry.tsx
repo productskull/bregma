@@ -45,7 +45,7 @@ export function Entry(props: Props) {
       <p className="note">
         {[
           source.from && `From ${source.from}`,
-          source.date && `dated ${dayText(source.date)}`,
+          source.date ? `dated ${dayText(source.date)}` : "no date",
           `processed ${whenText(entry.at, new Date())}`,
         ]
           .filter(Boolean)

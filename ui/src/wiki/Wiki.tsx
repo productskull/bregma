@@ -84,7 +84,7 @@ function Ready({ tab }: { tab: "feed" | "pages" }) {
                     aria-pressed={needs}
                     onClick={() => setSearch({ needs: "1" })}
                   >
-                    Needs you
+                    Needs you{wiki.state && wiki.state.needs > 0 ? ` (${wiki.state.needs})` : ""}
                   </button>
                 </div>
                 <EntryList
