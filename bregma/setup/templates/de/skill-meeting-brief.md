@@ -59,7 +59,7 @@ Was fehlt, und wer oder was es beantworten könnte
 ## Quellen
 ```
 
-- Der Spickzettel passt auf einen Bildschirm, etwa 25 Zeilen. Eine Überschrift ohne Inhalt entfällt.
+- **Der Spickzettel hat höchstens 25 Zeilen, jede kurz genug, um sie zu lesen, während jemand spricht.** Eine Angabe pro Zeile, dort keine Gründe und keine Quellen: Die stehen darunter. Zähl nach, bevor du speicherst, und schieb das Unwichtigste nach unten. Eine Überschrift ohne Inhalt entfällt.
 - Eine Person: mehr zu dem, was zwischen den beiden offen ist. Viele: je eine Zeile, und mehr zu Themen und Entscheidungen.
 - Jemand, den noch niemand kennt: Sag das, und stell zwei Fragen zum Kennenlernen unter **Fragen**.
 - Gibt es in `templates/briefs/` eine Datei für diese Art von Besprechung, nimm auch ihre Überschriften und Fragen. Will der Mensch es jedes Mal anders, schlag vor, eine anzulegen.

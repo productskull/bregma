@@ -26,9 +26,9 @@ A date only if it was said. What others promised each other is no task, unless t
 ## 3. After the yes
 
 1. **Tasks.** Search first with `bregma task find WORDS --archive`. New ones with `bregma task add "TITLE" --note -`, and in the note the meeting and its day. What the person waits for gets `--status waiting --waiting-on NAME`. Without a word from the person about priority they stay untriaged.
-2. **Decisions** that matter beyond the meeting: a copy of `templates/decision.md` in `{{folder:notes}}/`.
+2. **Decisions** that matter beyond the meeting: a copy of `templates/decision.md` in `{{folder:notes}}/`. What nobody said is left out, with its heading and the words of the template.
 [[projects]]3. **A project** whose status or decisions changed: its `README.md`.
-4. **Feedback and expectations:** offer a line for the role log in `{{folder:notes}}/`, if there is one.
+4. **Feedback and expectations:** a line in the role log in `{{folder:notes}}/`. If there is none, offer to start one from `templates/role-log.md`.
 [[wiki]]5. **The original** goes to the wiki: `bregma wiki add --title "..." --from "..." --date YYYY-MM-DD` with the text on standard input. The original text, not your summary. Leave out what is private, and say that you did.
 [[no_wiki]]5. **The notes** go into `{{folder:notes}}/YYYY-MM-DD-topic.md`, from `templates/meeting.md`.
 

@@ -59,7 +59,7 @@ What is missing, and who or what could answer it
 ## Sources
 ```
 
-- The cheat sheet fits on one screen, about 25 lines. A heading with nothing under it is left out.
+- **The cheat sheet has at most 25 lines, each short enough to read while someone talks.** One fact for each line, no reasons and no sources there: those stand below. Count before you save, and move the least important down. A heading with nothing under it is left out.
 - One participant: more about what is open between the two. Many: one line for each, and more about topics and decisions.
 - Someone nobody knows yet: say so, and put two questions for getting to know them under **Ask**.
 - If there is a file for this kind of meeting in `templates/briefs/`, use its headings and questions as well. When the person wants something different every time, propose to make one.
