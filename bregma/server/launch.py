@@ -1,4 +1,4 @@
-"""Starting the server and finding one that already runs (carried over from v1).
+"""Starting the server and finding one that already runs.
 
 A running server writes `web.json` (pid, port, its per-process id; mode 600) into the workspace's
 state folder and removes it when it stops. It counts as running only when that process is alive

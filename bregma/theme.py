@@ -1,4 +1,4 @@
-"""Colours from one base hue (carried over from v1).
+"""Colours from one base hue.
 
 The colours are generated in OKLCH: each token is a lightness and a chroma at the base hue, with the
 chroma clipped into the sRGB gamut. The accent family is then checked against WCAG AA and nudged

@@ -50,7 +50,7 @@ bregma/
   jobs/mail/          mail to tasks, by hand or on a schedule
   jobs/mail/fetch/    fetching mails from a mailbox or a folder
   wiki/               sources, pages, checks, the feed, and the call of Claude Code
-  theme.py            colours from one base hue (from v1)
+  theme.py            colours from one base hue
   build.py            builds the UI when it is missing or older than its source
   server/
     app.py            routes, static files, request checks, headers
@@ -60,9 +60,9 @@ bregma/
     update_api.py     the check for a newer version, and whether the workspace is behind
     sync_api.py       the state of the sync, starting it, answers
     wiki_api.py       feed, pages, undo, and starting a run
-    signin.py         cookie, sign-in links, form token (from v1)
+    signin.py         cookie, sign-in links, form token
     running.py        whether the code on disk is newer than the server
-    launch.py         start, find a running server, ports (from v1)
+    launch.py         start, find a running server, ports
   web/                the built UI, not in git
 ui/
   index.html
@@ -247,7 +247,7 @@ A program already running as you can read the same files without Bregma. This do
 
 ## 9. The look
 
-Carried over from v1: OKLCH colours from one base hue checked for contrast, Geist, square corners, light and dark, three densities, a 3 px accent line on top.
+OKLCH colours from one base hue checked for contrast, Geist, square corners, light and dark, three densities, a 3 px accent line on top.
 
 - **Frame.** From 720 px a sidebar: workspace name on top, **Home**, **Tasks**, **Wiki** where the workspace has one, and **Settings** at the foot. Below 720 px a top bar with the name and a bottom bar with the same places.
 - **Home.** A heading, then the cards in a grid that fills the width (columns at least 320 px, one column on a phone).

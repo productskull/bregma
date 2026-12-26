@@ -24,7 +24,7 @@ FOLDER is found as for `bregma task`: the workspace the command is called in, ot
 | Installed with a fixed version or from a file | uv changes nothing. It says so and gives the full install command, with extras such as `mail` |
 | No network | One plain sentence. Step 3 is still offered |
 
-**Back:** `uv tool install bregma==0.13.0` installs that version and stays on it. Skills already updated in a workspace stay newer, git brings the older ones back. A release that changes a file format says so in the changelog.
+**Back:** `uv tool install bregma==VERSION` installs that version and stays on it. Skills already updated in a workspace stay newer, git brings the older ones back. A release that changes a file format says so in the changelog.
 
 ## 3. Easy to check, never by itself
 

@@ -1,4 +1,4 @@
-"""Sign-in that survives a restart (carried over from v1).
+"""Sign-in that survives a restart.
 
 The browser holds one cookie: `v1.<issued>.<id>.<mac>`, where mac is an HMAC-SHA256 under the
 workspace's secret on this computer (`web-secret` in its state folder, mode 600, made on first
