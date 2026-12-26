@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
-import { failure, mockServer } from "../test/fixtures";
+import { bootstrap, failure, json, mockServer } from "../test/fixtures";
 import { renderApp } from "../test/render";
 import { App } from "./App";
 
@@ -36,6 +36,26 @@ describe("app frame", () => {
     await renderApp("/nowhere");
     expect(screen.getByRole("heading", { name: "Page not found" })).toBeTruthy();
     await waitFor(() => expect(document.title).toBe("Page not found · Garden"));
+  });
+
+  it("asks for a restart when the server is older than the code, on every page", async () => {
+    mockServer({ "/bootstrap": () => json({ ...bootstrap, app: { version: "1.2.3", updated: true } }) });
+    await renderApp("/");
+    expect(screen.getByText(/Bregma was updated, please restart it/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("link", { name: "Settings" }));
+    expect(screen.getByText(/Bregma was updated, please restart it/)).toBeTruthy();
+  });
+
+  it("asks for a restart when the server is too old to know", async () => {
+    mockServer({ "/bootstrap": () => json({ ...bootstrap, app: { version: "0.6.0" } }) });
+    await renderApp("/");
+    expect(screen.getByText(/Bregma was updated, please restart it/)).toBeTruthy();
+  });
+
+  it("says nothing about a restart otherwise", async () => {
+    mockServer();
+    await renderApp("/");
+    expect(screen.queryByText(/Bregma was updated/)).toBeNull();
   });
 
   it("turns into the signed-out view on a 401 from any call", async () => {

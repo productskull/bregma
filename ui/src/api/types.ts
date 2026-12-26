@@ -16,7 +16,8 @@ export interface Folder {
 }
 
 export interface Bootstrap {
-  app: { version: string };
+  /** `updated`: the server runs older code than the one on disk. A server from before 0.7.0 leaves it out. */
+  app: { version: string; updated?: boolean };
   token: string;
   workspace: { name: string; path: string; folders: Folder[] };
   theme: Theme;

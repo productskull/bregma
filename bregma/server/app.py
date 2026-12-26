@@ -22,7 +22,7 @@ from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, R
 from starlette.routing import Route
 
 from .. import store, sync, tasks, workspace
-from . import api, signin, status_api, sync_api, tasks_api
+from . import api, running, signin, status_api, sync_api, tasks_api
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 PAGES = ("/", "/tasks", "/settings", "/settings/status")
@@ -347,6 +347,7 @@ def create_app(
     app.state.secret = signin.Secret(store.state_dir(root))
     app.state.links = signin.Links(port)
     app.state.undo = tasks.Journal()
+    app.state.code = running.Code()
     app.state.sync = sync.Syncer(root)
     app.state.cookie = signin.cookie_name(root)
     return app

@@ -23,6 +23,18 @@ function useFocusOnNavigation() {
   }, [pathname]);
 }
 
+/** The pages are new, the server behind them is not: some of them would find nothing. */
+function RestartNote() {
+  return (
+    <div className="alert" role="status">
+      <p>
+        Bregma was updated, please restart it. Press Ctrl-C in the terminal it runs in, then run{" "}
+        <code>bregma open</code> again.
+      </p>
+    </div>
+  );
+}
+
 export function Frame() {
   const { boot } = useApp();
   useFocusOnNavigation();
@@ -47,6 +59,7 @@ export function Frame() {
       </header>
       <div className="column">
         <main id="main" tabIndex={-1}>
+          {boot.app.updated !== false && <RestartNote />}
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/tasks" element={<Tasks />} />

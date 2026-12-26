@@ -51,6 +51,7 @@ bregma/
     status_api.py     what the reports say
     sync_api.py       the state of the sync, starting it, answers
     signin.py         cookie, sign-in links, form token (from v1)
+    running.py        whether the code on disk is newer than the server
     launch.py         start, find a running server, ports (from v1)
   web/                the built UI, not in git
 ui/
@@ -130,7 +131,7 @@ All under `/api/v1`, JSON in UTF-8. Every call needs the sign-in cookie. Every `
 
 ```json
 {
-  "app": {"version": "0.2.0"},
+  "app": {"version": "0.2.0", "updated": false},
   "token": "...",
   "workspace": {
     "name": "Garden",
@@ -147,6 +148,8 @@ All under `/api/v1`, JSON in UTF-8. Every call needs the sign-in cookie. Every `
   "problems": ["..."]
 }
 ```
+
+`updated` is true when the app's Python files on disk are no longer the ones this server started with. The UI is read from disk on every load, the server's code only at start, so after an update new pages would meet an old server. Every page then says "Bregma was updated, please restart it" and how. An answer without `updated` comes from a server that is older than this field, and counts as true.
 
 `folders` lists all seven known keys in the order of section 4. `problems` holds plain sentences about settings that were ignored, for example a damaged file.
 

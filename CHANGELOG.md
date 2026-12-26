@@ -2,6 +2,10 @@
 
 What changed for the person who uses it. Newest first.
 
+## 0.7.0 (26.12.2026)
+
+- **Restart message:** when Bregma was updated while it runs, every page says so and how to restart it.
+
 ## 0.6.0 (25.12.2026)
 
 - **Status:** a second tab in Settings shows whether the jobs on another machine still run, which of them use an older Claude model, and when a sign-in ends. Home shows a card only when something needs you.

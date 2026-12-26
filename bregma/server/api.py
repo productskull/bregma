@@ -24,7 +24,7 @@ def bootstrap(request: Request) -> JSONResponse:
     settings = workspace.load(root)
     return JSONResponse(
         {
-            "app": {"version": __version__},
+            "app": {"version": __version__, "updated": request.app.state.code.updated()},
             "token": request.state.token,
             "workspace": {
                 "name": settings.name,

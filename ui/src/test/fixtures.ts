@@ -2,7 +2,7 @@ import { vi } from "vitest";
 import type { Bootstrap, TasksSummary } from "../api/types";
 
 export const bootstrap: Bootstrap = {
-  app: { version: "1.2.3" },
+  app: { version: "1.2.3", updated: false },
   token: "test-token",
   workspace: {
     name: "Garden",

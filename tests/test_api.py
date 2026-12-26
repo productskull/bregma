@@ -3,6 +3,7 @@ import json
 from conftest import BASE, snapshot, write_settings
 
 from bregma import __version__
+from bregma.server.running import Code
 
 
 def code(answer):
@@ -11,7 +12,7 @@ def code(answer):
 
 def test_bootstrap_describes_a_fresh_folder(client, garden):
     data = client.get("/api/v1/bootstrap").json()
-    assert data["app"] == {"version": __version__}
+    assert data["app"] == {"version": __version__, "updated": False}
     assert data["workspace"]["name"] == "garden"
     assert data["workspace"]["path"] == str(garden)
     folders = data["workspace"]["folders"]
@@ -23,6 +24,26 @@ def test_bootstrap_describes_a_fresh_folder(client, garden):
     }  # fmt: skip
     assert data["options"]["zooms"] == [90, 100, 110, 125]
     assert data["problems"] == []
+
+
+def test_says_when_the_code_on_disk_is_newer_than_the_server(app, client, tmp_path):
+    package = tmp_path / "package"
+    (package / "server").mkdir(parents=True)
+    (package / "server" / "app.py").write_text("old")
+    app.state.code = Code(package)
+
+    def updated():
+        return client.get("/api/v1/bootstrap").json()["app"]["updated"]
+
+    assert updated() is False
+    (package / "notes.txt").write_text("not code")
+    assert updated() is False
+    (package / "server" / "app.py").write_text("new")
+    assert updated() is True
+    (package / "server" / "app.py").write_text("old")
+    assert updated() is False
+    (package / "status.py").write_text("added")
+    assert updated() is True
 
 
 def test_opening_and_reading_leaves_the_folder_unchanged(client, garden):
