@@ -4,11 +4,12 @@ import hashlib
 import os
 import re
 import secrets
+import shlex
 from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .. import store, theme, workspace
+from .. import __version__, store, theme, versions, workspace
 from ..tasks.frontmatter import quote
 from . import system
 
@@ -64,7 +65,19 @@ class Plan:
     kept: list[str] = field(default_factory=list)  # files that are there already
     updates: dict[str, str] = field(default_factory=dict)  # nobody changed them and there is a newer version
     newer: dict[str, str] = field(default_factory=dict)  # the person changed them, so they are only named
+    old: dict[str, str] = field(default_factory=dict)  # from before there were marks, so they are only named
     made: dict[str, str] = field(default_factory=dict)  # what setup wrote, by path: the mark of its text
+    version: str = __version__  # the newest Bregma that set the workspace up
+
+    @property
+    def ahead(self) -> bool:
+        """A newer Bregma was here already, for example on another computer. Nothing is put back to older."""
+        return self.version != __version__
+
+    @property
+    def behind(self) -> bool:
+        """Whether this Bregma brings something newer. What is only a start for the person does not count."""
+        return bool(self.updates) or any(name in self.made for name in self.files)
 
 
 def mark(data: bytes) -> str:
@@ -107,6 +120,37 @@ def before(root: Path) -> Answers:
         without=tuple(k for k in OPTIONAL if isinstance(without, list) and k in without),
         base=settings.theme.base,
     )
+
+
+def saved(root: Path) -> Answers | None:
+    """The answers setup saved and nothing guessed, or None when setup never made this workspace."""
+    data, damaged = store.read_settings(root)
+    if damaged or not isinstance(data.get("setup"), dict):
+        return None
+    language, without = data.get("language"), data["setup"].get("without")
+    settings = workspace.load(root)
+    return Answers(
+        name=settings.name,
+        person=workspace.short_text(data.get("person"), 80) or "",
+        language=language if isinstance(language, str) and language in LANGUAGES else "en",
+        without=tuple(k for k in OPTIONAL if isinstance(without, list) and k in without),
+        base=settings.theme.base,
+    )
+
+
+def behind(root: Path) -> bool:
+    """Whether `bregma setup FOLDER --update` has something to bring. Only reads. A folder setup did not
+    make, or cannot use, is never behind."""
+    root = Path(root).resolve()
+    try:
+        answers = saved(root)
+        return answers is not None and make(root, answers, again=False).behind
+    except (Refused, store.Damaged, OSError):
+        return False
+
+
+def command(root: Path) -> str:
+    return f"bregma setup {shlex.quote(str(root))} --update"
 
 
 def _inside(root: Path, relative: str) -> Path:
@@ -154,40 +198,51 @@ def _fill(text: str, answers: Answers, settings: workspace.Settings) -> str:
     return "".join(lines)
 
 
+def _version(root: Path) -> str:
+    """This version, or the one that set the workspace up when that is newer."""
+    known = store.read_settings(root)[0].get("setup")
+    was = known.get("version") if isinstance(known, dict) else None
+    return was if versions.newer(was, __version__) else __version__
+
+
 def _made(root: Path) -> dict[str, str]:
-    """What setup wrote the last time, by path."""
+    """What setup wrote the last time, by path. "" is a file from before there were marks."""
     known = store.read_settings(root)[0].get("setup")
     files = known.get("files") if isinstance(known, dict) else None
     files = files if isinstance(files, dict) else {}
     return {k: v for k, v in files.items() if isinstance(v, str)}
 
 
-def _compare(plan: Plan, relative: str, path: Path, text: str) -> None:
+def _compare(plan: Plan, relative: str, path: Path, text: str, theirs: bool) -> None:
     """A file that is there: it stays, unless nobody changed it since setup wrote it."""
     was, new = plan.made.get(relative), mark(text.encode("utf-8"))
     try:
         here = mark(path.read_bytes()) if path.is_file() and not path.is_symlink() else ""
     except OSError:
         here = ""
-    if was is None or not here or new in (was, here):
-        if was is not None and here == new:
+    if theirs or not here or plan.ahead or new in (was, here):
+        if here == new and not theirs:
             plan.made[relative] = new
         plan.kept.append(relative)
     elif here == was:
         plan.updates[relative] = text
-    else:
+    elif was:
         plan.newer[relative] = text
+    else:  # nobody knows whether the person changed it
+        plan.old[relative] = text
 
 
-def make(root: Path, answers: Answers) -> Plan:
-    """Compares the folder with what a workspace has. Writes nothing."""
+def make(root: Path, answers: Answers, again: bool = True) -> Plan:
+    """Compares the folder with what a workspace has. Writes nothing. Without `again`, a file that setup
+    wrote and the person deleted stays away."""
     root = Path(root).resolve()
     answers = checked(answers)
-    before(root)  # damaged settings stop here
+    if damaged := store.read_settings(root)[1]:
+        raise Refused(damaged)
     settings = workspace.load(root)
     if wrong := [p for p in settings.problems if p.startswith(("folders", "tasks."))]:
         raise Refused(" ".join(wrong))
-    plan = Plan(root, answers, made=_made(root))
+    plan = Plan(root, answers, made=_made(root), version=_version(root))
     unused = _unused(root, answers, settings)
 
     def want_folder(relative: str) -> None:
@@ -214,7 +269,9 @@ def make(root: Path, answers: Answers) -> Plan:
         values = Answers(answers.name, person, answers.language, unused, answers.base)
         text = _fill(text, values, settings)
         if os.path.lexists(path):
-            _compare(plan, relative, path, text)
+            _compare(plan, relative, path, text, template in THEIRS)
+            continue
+        if relative in plan.made and not again:
             continue
         if relative.startswith(".claude/"):
             want_folder(os.path.dirname(relative))
@@ -259,7 +316,11 @@ def _save_answers(plan: Plan) -> None:
             look["base"] = answers.base
         data["theme"] = look
         kept = data["setup"] if isinstance(data.get("setup"), dict) else {}
-        data["setup"] = kept | {"without": list(answers.without), "files": dict(sorted(plan.made.items()))}
+        data["setup"] = kept | {
+            "without": list(answers.without),
+            "version": plan.version,
+            "files": dict(sorted(plan.made.items())),
+        }
 
     store.update_settings(plan.root, change)
 
@@ -279,6 +340,8 @@ def write(plan: Plan) -> list[str]:
 
     The answers go first: if this stops half way, the next setup knows them and adds the rest.
     """
+    for relative in plan.old:
+        plan.made.setdefault(relative, "")  # named once, that is enough
     plan.root.mkdir(parents=True, exist_ok=True)
     _save_answers(plan)
     for relative in plan.folders:

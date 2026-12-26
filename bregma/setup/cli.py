@@ -23,6 +23,9 @@ def add_parser(commands) -> None:
     sub.add_argument("--git", action="store_true", help="start a git repository")
     sub.add_argument("--yes", action="store_true", help="ask nothing, defaults for the rest")
     sub.add_argument("--show", metavar="FILE", help="print the version of FILE this Bregma brings, and stop")
+    sub.add_argument(
+        "--update", action="store_true", help="only bring newer skills and templates, with the saved answers"
+    )
     sub.set_defaults(func=run)
 
 
@@ -88,19 +91,20 @@ def _in_git(root: Path) -> bool:
 
 
 def _show(plan: plans.Plan, git: bool) -> None:
+    unknown = [name for name in plan.old if name not in plan.made]
     print(f"\n{plan.root}")
     for title, names in (
         ("New folders", [f"{name}/" for name in plan.folders]),
         ("New files", plan.files),
         ("Updated, nobody changed them since setup wrote them", plan.updates),
         ("Changed by you, so they stay. There is a newer version: --show FILE prints it", plan.newer),
-        ("Already there, not changed", plan.kept),
+        ("From an older Bregma or your own, not updated. --show FILE prints the present version", unknown),
+        ("Already there, not changed", plan.kept + [name for name in plan.old if name in plan.made]),
     ):
         if names:
             print(f"\n{title}:")
             for name in names:
                 print(f"  {name}")
-    print(f"\nYour answers go into {store.NAMED}.")
     if git:
         print("A git repository will be started. Nothing is committed.")
 
@@ -118,10 +122,39 @@ def run(args) -> int:
 
 def _show_one(root: Path, name: str) -> int:
     plan = plans.make(root, plans.before(root))
-    texts = plan.files | plan.updates | plan.newer
+    texts = plan.files | plan.updates | plan.newer | plan.old
     if name not in texts:
         raise Refused(f"There is no newer version of {name}.")
     print(texts[name], end="")
+    return 0
+
+
+def _leave(names: list[str]) -> None:
+    for name in names:
+        print(f"{name} was made or changed meanwhile and stays as it is.")
+
+
+def _update(root: Path, yes: bool) -> int:
+    """Newer skills and templates, without the questions."""
+    answers = plans.saved(root)
+    if answers is None:
+        raise Refused(f"{root} was not made with setup. Run bregma setup {shlex.quote(str(root))} first.")
+    plan = plans.make(root, answers, again=False)
+    if plan.ahead:
+        print(f"\n{root} was set up by Bregma {plan.version}, which is newer than this one. Nothing to do.")
+        return 0
+    if not plan.behind:  # the rest is not worth a question
+        plan.folders, plan.files = [], {}
+    plan.kept = []
+    _show(plan, git=False)
+    if not plan.behind:
+        print("\nSkills and templates are up to date.")
+        return 0
+    if not yes and not _ask_yes("\nGo ahead?"):
+        print("Nothing was written.")
+        return 0
+    _leave(plans.write(plan))
+    print("Done.")
     return 0
 
 
@@ -131,15 +164,17 @@ def _run(args) -> int:
         raise Refused(f"{root} is not a folder.")
     if args.show:
         return _show_one(root, args.show)
+    if args.update:
+        return _update(root, args.yes)
     answers = _answers(root, args)
     git = not _in_git(root) and (args.git or (not args.yes and _ask_yes("Start a git repository?")))
     plan = plans.make(root, answers)
     _show(plan, git)
+    print(f"\nYour answers go into {store.NAMED}.")
     if not args.yes and not _ask_yes("\nGo ahead?"):
         print("Nothing was written.")
         return 0
-    for name in plans.write(plan):
-        print(f"{name} was made or changed meanwhile and stays as it is.")
+    _leave(plans.write(plan))
     failed = False
     if git:
         try:

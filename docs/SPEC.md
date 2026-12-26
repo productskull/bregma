@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.13.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md), [TOOLS.md](TOOLS.md).
+Version 0.13.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md), [TOOLS.md](TOOLS.md), [UPDATE.md](UPDATE.md).
 
 ## 1. What it is
 
@@ -29,6 +29,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 | Status page, watching jobs on another machine | Built, 0.6.0 ([STATUS.md](STATUS.md)) |
 | Wiki: sources become pages, with a feed of every change | Built, 0.9.0 ([WIKI.md](WIKI.md)) |
 | Tools of a workspace | Built, 0.12.0 ([TOOLS.md](TOOLS.md)). |
+| Updating the app and the skills of a workspace, by hand | Built, not released yet ([UPDATE.md](UPDATE.md)) |
 
 Out, on purpose, until there is a reason: arranging cards in the browser, more than one workspace in one window, opening it from another device, plugins.
 
@@ -43,6 +44,8 @@ bregma/
   sync/               keeping two copies in step through git
   tools/              tools of the workspace: reading, allowing and running them
   setup/              making a folder a workspace, and its templates
+  update/             asking PyPI for a newer version, and installing it
+  versions.py         comparing version numbers
   status/             watching jobs, sign-ins and models, and what the page says about them
   jobs/mail/          mail to tasks, by hand or on a schedule
   jobs/mail/fetch/    fetching mails from a mailbox or a folder
@@ -54,6 +57,7 @@ bregma/
     api.py            bootstrap, theme, the overview
     tasks_api.py      tasks, views, order, undo
     status_api.py     what the reports say
+    update_api.py     the check for a newer version, and whether the workspace is behind
     sync_api.py       the state of the sync, starting it, answers
     wiki_api.py       feed, pages, undo, and starting a run
     signin.py         cookie, sign-in links, form token (from v1)
@@ -191,6 +195,7 @@ All under `/api/v1`, JSON in UTF-8. Every call needs the sign-in cookie. Every `
 | 415 | `not_json` | Wrong content type |
 | 421 | `wrong_host` | Host is not on the allow-list |
 | 422 | `invalid` | A value breaks a rule. The message names it |
+| 502 | `no_answer` | PyPI gave no usable answer to a check for updates |
 | 500 | `failed` | Anything else. No details in the answer |
 
 Other addresses: `/`, `/tasks`, `/wiki` with what is below it, and `/settings` give `index.html` when signed in, otherwise `signed-out.html` with 401. `/login?token=...`, `/hello`, `/theme.css`, `/signed-out.css`, `/favicon.svg`, `/assets/...` and `/fonts/...` need no sign-in. An unknown address gives `index.html` with 404 when signed in; the UI shows "Page not found".
@@ -211,7 +216,7 @@ The server can read private files, so any web page or program that reaches it is
 8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The wiki writes `inbox`, `sources`, `wiki` and `where-to-look.md`, where a workspace has a wiki. The mail job also writes its decisions folder, and `bregma mail fetch` the folder `mail.source`. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes, brings newer versions of files nobody changed since it wrote them, and never touches another file apart from the settings; the server cannot start it. A tool writes its own `data/` folder. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
 10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used. A note is rendered from Markdown without raw HTML and without loading pictures; its links open in a new tab, `http` and `https` only.
-11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer. `bregma mail fetch` reads the mailboxes named in the settings and changes nothing in them. `bregma status check`, on a machine where someone sets it up, asks the Claude API for its list of models and sends nothing of the workspace. It also runs the alert command, if the person named one. `bregma summary --send`, only where a chat is set up, sends the titles, dates, projects and names of pressing tasks to that one Discord channel or Slack webhook; the server never does. A run of the wiki, started by the person, gives the source at hand and the pages to Claude Code, which sends them to Claude.
+11. **Nothing leaves.** No analytics, no remote fonts, no update check by itself. No access log. Only when the person runs `bregma update` or presses **Check for updates** in Settings, the app asks PyPI at one fixed address for the newest version. The request says nothing about the person or the workspace; PyPI sees the internet address of this computer, as any site does. The answer is limited in time and size and only shown as text. The page never installs anything: that is `bregma update` in the terminal, after a yes, through uv. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer. `bregma mail fetch` reads the mailboxes named in the settings and changes nothing in them. `bregma status check`, on a machine where someone sets it up, asks the Claude API for its list of models and sends nothing of the workspace. It also runs the alert command, if the person named one. `bregma summary --send`, only where a chat is set up, sends the titles, dates, projects and names of pressing tasks to that one Discord channel or Slack webhook; the server never does. A run of the wiki, started by the person, gives the source at hand and the pages to Claude Code, which sends them to Claude.
 12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server, `anthropic` only where the mail job runs.
 13. **The server runs no command from the settings.** Tools are the one exception for programs of the workspace: the server starts them only through `bregma tool run`, only after the person's yes for exactly these files, and what was typed goes in as data ([TOOLS.md](TOOLS.md), section 4). The commands of the status check run only from `bregma status check`, as lists without a shell, with a time limit. No address of the API can start or change them. The same goes for the command that gives a mailbox's password, which runs only from `bregma mail fetch` and `bregma mail run --fetch`, and the one that gives the token of a chat, which runs only from `bregma summary --send`. A person can start a run of the wiki from the page: that is one fixed command, and nothing from the request or the settings is part of it. Claude Code gets no commands, no web and no connectors in it, and only a copy of the pages.
 
@@ -225,7 +230,8 @@ A program already running as you can read the same files without Bregma. This do
 | `bregma serve [folder]` | Starts the server only and prints a sign-in address |
 | `bregma sign-out [folder]` | Signs every browser out |
 | `bregma tool list`, `new`, `try`, `allow`, `run`, `show` | Tools of the workspace ([TOOLS.md](TOOLS.md)) |
-| `bregma setup FOLDER` | Makes a new or existing folder a workspace ([SETUP.md](SETUP.md)) |
+| `bregma setup FOLDER` | Makes a new or existing folder a workspace ([SETUP.md](SETUP.md)). With `--update` it only brings newer skills and templates |
+| `bregma update [folder] [--check]` | Brings the app up to date, then the skills of the workspace ([UPDATE.md](UPDATE.md)) |
 | `bregma task ...` | Reads and changes tasks, for agents and scripts ([TASKS.md](TASKS.md), section 14) |
 | `bregma sync [folder]` | Sends and takes in changes once ([TASKS.md](TASKS.md), section 9) |
 | `bregma streak [folder] [--look]` | How the days went; `--look` is for a job ([SUMMARY.md](SUMMARY.md)) |
@@ -237,7 +243,7 @@ A program already running as you can read the same files without Bregma. This do
 
 `open` and `serve` take `--port` (default 8800, then the next free one). `open` takes `--no-browser` and then only prints the address, which is how an agent opens it in a browser beside the chat. If a server for the folder already runs, both give a new sign-in address for it and exit.
 
-**The UI build.** In a source checkout, `open` and `serve` build the UI first when `bregma/web/` is missing or older than `ui/`, and say so in one line. That needs Node. A packaged install brings the built UI and needs none. There is no Vite development server, so the security rules are the same while developing: `npm run watch` in `ui/` rebuilds on every change, reload the page to see it.
+**The UI build.** In a source checkout, `open` and `serve` build the UI first when `bregma/web/` is missing or older than `ui/`, and say so in one line. That needs Node. A packaged install brings the built UI and needs none; a package without it cannot be built (`hatch_build.py`). There is no Vite development server, so the security rules are the same while developing: `npm run watch` in `ui/` rebuilds on every change, reload the page to see it.
 
 ## 9. The look
 
@@ -249,7 +255,7 @@ Carried over from v1: OKLCH colours from one base hue checked for contrast, Geis
 - **States.** While loading, the card keeps its size. When a refresh fails, the last numbers stay and a line says so, with **Try again**. When the sign-in has ended, the page says how to sign in again.
 - **Tasks.** See [TASKS.md](TASKS.md), section 5.
 - **Wiki.** See [WIKI.md](WIKI.md), section 9.
-- **Settings.** Two tabs, Look and Status. The look: base colour with swatches, or a hue of your own, light or dark, density, zoom. A change saves and shows at once. Below: workspace name, path, version.
+- **Settings.** Two tabs, Look and Status. The look: base colour with swatches, or a hue of your own, light or dark, density, zoom. A change saves and shows at once. Below: workspace name, path, version, and **Check for updates**.
 - **Reach.** Everything works by keyboard. Focus is visible and goes back to where it was when a dialog or menu closes. Controls have names. Text contrast is at least 4.5:1. Motion respects `prefers-reduced-motion`.
 
 ## 10. Done when

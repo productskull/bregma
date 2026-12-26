@@ -278,8 +278,8 @@ def test_an_unexpected_error_tells_nothing(garden, web):
 
 
 def test_nothing_leaves_this_computer():
-    """Rule 11: only the launcher talks over the network, and only to 127.0.0.1, and the command that
-    sends the summary, only to the two chats."""
+    """Rule 11: only the launcher talks over the network, and only to 127.0.0.1, the command that
+    sends the summary, only to the two chats, and the check for a newer version, only to PyPI."""
     network = {"urllib", "http", "socket", "httpx", "requests", "ftplib", "smtplib", "xmlrpc", "asyncio"}
     for path in PACKAGE.rglob("*.py"):
         source = path.read_text()
@@ -295,6 +295,12 @@ def test_nothing_leaves_this_computer():
         elif path.relative_to(PACKAGE).as_posix() == "chat/send.py":
             urls = {part.split("/")[0] for part in source.split("https://")[1:]}
             assert urls == {"discord.com", "hooks.slack.com"} and "http://" not in source
+        elif path.relative_to(PACKAGE).as_posix() == "update/pypi.py":
+            urls = [part.split('"')[0] for part in source.split("https://")[1:]]
+            assert urls == ["pypi.org/pypi/bregma/json", "github.com/productskull/bregma/releases"]
+            assert (
+                "http://" not in source and source.count("Request(ADDRESS,") == source.count("Request(") == 1
+            )
         else:
             assert not imported & network, f"{path.name} imports {imported & network}"
 
@@ -327,12 +333,20 @@ def test_other_programs_are_started_in_known_places_only():
     """Rules 11 and 13: the UI build, git, what the status check watches, a password or token,
     Claude Code for the wiki, and its run, what setup asks the system for (a name and a
     language), and tools a person has allowed, with the one command that starts them,
-    and the browser for a still image."""
+    the browser for a still image, and uv for an update, which only the command starts."""
     found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "subprocess" in p.read_text()}
     assert found == {
         "build.py", "sync/git.py", "status/watch.py", "secret.py", "setup/system.py", "wiki/engine.py",
         "server/wiki_api.py", "tools/run.py", "tools/scaffold.py", "chat/still.py", "server/tools_api.py",
+        "update/cli.py",
     }  # fmt: skip
+
+
+def test_the_server_can_ask_for_a_newer_version_but_never_install_one():
+    """Rule 11. Loading the whole server must not even load the code that could."""
+    code = "import sys, bregma.server.app; print('bregma.update.cli' in sys.modules)"
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert done.stdout.strip() == "False"
 
 
 def test_only_the_fetching_opens_a_mailbox_and_the_server_never_does():

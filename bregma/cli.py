@@ -1,4 +1,4 @@
-"""`bregma open`, `bregma serve`, `bregma sign-out`, `bregma setup` and the commands of jobs."""
+"""`bregma open`, `serve`, `sign-out`, `setup`, `update` and the commands of jobs."""
 
 import argparse
 import sys
@@ -11,12 +11,14 @@ from .chat import cli as card
 from .jobs.mail import cli as mail
 from .server import app, launch, signin
 from .setup import cli as setup
+from .setup import plan as plans
 from .status import cli as status
 from .streak import cli as streak
 from .summary import cli as summary
 from .sync import cli as sync
 from .tasks import cli as task
 from .tools import cli as tool
+from .update import cli as update
 from .wiki import cli as wiki
 
 
@@ -59,6 +61,7 @@ def _parser() -> argparse.ArgumentParser:
         if name == "open":
             sub.add_argument("--no-browser", action="store_true", help="only print the address")
     setup.add_parser(commands)
+    update.add_parser(commands)
     _add_jobs(commands)
     return parser
 
@@ -86,10 +89,15 @@ def _start(args) -> None:
             # its own thread: a slow browser must not hold up the server that has to answer it
             threading.Thread(target=webbrowser.open, args=(url,)).start()
 
+    def behind() -> None:
+        if plans.behind(root):
+            print(f"Newer skills and templates are ready:\n  {plans.command(root)}", flush=True)
+
     state = store.state_dir(root)
     live = launch.running(state)
     if live:
         store.remember(root)
+        behind()
         show(launch.link(state, live))
         return
     build.ensure()
@@ -100,6 +108,7 @@ def _start(args) -> None:
 
     def ready() -> None:
         print(f"Bregma for {workspace.load(root).name}. Local only, stop with Ctrl-C.", flush=True)
+        behind()
         show(launch.link(state, {"port": port, "server": web.state.links.server}))
 
     launch.run(state, web, sock, ready)

@@ -5,7 +5,7 @@ import pytest
 from conftest import BASE, PORT, TODAY
 from starlette.testclient import TestClient
 
-from bregma import cli, workspace
+from bregma import __version__, cli, workspace
 from bregma.server import signin
 from bregma.server.app import create_app
 from bregma.setup import plan as plans
@@ -71,7 +71,7 @@ def test_a_new_folder_gets_everything(shed):
         "name": "shed",
         "language": "en",
         "theme": {"base": "slate"},
-        "setup": {"without": []},
+        "setup": {"without": [], "version": __version__},
     }
     assert workspace.load(shed).problems == []
 

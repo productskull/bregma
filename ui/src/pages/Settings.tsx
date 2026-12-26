@@ -3,6 +3,7 @@ import { useApp } from "../app/context";
 import { PageHeading } from "../components/PageHeading";
 import { StatusPage } from "../status/StatusPage";
 import { ThemeForm } from "./ThemeForm";
+import { UpdateCheck } from "./UpdateCheck";
 
 export function Settings({ tab = "look" }: { tab?: "look" | "status" }) {
   return (
@@ -21,7 +22,7 @@ export function Settings({ tab = "look" }: { tab?: "look" | "status" }) {
 
 function Look() {
   const { boot } = useApp();
-  const { workspace, app, problems } = boot;
+  const { workspace, problems } = boot;
   return (
     <>
       <ThemeForm />
@@ -44,7 +45,9 @@ function Look() {
           </ul>
         </dd>
         <dt>Version</dt>
-        <dd>{app.version}</dd>
+        <dd>
+          <UpdateCheck />
+        </dd>
       </dl>
       {problems.length > 0 && (
         <>

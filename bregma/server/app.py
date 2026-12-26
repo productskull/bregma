@@ -22,7 +22,7 @@ from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, R
 from starlette.routing import Route
 
 from .. import store, streak, sync, tasks, tools, wiki, workspace
-from . import api, running, signin, status_api, sync_api, tasks_api, tools_api, wiki_api
+from . import api, running, signin, status_api, sync_api, tasks_api, tools_api, update_api, wiki_api
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 PAGES = ("/", "/tasks", "/settings", "/settings/status", "/wiki", "/wiki/pages", "/tools")
@@ -158,7 +158,7 @@ def _signed_in_api(handler: Callable, write: bool = False) -> Callable:
             answer = await handler(request)
             if changes_tasks:
                 await run_in_threadpool(streak.touch, *days)
-            if answer.status_code < 400 and not path.startswith("/api/v1/sync"):
+            if answer.status_code < 400 and not path.startswith(("/api/v1/sync", "/api/v1/update")):
                 await run_in_threadpool(request.app.state.sync.touch)
             return answer
 
@@ -306,6 +306,8 @@ def _workspace_routes() -> list[Route]:
         read("/views", tasks_api.views_get),
         write("PUT", "/views", tasks_api.views_put),
         read("/status", status_api.state),
+        read("/setup", update_api.setup_state),
+        write("POST", "/update/check", update_api.check),
         read("/sync", sync_api.state),
         write("POST", "/sync", sync_api.start),
         write("POST", "/sync/answers", sync_api.answer),

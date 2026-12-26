@@ -1,6 +1,6 @@
 # Setup: spec
 
-Version 2, 26.12.2026. Built in 0.5.0, the wiki in 0.9.0. Follows [SPEC.md](SPEC.md).
+Version 3, 26.12.2026. Built in 0.5.0, the wiki in 0.9.0. Follows [SPEC.md](SPEC.md).
 
 ## 1. What it is for
 
@@ -21,6 +21,8 @@ Version 2, 26.12.2026. Built in 0.5.0, the wiki in 0.9.0. Follows [SPEC.md](SPEC
 | Theme colour | `--theme` | `slate` |
 | Start a git repository | `--git` | No. Not asked inside an existing repository |
 
+`--update` asks none of the questions: it takes the saved answers, shows only what is newer or missing, and writes after one yes. It is what [updates](UPDATE.md) use, and it refuses a folder that setup did not make.
+
 An option answers its question in advance. `--yes` asks nothing and takes the defaults for the rest.
 
 **From this computer** come only the name, the language and the time zone. They are offered, saved after the yes and sent nowhere. Setup does not look at mails, contacts, calendars or other folders. What the person wants to bring along they hand over themselves, with the skill `get-started`.
@@ -29,6 +31,9 @@ An option answers its question in advance. `--yes` asks nothing and takes the de
 
 - **A file the person changed is never touched**, nor one setup did not make. It is listed as already there.
 - **A file nobody changed since setup wrote it** gets the newer version of a newer Bregma, after the same preview and yes. `setup.files` in the settings holds a mark of each text setup wrote. If the person changed it and there is a newer one, setup names it, and `bregma setup FOLDER --show FILE` prints it, for example for an agent that carries it over.
+- **A file without a mark**, from before 0.12.0 or the person's own, is never updated. If its text is the present one it gets a mark. Otherwise setup names it once, and `setup.files` keeps an empty mark for it. `--show FILE` works for it too.
+- **A file the person deleted** comes back with `bregma setup FOLDER`, not with `--update`.
+- **An older Bregma puts nothing back.** `setup.version` holds the newest version that set the workspace up, for example on another computer.
 - **`me.md`, `where-to-look.md`, `glossary.md` and `.gitignore`** are only a start and belong to the person. They are never updated.
 - **Repeating is safe.** The answers are kept in the settings and offered again. What is missing is added, and a folder that was left out stays out.
 - **Settings:** only the answers are written, all other keys stay. Damaged settings stop setup before anything is written.
@@ -63,7 +68,7 @@ templates/         task, project, meeting, decision, role log
 
 `tasks` cannot be left out. Without another folder, its templates and its lines in `AGENTS.md` are left out too: `project.md` belongs to `projects`, `person.md` to `people`, `meeting.md`, `decision.md`, `role-log.md` and the skills for meetings and the week to `notes`.
 
-Keys in `workspace.json`: `name`, `person`, `language`, `theme.base`, `setup.without` with the folders left out, and `setup.files`.
+Keys in `workspace.json`: `name`, `person`, `language`, `theme.base`, `setup.without` with the folders left out, `setup.files` with the marks, and `setup.version`.
 
 **The skills** are text for an agent, not code:
 
