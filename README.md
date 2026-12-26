@@ -4,16 +4,16 @@ Bregma shows a folder of plain files as a web page on your own computer. You can
 
 ![Home of an invented workspace, with the tasks overview](https://raw.githubusercontent.com/productskull/bregma/main/docs/home.png)
 
-- **Tasks:** one file for each task, as a list or a board, with views you can change and save.
-- **Wiki:** Claude Code turns the documents and notes you put in into pages about people, projects and decisions. Every line leads to its source, and every change is in a feed.
-- **Skills for your agent:** getting started, meetings, a weekly reset, and building your own tools.
-- **Mail to tasks:** a command turns mail that asks for something into tasks, by hand or on a schedule.
+- **Tasks:** each one is a small file. You see them as a list or a board, and save the views you keep coming back to.
+- **Wiki:** you put in documents and notes, and Claude Code writes pages about your people, projects and products. Every line leads to its source, and a feed shows every change.
+- **Skills for your agent:** it can help you get started, prepare and follow up meetings, look back at the week and build your own tools.
+- **Mail to tasks:** a command turns emails that ask you for something into tasks. Run it by hand or on a schedule.
 
-**State:** early. Things still change, and the [changelog](https://github.com/productskull/bregma/blob/main/CHANGELOG.md) says what. Contributions from others are not taken for now.
+**State:** early. Things still change, and the [changelog](https://github.com/productskull/bregma/blob/main/CHANGELOG.md) says what. I'm not taking contributions from others for now.
 
 ## Install
 
-You need macOS or Linux and [uv](https://docs.astral.sh/uv/). Windows does not work. The wiki and the skills also need [Claude Code](https://claude.com/claude-code), tasks work without.
+You need macOS or Linux and [uv](https://docs.astral.sh/uv/). Windows does not work. The wiki and the skills also need [Claude Code](https://claude.com/claude-code), but tasks work without it.
 
 ```bash
 uv tool install bregma
@@ -31,7 +31,7 @@ bregma open ~/my-workspace
 
 Your browser opens, signed in. Bregma runs until you press Ctrl-C in the terminal. Next time `bregma open` is enough: it remembers the folder.
 
-You have a folder already? `bregma open` changes nothing in it. Settings and views are kept in a `.bregma` folder there, and changing a task changes its file, only the line it is about. If your files use other names for things, say so in `.bregma/workspace.json`, see the [spec](https://github.com/productskull/bregma/blob/main/docs/SPEC.md), section 4.
+If you already have a folder, `bregma open` changes nothing in it. Settings and views are kept in a `.bregma` folder there, and changing a task changes its file, only the line it is about. If your files use other names for things, say so in `.bregma/workspace.json`, see the [spec](https://github.com/productskull/bregma/blob/main/docs/SPEC.md), section 4.
 
 With mail to tasks: `uv tool install "bregma[mail]"`.
 
@@ -41,7 +41,7 @@ With mail to tasks: `uv tool install "bregma[mail]"`.
 bregma update
 ```
 
-It installs the newest version and then shows which skills and templates in your workspace have a newer one. Both only after your yes. Files you changed are never overwritten. Bregma never checks for updates by itself; Settings has a button for it.
+It installs the newest version and then shows which skills and templates in your workspace have a newer one. Both wait for your yes. Files you changed are never overwritten. Bregma never checks for updates by itself; Settings has a button for it.
 
 Back to an older version: `uv tool install bregma==VERSION`.
 
@@ -53,7 +53,7 @@ Bregma runs only on your computer, and every browser has to be signed in. No ana
 |---|---|---|
 | The question for the newest version | You run `bregma update` or press the button | PyPI |
 | A new source and the pages of the wiki | You start a run of the wiki | Claude, through Claude Code |
-| The text of mails | You set up mail to tasks | The Claude API |
+| The text of emails | You set up mail to tasks | The Claude API |
 | Titles, dates, projects and names of pressing tasks | You set up a chat for the summary | Your Discord channel or Slack webhook |
 | Your files, through git | You switch on sync | Your own git remote |
 

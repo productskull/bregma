@@ -1,7 +1,7 @@
 [project]
 name = "bregma"
 version = "0.14.0"
-description = "A local web home for a folder of plain files."
+description = "Tasks, notes and a wiki with sources, in a folder you own. A local app for product managers."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
