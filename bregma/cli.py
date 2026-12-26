@@ -7,6 +7,7 @@ import webbrowser
 from pathlib import Path
 
 from . import build, store, workspace
+from .chat import cli as card
 from .jobs.mail import cli as mail
 from .server import app, launch, signin
 from .setup import cli as setup
@@ -67,6 +68,7 @@ def _add_jobs(commands) -> None:
     sync.add_parser(commands)
     streak.add_parser(commands)
     summary.add_parser(commands)
+    card.add_parser(commands)
     mail.add_parser(commands)
     status.add_parser(commands)
     wiki.add_parser(commands)

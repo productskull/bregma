@@ -88,6 +88,8 @@ def test_add_is_untriaged_and_names_similar_ones(garden, ask, run):
     assert [t["name"] for t in out["similar"]] == ["order-tulip-bulbs.md"]
     assert text(garden, "order-more-tulip-bulbs.md").endswith('---\na "b"\n$c\n')
     assert ask("add", "Seeds", "--priority", "backlog")[1]["task"]["priority"] == "backlog"
+    assert ask("add", "Fixed", "--name", "books-2030-03")[1]["task"]["name"] == "books-2030-03.md"
+    assert run("add", "Again", "--name", "books-2030-03")[0] == terminal.CHANGED
     assert run("add", "Nothing", "--dry-run")[1] == "would add: Nothing\n"
     assert not (garden / "tasks" / "nothing.md").exists()
     assert run("add", "Bad", "--due", "tomorrow")[0] == 1

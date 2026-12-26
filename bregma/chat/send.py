@@ -1,5 +1,5 @@
-"""Sending the summary. Only `bregma summary --send` gets here, never the server, and only these two
-addresses are ever used."""
+"""Sending a card. Only a command with `--send` gets here, never the server, and only these two addresses
+are ever used."""
 
 import json
 import re
@@ -7,15 +7,13 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from .. import secret
-from . import discord, slack
-from .message import Message
+from .. import secret, workspace
+from . import Card, render
 from .settings import Chat, Stop
 
 DISCORD = "https://discord.com/api/v10/channels/{channel}/messages"
 SLACK = re.compile(re.escape("https://hooks.slack.com/services/") + r"[A-Za-z0-9/]+")
 SECONDS = 20
-PAYLOADS = {"discord": discord.payload, "slack": slack.payload}
 
 
 class _Stay(urllib.request.HTTPRedirectHandler):
@@ -23,7 +21,7 @@ class _Stay(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def request(chat: Chat, message: Message, token: str) -> urllib.request.Request:
+def request(root: Path, chat: Chat, card: Card, token: str) -> urllib.request.Request:
     head = {"Content-Type": "application/json", "User-Agent": "Bregma"}
     if chat.kind == "discord":
         head["User-Agent"] = "DiscordBot (Bregma, 1.0)"  # the form Discord asks for
@@ -33,16 +31,16 @@ def request(chat: Chat, message: Message, token: str) -> urllib.request.Request:
         if not SLACK.fullmatch(token):
             raise Stop("The Slack token must be the address of an incoming webhook.")
         address = token
-    data = json.dumps(PAYLOADS[chat.kind](message, chat.buttons)).encode()
+    data = json.dumps(render(chat.kind, card, workspace.load(root), chat.buttons)).encode()
     return urllib.request.Request(address, data=data, headers=head, method="POST")
 
 
-def send(root: Path, chat: Chat, message: Message) -> None:
+def send(root: Path, chat: Chat, card: Card) -> None:
     try:
         token = secret.get("token", chat.env, chat.command, root)
     except secret.NoSecret as err:
         raise Stop(str(err)) from None
-    ask = request(chat, message, token)
+    ask = request(root, chat, card, token)
     name = chat.kind.capitalize()
     try:
         with urllib.request.build_opener(_Stay).open(ask, timeout=SECONDS):

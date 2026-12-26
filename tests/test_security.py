@@ -292,7 +292,7 @@ def test_nothing_leaves_this_computer():
         if path.name == "launch.py":
             urls = [part.split("/")[0] for part in source.split("http://")[1:]]
             assert urls and all(u.startswith("127.0.0.1:") for u in urls)
-        elif path.relative_to(PACKAGE).as_posix() == "summary/send.py":
+        elif path.relative_to(PACKAGE).as_posix() == "chat/send.py":
             urls = {part.split("/")[0] for part in source.split("https://")[1:]}
             assert urls == {"discord.com", "hooks.slack.com"} and "http://" not in source
         else:
@@ -342,7 +342,7 @@ def test_only_the_fetching_opens_a_mailbox_and_the_server_never_does():
 
 def test_only_a_command_sends_to_a_chat_and_the_server_never_does():
     """Rule 11. Loading the whole server must not even load the code that could."""
-    names = "('bregma.summary', 'bregma.secret')"
+    names = "('bregma.summary', 'bregma.chat', 'bregma.secret')"
     code = f"import sys, bregma.server.app; print([m for m in sys.modules if m.startswith({names})])"
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert done.stdout.strip() == "[]"

@@ -60,6 +60,7 @@ def add_parser(subparsers) -> None:
     add.add_argument("--status", choices=[s for s in STATUSES if s not in FINAL], default="open")
     for option in ("due", "project", "assignee", "waiting-on"):
         add.add_argument(f"--{option}", default="")
+    add.add_argument("--name", help="a fixed file name; refused when it exists, also in the archive")
     add.add_argument("--note", default="", help="- reads it from standard input")
 
     change = command("set", writing.set_, "change fields of one or more tasks", dry)

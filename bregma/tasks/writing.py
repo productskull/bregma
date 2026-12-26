@@ -60,6 +60,10 @@ def status(args) -> int:
     return _change(args, store, args.names, {"status": wanted}, add)
 
 
+def _file_name(given: str | None) -> str | None:
+    return given if given is None or given.endswith(".md") else f"{given}.md"
+
+
 def add(args) -> int:
     store = open_store(args)
     fields = {k: getattr(args, k) for k in ("title", "priority", "status", "due", "project", "assignee")}
@@ -68,7 +72,7 @@ def add(args) -> int:
     note = texts(args.note)[0]
     clean(fields)
     similar = [t for t in store.open() if alike(t.title, args.title)]
-    task = None if args.dry_run else store.create(fields, note)
+    task = None if args.dry_run else store.create(fields, note, _file_name(args.name))
     undo = kept.keep(store.root, [store.last]) if task else None
     if args.json:
         print_json(

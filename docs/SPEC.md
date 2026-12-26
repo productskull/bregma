@@ -227,7 +227,8 @@ A program already running as you can read the same files without Bregma. This do
 | `bregma task ...` | Reads and changes tasks, for agents and scripts ([TASKS.md](TASKS.md), section 14) |
 | `bregma sync [folder]` | Sends and takes in changes once ([TASKS.md](TASKS.md), section 9) |
 | `bregma streak [folder] [--look]` | How the days went; `--look` is for a job ([SUMMARY.md](SUMMARY.md)) |
-| `bregma summary [folder] [--send]` | The day in a short message, shown or sent to a chat ([SUMMARY.md](SUMMARY.md)) |
+| `bregma summary [folder] [--week] [--send]` | The day or last week as a card, shown or sent to a chat ([SUMMARY.md](SUMMARY.md)) |
+| `bregma card [folder]` | A card from another program in the look of the workspace ([SUMMARY.md](SUMMARY.md)) |
 | `bregma mail fetch`, `run`, `replay`, `explain` | Mail to tasks ([MAIL.md](MAIL.md), [FETCH.md](FETCH.md)) |
 | `bregma wiki run`, `add`, `feed`, `undo` | Sources to pages ([WIKI.md](WIKI.md)) |
 | `bregma status check FOLDER --machine NAME` | Looks at the jobs of this machine once ([STATUS.md](STATUS.md)) |

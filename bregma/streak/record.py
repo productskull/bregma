@@ -8,9 +8,23 @@ import datetime as dt
 from pathlib import Path
 
 from .. import store, tasks, workspace
+from ..tasks.model import LIFT_DAYS
 
 NAME = "days.json"
 KEEP = 400  # days
+DUE = ("overdue", "soon", "later", "none")  # together every open task
+
+
+def buckets(open_tasks: list, today: dt.date) -> dict[str, int]:
+    """When the open tasks are due. `soon` is today and the days that lift a task."""
+    out = dict.fromkeys(DUE, 0)
+    for task in open_tasks:
+        days = (dt.date.fromisoformat(task.due) - today).days if task.due else None
+        if days is None:
+            out["none"] += 1
+        else:
+            out["overdue" if days < 0 else "soon" if days <= LIFT_DAYS else "later"] += 1
+    return out
 
 
 def _number(value) -> bool:
@@ -25,13 +39,15 @@ def _day(text) -> bool:
 
 
 def read(root: Path) -> dict:
-    """{"days": {day: {"open", "end", "neutral", ...}}, "last": {...} or None}. Raises Damaged."""
+    """{"days": {day: {"open", "end", "neutral", "due", ...}}, "last": {...} or None}. Raises Damaged."""
     data, raw = store.load_file(root, NAME)
     if raw is None:
         return {"schema": 1, "days": {}, "last": None}
     try:
         fine = all(
-            _day(day) and all(_number(one[key]) for key in ("open", "end", "neutral"))
+            _day(day)
+            and all(_number(one[key]) for key in ("open", "end", "neutral"))
+            and ("due" not in one or (set(one["due"]) == set(DUE) and all(map(_number, one["due"].values()))))
             for day, one in data["days"].items()
         )
         last = data["last"]
@@ -71,7 +87,8 @@ def look(root: Path, today: dt.date | None = None, neutral: bool = False) -> dic
             if before:
                 before["end"] = len(now)
                 before["neutral"] += aside
-            days[day] = {"open": len(now), "end": len(now), "neutral": 0}
+            due = buckets([t for t in all_open if t.priority != "untriaged"], today)
+            days[day] = {"open": len(now), "end": len(now), "neutral": 0, "due": due}
         else:
             days[day]["end"] = len(now)
             days[day]["neutral"] += aside

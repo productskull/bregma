@@ -1,1 +1,1 @@
-"""The day in a short message, for the terminal or a chat."""
+"""The day and the week as cards, see `bregma.chat`."""

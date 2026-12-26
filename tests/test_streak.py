@@ -37,6 +37,11 @@ def days(root):
     return json.loads((root / ".bregma" / "days.json").read_text())["days"]
 
 
+def counts(root, of=TODAY):
+    one = days(root)[of.isoformat()]
+    return one["open"], one["end"], one["neutral"]
+
+
 def test_off_until_it_is_set(garden, client):
     write_settings(garden, {})
     make(garden, "a.md", title="A")
@@ -75,7 +80,7 @@ def test_triage_is_not_growth(on):
     assert how(on) == "good"  # also before the next look
     streak.look(on, TODAY)
     streak.look(on, TODAY)
-    assert how(on) == "good" and days(on)[TODAY.isoformat()] == {"open": 1, "end": 5, "neutral": 5}
+    assert how(on) == "good" and counts(on) == (1, 5, 5)
     make(on, "b.md", title="B")
     assert how(on) == "good"  # one closed, one new, the triaged ones left out
     make(on, "c.md", title="C")
@@ -158,7 +163,7 @@ def test_the_page_writes_the_days_unless_a_job_does(on, client):
     patch("a.md", status="done")
     got = client.get("/api/v1/tasks/summary").json()["streak"]
     assert (got["streak"], got["closed_this_week"]) == (1, 1)
-    assert days(on)[TODAY.isoformat()] == {"open": 1, "end": 1, "neutral": 1}
+    assert counts(on) == (1, 1, 1)
 
     write_settings(on, {"streak": {"on": True, "by": "job"}})
     before = (on / ".bregma" / "days.json").read_bytes()

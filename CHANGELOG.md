@@ -2,6 +2,14 @@
 
 What changed for the person who uses it. Newest first.
 
+## 0.11.0 (26.12.2026)
+
+- **Cards in your colours:** what Bregma shows in Discord has the accent of your theme and the numbers of the Home card.
+- **The last week:** `bregma summary --week` shows what was closed, which due dates were kept, and what has been overdue so long that it needs a decision.
+- **One place for cards:** any program can hand Bregma a card and get it back for Discord or Slack with `bregma card`.
+- **For charts:** Bregma remembers for each day when the open tasks were due.
+- The settings for the chat are now under `chat`, not `summary`.
+
 ## 0.10.0 (26.12.2026)
 
 - **Tasks from the terminal:** `bregma task` lists, finds, adds, changes, finishes and merges tasks, shows what happened to one, and takes changes back. Made for agents, so they no longer edit the files by hand. `bregma sync` sends the changes to the other copy.

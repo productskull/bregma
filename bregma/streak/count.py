@@ -46,8 +46,8 @@ def _live(days: dict, last: dict | None, found: tasks.TaskStore) -> dict:
     return out
 
 
-def overview(root: Path, today: dt.date | None = None) -> dict:
-    """What the page, the summary and `bregma streak` show."""
+def overview(root: Path, today: dt.date | None = None, upto: dt.date | None = None) -> dict:
+    """What the page, the summary and `bregma streak` show. `upto`: as it stood on that earlier day."""
     if not load(root).on:
         return {"on": False}
     found = tasks.TaskStore(root, workspace.load(root), today)
@@ -57,13 +57,14 @@ def overview(root: Path, today: dt.date | None = None) -> dict:
     except store.Damaged as err:
         return {"on": True, "problem": str(err)}
     days, closed = _live(data["days"], data["last"], found), closed_by_day(found)
+    last = upto or today
     run = 0
     for back in range(BACK):
-        how = judge(days, closed, today - dt.timedelta(days=back))
+        how = judge(days, closed, last - dt.timedelta(days=back))
         if how == GREW:
             break
         run += how == GOOD
-    monday = today - dt.timedelta(days=today.weekday())
+    monday = last - dt.timedelta(days=last.weekday())
     week = [monday + dt.timedelta(days=i) for i in range(7)]
     return {
         "on": True,
@@ -80,3 +81,18 @@ def overview(root: Path, today: dt.date | None = None) -> dict:
         ],
         "closed_this_week": sum(closed[d.isoformat()] for d in week),
     }
+
+
+def history(root: Path, today: dt.date | None = None, days: int = 100) -> list[dict]:
+    """For charts: when the open tasks were due at the start of each day, today as it is now, and how
+    many were closed. `due` is None where nobody looked."""
+    found = tasks.TaskStore(root, workspace.load(root), today)
+    known, closed = record.read(root)["days"], closed_by_day(found)
+    now = record.buckets([t for t in found.open() if t.priority != "untriaged"], found.today)
+    out = []
+    for back in range(days - 1, -1, -1):
+        day = (found.today - dt.timedelta(days=back)).isoformat()
+        one = known.get(day, {})
+        done = one.get("closed", closed[day])
+        out.append({"day": day, "due": one.get("due") if back else now, "closed": done})
+    return out

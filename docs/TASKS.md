@@ -294,7 +294,7 @@ Editing several at once, repeating tasks, sub-tasks as own tasks, reminders, tim
 | `find WORDS [--archive]` | Tasks that hold every word in the title, a field, the file name or the note, with the lines |
 | `show NAME...` | Fields, note and version |
 | `history NAME` | What changed when, from git, also across the move to the archive |
-| `add TITLE` | A new task, `untriaged` unless `--priority` says otherwise. Names open tasks with a similar title |
+| `add TITLE` | A new task, `untriaged` unless `--priority` says otherwise. `--name` gives a fixed file name. Names open tasks with a similar title |
 | `set NAME... FIELD=VALUE...` | Changes fields. `FIELD=` empties one |
 | `edit NAME --old TEXT --new TEXT` | Replaces a passage of the note that is in it exactly once |
 | `note NAME TEXT` | Adds to the note, with the day |
