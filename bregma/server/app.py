@@ -21,11 +21,11 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Route
 
-from .. import store, streak, sync, tasks, wiki, workspace
-from . import api, running, signin, status_api, sync_api, tasks_api, wiki_api
+from .. import store, streak, sync, tasks, tools, wiki, workspace
+from . import api, running, signin, status_api, sync_api, tasks_api, tools_api, wiki_api
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-PAGES = ("/", "/tasks", "/settings", "/settings/status", "/wiki", "/wiki/pages")
+PAGES = ("/", "/tasks", "/settings", "/settings/status", "/wiki", "/wiki/pages", "/tools")
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
@@ -307,6 +307,9 @@ def _workspace_routes() -> list[Route]:
         read("/wiki/pages", wiki_api.pages),
         read("/wiki/page", wiki_api.page),
         read("/wiki/source", wiki_api.source),
+        read("/tools", tools_api.state),
+        write("POST", "/tools/{id}/run", tools_api.run),
+        write("POST", "/tools/{id}/allow", tools_api.allow),
     ]
 
 
@@ -365,6 +368,7 @@ def create_app(
             tasks.TaskError: _task_error,
             store.Damaged: _damaged,
             wiki.WikiError: wiki_api.answer_error,
+            tools.ToolError: tools_api.answer_error,
         },
     )
     app.router.redirect_slashes = False

@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.9.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md).
+Version 0.9.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md), [TOOLS.md](TOOLS.md).
 
 ## 1. What it is
 
@@ -28,7 +28,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 | Setup of a new workspace, in English and German | Built, 0.5.0 ([SETUP.md](SETUP.md)) |
 | Status page, watching jobs on another machine | Built, 0.6.0 ([STATUS.md](STATUS.md)) |
 | Wiki: sources become pages, with a feed of every change | Built, 0.9.0 ([WIKI.md](WIKI.md)) |
-| Tools | Designed (section 11) |
+| Tools of a workspace | Built, after 0.11.0 ([TOOLS.md](TOOLS.md)). A page of its own for a tool is missing |
 
 Out, on purpose, until there is a reason: arranging cards in the browser, more than one workspace in one window, opening it from another device, plugins.
 
@@ -36,11 +36,12 @@ Out, on purpose, until there is a reason: arranging cards in the browser, more t
 
 ```
 bregma/
-  cli.py              open, serve, sign-out, setup, mail, status, wiki
+  cli.py              open, serve, sign-out, setup and the commands of the parts
   workspace.py        the folder: name, known folders, settings
   store.py            safe reading and writing of .bregma/ files
   tasks/              the only place that reads and writes task files
   sync/               keeping two copies in step through git
+  tools/              tools of the workspace: reading, allowing and running them
   setup/              making a folder a workspace, and its templates
   status/             watching jobs, sign-ins and models, and what the page says about them
   jobs/mail/          mail to tasks, by hand or on a schedule
@@ -207,12 +208,12 @@ The server can read private files, so any web page or program that reaches it is
 5. **Other sites.** Requests that the browser marks as coming from another site or port are refused, and a `PUT` with a foreign `Origin` is refused. No CORS headers, ever.
 6. **Token on every write,** compared in constant time.
 7. **Strict headers on every answer.** CSP with only `'self'` (no inline script or style, no `data:`), `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cache-Control: no-store`. Static files may use `no-cache` instead.
-8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The wiki writes `inbox`, `sources`, `wiki` and `where-to-look.md`, where a workspace has a wiki. The mail job also writes its decisions folder, and `bregma mail fetch` the folder `mail.source`. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes and never changes an existing file apart from the settings; the server cannot start it. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
+8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The wiki writes `inbox`, `sources`, `wiki` and `where-to-look.md`, where a workspace has a wiki. The mail job also writes its decisions folder, and `bregma mail fetch` the folder `mail.source`. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes, brings newer versions of files nobody changed since it wrote them, and never touches another file apart from the settings; the server cannot start it. A tool writes its own `data/` folder. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
 10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used. A note is rendered from Markdown without raw HTML and without loading pictures; its links open in a new tab, `http` and `https` only.
 11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer. `bregma mail fetch` reads the mailboxes named in the settings and changes nothing in them. `bregma status check`, on a machine where someone sets it up, asks the Claude API for its list of models and sends nothing of the workspace. It also runs the alert command, if the person named one. `bregma summary --send`, only where a chat is set up, sends the titles, dates, projects and names of pressing tasks to that one Discord channel or Slack webhook; the server never does. A run of the wiki, started by the person, gives the source at hand and the pages to Claude Code, which sends them to Claude.
 12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server, `anthropic` only where the mail job runs.
-13. **The server runs no command from the settings.** The commands of the status check run only from `bregma status check`, as lists without a shell, with a time limit. No address of the API can start or change them. The same goes for the command that gives a mailbox's password, which runs only from `bregma mail fetch` and `bregma mail run --fetch`, and the one that gives the token of a chat, which runs only from `bregma summary --send`. A person can start a run of the wiki from the page: that is one fixed command, and nothing from the request or the settings is part of it. Claude Code gets no commands, no web and no connectors in it, and only a copy of the pages.
+13. **The server runs no command from the settings.** Tools are the one exception for programs of the workspace: the server starts them only through `bregma tool run`, only after the person's yes for exactly these files, and what was typed goes in as data ([TOOLS.md](TOOLS.md), section 4). The commands of the status check run only from `bregma status check`, as lists without a shell, with a time limit. No address of the API can start or change them. The same goes for the command that gives a mailbox's password, which runs only from `bregma mail fetch` and `bregma mail run --fetch`, and the one that gives the token of a chat, which runs only from `bregma summary --send`. A person can start a run of the wiki from the page: that is one fixed command, and nothing from the request or the settings is part of it. Claude Code gets no commands, no web and no connectors in it, and only a copy of the pages.
 
 A program already running as you can read the same files without Bregma. This does not protect against that.
 
@@ -223,6 +224,7 @@ A program already running as you can read the same files without Bregma. This do
 | `bregma open [folder]` | Starts the server if needed and opens the browser signed in. Without a folder: the last one. Runs until Ctrl-C |
 | `bregma serve [folder]` | Starts the server only and prints a sign-in address |
 | `bregma sign-out [folder]` | Signs every browser out |
+| `bregma tool list`, `new`, `try`, `allow`, `run`, `show` | Tools of the workspace ([TOOLS.md](TOOLS.md)) |
 | `bregma setup FOLDER` | Makes a new or existing folder a workspace ([SETUP.md](SETUP.md)) |
 | `bregma task ...` | Reads and changes tasks, for agents and scripts ([TASKS.md](TASKS.md), section 14) |
 | `bregma sync [folder]` | Sends and takes in changes once ([TASKS.md](TASKS.md), section 9) |
@@ -257,38 +259,14 @@ Carried over from v1: OKLCH colours from one base hue checked for contrast, Geis
 3. Opening a folder leaves it unchanged. Saving a theme creates only `.bregma/workspace.json`.
 4. Home, Tasks and Settings were looked at in light and dark, at 1280 and 375 px.
 
-## 11. Tools: design for later, nothing built
+## 11. Tools
 
-Written down now so the scaffold does not get in its way.
-
-**Three kinds**
-
-| Kind | What it is | Examples |
-|---|---|---|
-| Script | Runs in the background on the server, shows its progress and result | A report, a clean-up, an import |
-| Page | A small web page of its own, opened from Bregma | Customer interactions, triage, feedback cycle, pre-release QA |
-| Prompt | A prepared text for an agent session, with the blanks filled in | Prepare a 1:1 |
-
-**Two homes.** The app can bring tools everyone can use. A workspace adds its own in `tools/<id>/`, and those never move into the app by themselves. Both use the same description file, and Bregma lists them in one place with where each comes from.
-
-**A description file** (`tool.json`): id, name, one sentence, kind, what to start, its inputs with a type each (text, number, date, choice), the workspace folders it reads and writes. Taken over from v1: inputs travel as data and never through a shell, each script runs as its own process, a run has a time limit and a log.
-
-**Side by side with an agent.** A page has an address, so an agent session can open the same page in its embedded browser next to the chat. Person and agent then work on the same thing. This works because the state is in files:
-- The tool keeps its data in plain files in the workspace.
-- The page shows a change made from outside without a reload.
-- The agent changes the files, or calls the tool's address, and never needs to click through the page.
-
-**To solve before building**
-1. A page from a workspace is code that the app did not write. It must not get the app's sign-in or API by itself. Likely answer: each page on its own origin with a narrow permission of its own.
-2. The first run of a tool, and of a changed tool, needs a person's yes.
-3. Whether a page made as a published artifact can be brought in as it is.
-
-**What this means now:** everything goes through the API, state stays in files, views refresh by themselves, `/theme.css` can be used by other pages, and `bregma open --no-browser` prints an address an agent can use.
+Built as [TOOLS.md](TOOLS.md) describes: a folder with a description and a script, or a skill, that hands over a card. A tool with a page of its own is not built (section 8 there).
 
 ## 12. Next chunks
 
 1. Wiki: recordings turned into text on this computer ([WIKI.md](WIKI.md), section 12).
-2. Tools, as in section 11, when there is a concrete problem for one.
+2. Tools with a page of their own, when a card is not enough for one.
 3. More ways in: notes and pasted text become untriaged tasks, as mail does.
 
 Each is used for about a week before the next one starts.

@@ -16,6 +16,7 @@ from .streak import cli as streak
 from .summary import cli as summary
 from .sync import cli as sync
 from .tasks import cli as task
+from .tools import cli as tool
 from .wiki import cli as wiki
 
 
@@ -72,6 +73,7 @@ def _add_jobs(commands) -> None:
     mail.add_parser(commands)
     status.add_parser(commands)
     wiki.add_parser(commands)
+    tool.add_parser(commands)
 
 
 def _start(args) -> None:

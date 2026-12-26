@@ -53,7 +53,7 @@ projects/          <name>/README.md for each project
 notes/             YYYY-MM-DD-topic.md
 tools/             own small tools
 templates/         task, project, meeting, decision, role log
-.claude/skills/    bregma, get-started, meeting-brief, meeting-notes, weekly-reset
+.claude/skills/    bregma, build-tool, get-started, meeting-brief, meeting-notes, weekly-reset
 .claude/skills/bregma/SKILL.md   tells agents how to use the commands
 .bregma/
   workspace.json   the answers
@@ -72,6 +72,7 @@ Keys in `workspace.json`: `name`, `person`, `language`, `theme.base`, `setup.wit
 | `get-started` | Takes whatever the person has, sorts it, drafts `me.md`, asks for the rest, fills the wiki in small batches and shows what was understood. Can be used again for a new role or project |
 | `meeting-brief` | From participants, topics or both: a cheat sheet and where things stand, saved in `notes/`. A file in `templates/briefs/` adds questions for a kind of meeting |
 | `meeting-notes` | From a transcript or notes: tasks, decisions and what is open, written after a yes. The original goes into the inbox |
+| `build-tool` | A tool of the workspace that shows up on Home ([TOOLS.md](TOOLS.md)). Only with the folder `tools` |
 | `weekly-reset` | Three outcomes for the week and what will not happen. On request a status for others |
 
 `me.md` is read by agents first, and the wiki gets it to know who "I" is ([WIKI.md](WIKI.md), section 5).

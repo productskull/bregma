@@ -31,6 +31,7 @@ FILES = {
     "role-log.md": ("notes", "templates/role-log.md"),
     "skill.md": (None, ".claude/skills/bregma/SKILL.md"),
     "skill-get-started.md": (None, ".claude/skills/get-started/SKILL.md"),
+    "skill-build-tool.md": ("tools", ".claude/skills/build-tool/SKILL.md"),
     "skill-meeting-brief.md": ("notes", ".claude/skills/meeting-brief/SKILL.md"),
     "skill-meeting-notes.md": ("notes", ".claude/skills/meeting-notes/SKILL.md"),
     "skill-weekly-reset.md": ("notes", ".claude/skills/weekly-reset/SKILL.md"),

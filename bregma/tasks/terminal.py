@@ -1,6 +1,7 @@
 """What the commands for tasks share: finding the workspace, answers as text or JSON, exit codes."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -61,7 +62,9 @@ def print_json(data) -> None:
 
 
 def folder(given: str | None) -> Path:
-    """The workspace: named, else the one around the current folder, else the last one opened."""
+    """The workspace: named, else the one a tool runs for, else the one around the current folder, else
+    the last one opened."""
+    given = given or os.environ.get("BREGMA_WORKSPACE")
     if given is not None:
         path = Path(given).expanduser()
         if not path.is_dir():

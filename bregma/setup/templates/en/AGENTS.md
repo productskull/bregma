@@ -18,9 +18,9 @@ Plain files, for people and agents. This page says what is where and how to work
 [[people]]| `{{folder:people}}/` | One file per person |
 [[notes]]| `{{folder:notes}}/` | Meetings, decisions and thinking, named `YYYY-MM-DD-topic.md` |
 [[reference]]| `{{folder:reference}}/` | Things to look up. Terms are in `glossary.md` |
-[[tools]]| `{{folder:tools}}/` | Own small tools |
+[[tools]]| `{{folder:tools}}/` | Own tools, one folder each. The skill `build-tool` says how |
 | `templates/` | Copy one of these for a new file |
-| `.claude/skills/` | How to do things that come up again: tasks, getting started, meetings, the week |
+| `.claude/skills/` | How to do things that come up again: tasks, getting started, meetings, the week, building tools |
 
 ## Rules
 

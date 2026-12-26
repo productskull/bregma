@@ -19,6 +19,7 @@ def state_home(tmp_path, monkeypatch):
     path = tmp_path / "state"
     monkeypatch.setenv("BREGMA_STATE_DIR", str(path))
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    monkeypatch.delenv("BREGMA_WORKSPACE", raising=False)
     return path
 
 

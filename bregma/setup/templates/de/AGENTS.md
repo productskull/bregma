@@ -18,9 +18,9 @@ Einfache Dateien, für Menschen und Agenten. Diese Seite sagt, was wo liegt und 
 [[people]]| `{{folder:people}}/` | Eine Datei pro Person |
 [[notes]]| `{{folder:notes}}/` | Besprechungen, Entscheidungen und Gedanken, benannt `YYYY-MM-DD-thema.md` |
 [[reference]]| `{{folder:reference}}/` | Zum Nachschlagen. Begriffe stehen in `glossary.md` |
-[[tools]]| `{{folder:tools}}/` | Eigene kleine Werkzeuge |
+[[tools]]| `{{folder:tools}}/` | Eigene Werkzeuge, je ein Ordner. Wie, sagt der Skill `build-tool` |
 | `templates/` | Vorlagen. Für eine neue Datei eine davon kopieren |
-| `.claude/skills/` | Wie Wiederkehrendes gemacht wird: Aufgaben, Loslegen, Besprechungen, die Woche |
+| `.claude/skills/` | Wie Wiederkehrendes gemacht wird: Aufgaben, Loslegen, Besprechungen, die Woche, Werkzeuge bauen |
 
 ## Regeln
 

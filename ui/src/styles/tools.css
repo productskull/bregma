@@ -1,0 +1,9 @@
+/* The Tools page and the cards of tools on Home. */
+.tools{max-width:var(--w-read);overflow-wrap:anywhere}
+.tool h3{margin:var(--s-4) 0 var(--s-2);font:var(--w-head) var(--t-body) var(--font-body)}
+.tool-section ul{list-style:none;margin:0;padding:0}
+.tool-section li{padding:var(--s-2) 0;border-top:var(--w-line) solid var(--border)}
+.tool-line{display:block}
+.tool-block{margin:var(--s-4) 0;overflow-x:auto}
+.tool-form,.tool-ask{margin:var(--s-4) 0}
+.tool .is-critical{color:var(--critical)}

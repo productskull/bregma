@@ -323,12 +323,15 @@ def test_writes_stay_in_the_settings_tasks_and_archive_folders(client, garden):
     assert (garden / "notes" / "keep.md").read_text() == "---\ntitle: Keep\n---\n"
 
 
-def test_other_programs_are_started_in_seven_places_only():
+def test_other_programs_are_started_in_nine_places_only():
     """Rules 11 and 13: the UI build, git, what the status check watches, a password or token,
-    Claude Code for the wiki, and its run, and what setup asks the system for: a name and a language."""
+    Claude Code for the wiki, and its run, what setup asks the system for (a name and a
+    language), and tools a person has allowed, with the one command that starts them."""
     found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "subprocess" in p.read_text()}
-    known = {"build.py", "sync/git.py", "status/watch.py", "secret.py", "setup/system.py"}
-    assert found == known | {"wiki/engine.py", "server/wiki_api.py"}
+    assert found == {
+        "build.py", "sync/git.py", "status/watch.py", "secret.py", "setup/system.py", "wiki/engine.py",
+        "server/wiki_api.py", "tools/run.py", "tools/scaffold.py", "server/tools_api.py",
+    }  # fmt: skip
 
 
 def test_only_the_fetching_opens_a_mailbox_and_the_server_never_does():
@@ -341,8 +344,9 @@ def test_only_the_fetching_opens_a_mailbox_and_the_server_never_does():
 
 
 def test_only_a_command_sends_to_a_chat_and_the_server_never_does():
-    """Rule 11. Loading the whole server must not even load the code that could."""
-    names = "('bregma.summary', 'bregma.chat', 'bregma.secret')"
+    """Rule 11. Loading the whole server must not even load the code that could. The form of a card is
+    known to it, because tools hand one over, but not the sending."""
+    names = "('bregma.summary', 'bregma.chat.send', 'bregma.secret')"
     code = f"import sys, bregma.server.app; print([m for m in sys.modules if m.startswith({names})])"
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert done.stdout.strip() == "[]"

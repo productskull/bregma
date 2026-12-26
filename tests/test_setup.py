@@ -12,7 +12,7 @@ from bregma.setup import plan as plans
 from bregma.setup import system
 from bregma.tasks.frontmatter import Doc
 
-SKILLS = ("bregma", "get-started", "meeting-brief", "meeting-notes", "weekly-reset")
+SKILLS = ("bregma", "build-tool", "get-started", "meeting-brief", "meeting-notes", "weekly-reset")
 
 
 @pytest.fixture
@@ -82,7 +82,7 @@ def test_no_marks_are_left_in_any_language(shed, language, person):
     assert setup(shed, "--language", language, "--person", person) == 0
     for name, data in tree(shed).items():
         text = data.decode()
-        assert "{{" not in text and "[[" not in text, name
+        assert not plans.BLANK.search(text) and not plans.ONLY_WITH.search(text), name
     assert ("Robin" in (shed / "AGENTS.md").read_text()) == bool(person)
 
 
@@ -125,7 +125,7 @@ def test_left_out_folders_take_their_templates_and_lines_along(shed):
     assert "projects" not in text and "notes/" not in text and "people/" in text
     names = {p.name for p in (shed / "templates").iterdir()}
     assert names == {"task.md", "person.md"}
-    assert {p.name for p in (shed / ".claude/skills").iterdir()} == {"bregma", "get-started"}
+    assert {p.name for p in (shed / ".claude/skills").iterdir()} == {"bregma", "build-tool", "get-started"}
     assert "wiki" not in text and not (shed / "sources").exists() and not (shed / "where-to-look.md").exists()
 
 
