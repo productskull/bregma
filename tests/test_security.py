@@ -319,10 +319,12 @@ def test_writes_stay_in_the_settings_tasks_and_archive_folders(client, garden):
     assert (garden / "notes" / "keep.md").read_text() == "---\ntitle: Keep\n---\n"
 
 
-def test_other_programs_are_started_in_four_places_only():
-    """Rules 11 and 13: the UI build, git, what the status check watches, a mailbox's password."""
+def test_other_programs_are_started_in_six_places_only():
+    """Rules 11 and 13: the UI build, git, what the status check watches, a mailbox's password,
+    Claude Code for the wiki, and its run."""
     found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "subprocess" in p.read_text()}
-    assert found == {"build.py", "sync/git.py", "status/watch.py", "jobs/mail/fetch/settings.py"}
+    known = {"build.py", "sync/git.py", "status/watch.py", "jobs/mail/fetch/settings.py"}
+    assert found == known | {"wiki/engine.py", "server/wiki_api.py"}
 
 
 def test_only_the_fetching_opens_a_mailbox_and_the_server_never_does():

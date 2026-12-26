@@ -16,7 +16,7 @@ def test_bootstrap_describes_a_fresh_folder(client, garden):
     assert data["workspace"]["name"] == "garden"
     assert data["workspace"]["path"] == str(garden)
     folders = data["workspace"]["folders"]
-    keys = ["inbox", "tasks", "projects", "people", "notes", "reference", "tools"]
+    keys = ["inbox", "tasks", "projects", "people", "notes", "reference", "tools", "sources", "wiki"]
     assert [f["key"] for f in folders] == keys
     assert [f["key"] for f in folders if f["exists"]] == ["tasks"]
     assert data["theme"] == {

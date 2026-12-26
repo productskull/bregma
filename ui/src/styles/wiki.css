@@ -1,0 +1,31 @@
+/* The Wiki page: the feed, the pages and a source beside them. */
+.wiki,.wiki-main{min-width:0}
+.wiki-main{max-width:var(--w-read);overflow-wrap:anywhere}
+.wiki-main h3{margin:var(--s-5) 0 var(--s-2);font:var(--w-head) var(--t-body) var(--font-body)}
+.wiki-main blockquote,.dialog blockquote{margin:var(--s-2) 0;padding-left:var(--s-4);border-left:var(--h-line) solid var(--border);color:var(--muted);overflow-wrap:anywhere}
+.wiki .switch{margin:var(--s-4) 0}
+.entry{margin:0 0 var(--s-5);padding:var(--s-5);border:var(--w-line) solid var(--border);background:var(--surface)}
+.entry>h2{margin:0;font:var(--w-head) var(--t-head) var(--font-body);letter-spacing:normal;text-transform:none;color:var(--text)}
+.entry>h2 .link{font:inherit;text-align:left;padding:0}
+.wiki-main summary{min-height:var(--h-control);padding:var(--s-3) 0;color:var(--muted);cursor:pointer}
+.wiki-list,.page-lines,.wiki-waiting{list-style:none;margin:0;padding:0}
+.wiki-list>li{padding:var(--s-3) 0;border-top:var(--w-line) solid var(--border)}
+.change{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-4);align-items:flex-start}
+.change-words{flex:1 1 var(--w-field);min-width:0}
+.change>.alert{flex-basis:100%}
+.change del{display:block;color:var(--muted)}
+.change p{margin:var(--s-1) 0}
+.change.is-undone del,.change.is-undone p{opacity:.6}
+.btn[aria-disabled="true"]{opacity:.5;cursor:default}
+.wiki-waiting li{padding:var(--s-1) 0}
+.wiki .is-critical,.card .is-critical{color:var(--critical)}
+.wiki-search{width:100%;margin-bottom:var(--s-3)}
+.hits{padding-left:var(--s-6);color:var(--muted)}
+.page-lines li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);padding:var(--s-2) 0;border-bottom:var(--w-line) solid var(--border)}
+.page-lines li>span{flex:1 1 var(--w-field);min-width:0}
+.source-number{min-width:var(--h-control);min-height:var(--h-control);padding:0 var(--s-2);border:var(--w-line) solid var(--border);background:var(--surface);color:var(--accent-text);font:var(--w-strong) var(--t-small) var(--font-body);cursor:pointer}
+.source-text{margin-top:var(--s-4);white-space:pre-wrap;overflow-wrap:anywhere}
+@media (min-width:1100px){
+.wiki.has-source{display:grid;grid-template-columns:minmax(0,1fr) var(--w-detail);gap:var(--s-5);align-items:start}
+.wiki.has-source>.details{position:sticky;top:var(--s-5);bottom:auto;max-height:var(--h-detail);box-shadow:none;border:var(--w-line) solid var(--border);width:auto}
+}

@@ -21,11 +21,11 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Route
 
-from .. import store, sync, tasks, workspace
-from . import api, running, signin, status_api, sync_api, tasks_api
+from .. import store, sync, tasks, wiki, workspace
+from . import api, running, signin, status_api, sync_api, tasks_api, wiki_api
 
 WEB = Path(__file__).resolve().parent.parent / "web"
-PAGES = ("/", "/tasks", "/settings", "/settings/status")
+PAGES = ("/", "/tasks", "/settings", "/settings/status", "/wiki", "/wiki/pages")
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; "
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
@@ -195,7 +195,8 @@ def _page(request: Request, name: str, status: int) -> Response:
 def page(request: Request) -> Response:
     if session(request) is None:
         return _page(request, "signed-out.html", 401)
-    return _page(request, "index.html", 200 if request.url.path in PAGES else 404)
+    path = request.url.path
+    return _page(request, "index.html", 200 if path in PAGES or path.startswith("/wiki/pages/") else 404)
 
 
 def public_file(request: Request) -> Response:
@@ -284,6 +285,18 @@ def _workspace_routes() -> list[Route]:
         read("/sync", sync_api.state),
         write("POST", "/sync", sync_api.start),
         write("POST", "/sync/answers", sync_api.answer),
+        read("/wiki", wiki_api.state),
+        write("POST", "/wiki/run", wiki_api.run),
+        write("POST", "/wiki/add", wiki_api.add),
+        write("POST", "/wiki/correct", wiki_api.correct),
+        read("/wiki/feed", wiki_api.entries),
+        write("POST", "/wiki/feed/{id}/undo", wiki_api.undo),
+        write("POST", "/wiki/feed/{id}/settle", wiki_api.settle),
+        write("POST", "/wiki/feed/{id}/place", wiki_api.take_place),
+        write("POST", "/wiki/feed/{id}/again", wiki_api.again),
+        read("/wiki/pages", wiki_api.pages),
+        read("/wiki/page", wiki_api.page),
+        read("/wiki/source", wiki_api.source),
     ]
 
 
@@ -330,6 +343,7 @@ def create_app(
         Route("/assets/{name:path}", asset),
         Route("/fonts/{name:path}", asset),
         *[Route(p, page) for p in PAGES],
+        Route("/wiki/pages/{path:path}", page),
     ]
     hosts = frozenset({f"127.0.0.1:{port}", f"localhost:{port}"})
     app = Starlette(
@@ -340,6 +354,7 @@ def create_app(
             api.ApiError: _api_error,
             tasks.TaskError: _task_error,
             store.Damaged: _damaged,
+            wiki.WikiError: wiki_api.answer_error,
         },
     )
     app.router.redirect_slashes = False
@@ -349,5 +364,6 @@ def create_app(
     app.state.undo = tasks.Journal()
     app.state.code = running.Code()
     app.state.sync = sync.Syncer(root)
+    app.state.wiki = wiki_api.Starter(root)
     app.state.cookie = signin.cookie_name(root)
     return app

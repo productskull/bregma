@@ -23,6 +23,7 @@ FILES = {
     "person.md": ("people", "templates/person.md"),
     "meeting.md": ("notes", "templates/meeting.md"),
     "decision.md": ("notes", "templates/decision.md"),
+    "where-to-look.md": ("wiki", "where-to-look.md"),
 }
 ONLY_WITH = re.compile(r"\[\[(\w+)\]\]")
 BLANK = re.compile(r"\{\{(\w+)(?::(\w+))?\}\}")
@@ -97,6 +98,13 @@ def _inside(root: Path, relative: str) -> Path:
     return path
 
 
+def _unused(root: Path, answers: Answers, settings: workspace.Settings) -> tuple[str, ...]:
+    """What is left out, and what the wiki makes needless: its pages hold people and reference."""
+    if "wiki" in answers.without:
+        return (*answers.without, "sources")
+    return answers.without + tuple(k for k in ("people", "reference") if not settings.folders[k].exists)
+
+
 def _fill(text: str, answers: Answers, settings: workspace.Settings) -> str:
     def value(match: re.Match) -> str:
         kind, key = match[1], match[2]
@@ -109,7 +117,12 @@ def _fill(text: str, answers: Answers, settings: workspace.Settings) -> str:
     lines = []
     for line in text.splitlines(keepends=True):
         if match := ONLY_WITH.match(line):
-            wanted = answers.person if match[1] == "person" else match[1] not in answers.without
+            if match[1] == "person":
+                wanted = answers.person
+            elif match[1] == "no_wiki":
+                wanted = "wiki" in answers.without
+            else:
+                wanted = match[1] not in answers.without
             if not wanted:
                 continue
             line = line[match.end() :]
@@ -126,6 +139,7 @@ def make(root: Path, answers: Answers) -> Plan:
     if wrong := [p for p in settings.problems if p.startswith(("folders", "tasks."))]:
         raise Refused(" ".join(wrong))
     plan = Plan(root, answers)
+    unused = _unused(root, answers, settings)
 
     def want_folder(relative: str) -> None:
         path = _inside(root, relative)
@@ -136,12 +150,12 @@ def make(root: Path, answers: Answers) -> Plan:
         plan.folders.append(relative)
 
     for key in workspace.FOLDER_KEYS:
-        if key not in answers.without:
+        if key not in unused:
             want_folder(settings.folders[key].path)
     want_folder(os.path.normpath(f"{settings.folders['tasks'].path}/{settings.archive}"))
     want_folder("templates")
     for template, (key, target) in FILES.items():
-        if key in answers.without:
+        if key in unused:
             continue
         relative = target.format(folder=settings.folders[key].path if key else "")
         path = _inside(root, relative)
@@ -151,7 +165,7 @@ def make(root: Path, answers: Answers) -> Plan:
         text = (TEMPLATES / answers.language / template).read_text("utf-8")
         # a name in a task file is a value of its block, so it is quoted where that needs it
         person = quote(answers.person) if template == "task.md" else answers.person
-        values = Answers(answers.name, person, answers.language, answers.without, answers.base)
+        values = Answers(answers.name, person, answers.language, unused, answers.base)
         plan.files[relative] = _fill(text, values, settings)
     return plan
 

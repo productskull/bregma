@@ -1,6 +1,6 @@
 # Setup: spec
 
-Version 1, 25.12.2026. Built in 0.5.0. Follows [SPEC.md](SPEC.md).
+Version 2, 26.12.2026. Built in 0.5.0. Follows [SPEC.md](SPEC.md).
 
 ## 1. What it is for
 
@@ -37,19 +37,21 @@ An option answers its question in advance. `--yes` asks nothing and takes the de
 ```
 AGENTS.md          what is where, and the rules
 CLAUDE.md          points to AGENTS.md
-inbox/             anything unsorted
+inbox/             what the wiki is made from, unsorted
+sources/           the originals, unchanged
+wiki/              what is known, written by Bregma
+where-to-look.md   places outside the folder
 tasks/             one file per task
   archive/         done and dropped
 projects/          <name>/README.md for each project
-people/            one file per person
 notes/             YYYY-MM-DD-topic.md
-reference/
-  glossary.md      terms and abbreviations
 tools/             own small tools
-templates/         task, project, person, meeting, decision
+templates/         task, project, meeting, decision
 .bregma/
   workspace.json   the answers
 ```
+
+**With `wiki` left out** there is no `sources/` and no `where-to-look.md`. Instead there are `people/` (one file per person, with a template) and `reference/glossary.md`. With a wiki its pages hold these, so they are made only when their folder is there already.
 
 `tasks` cannot be left out. Without another folder, its templates and its lines in `AGENTS.md` are left out too: `project.md` belongs to `projects`, `person.md` to `people`, `meeting.md` and `decision.md` to `notes`.
 
@@ -74,7 +76,7 @@ bregma/setup/
 
 - **A new language** is a new folder with the same files, and its name in `plan.LANGUAGES`. A test compares the folders.
 - **A new file** goes into every language folder and into `plan.FILES`.
-- In a template `{{name}}`, `{{person}}`, `{{archive}}`, `{{folder:KEY}}` and `{{field:KEY}}` are filled in. A line that starts with `[[KEY]]` stays only when that folder is used, and with `[[person]]` only when a name was given.
+- In a template `{{name}}`, `{{person}}`, `{{archive}}`, `{{folder:KEY}}` and `{{field:KEY}}` are filled in. A line that starts with `[[KEY]]` stays only when that folder is used, with `[[no_wiki]]` only without a wiki, and with `[[person]]` only when a name was given.
 
 There is one set of files. Variants for different kinds of workspaces come when a second real one needs them.
 

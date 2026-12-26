@@ -2,6 +2,13 @@
 
 What changed for the person who uses it. Newest first.
 
+## Next
+
+- **Wiki:** put documents, notes and transcripts into the inbox, and Claude Code turns them into pages about people, projects, products, the market and how you work. Every line leads to its source, and the originals are kept unchanged.
+- **Feed:** what each source changed, with the words behind it. Take back a line, or say what is wrong and it is put right.
+- **Where to look:** a list of places outside the folder and what each is in charge of. Bregma suggests new ones.
+- **Setup** makes the folders for it and tells agents to start at the wiki. People and terms live there now, no longer in `people/` and `reference/`, unless you leave the wiki out.
+
 ## 0.8.0 (26.12.2026)
 
 - **Fetching mail:** `bregma mail fetch` brings new mails from a mailbox (IMAP) or from a folder where another program puts them. `bregma mail run --fetch` does both steps. It changes nothing in the mailbox, catches up after missed days, and one broken mail no longer holds up the others.

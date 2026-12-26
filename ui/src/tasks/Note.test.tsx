@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Note, safeUrl } from "./Note";
+import { Note } from "./Note";
+import { safeUrl } from "./safeUrl";
 
 const show = (text: string, tick = vi.fn()) => ({
   ...render(<Note text={text} tick={tick} />),

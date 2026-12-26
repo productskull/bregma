@@ -44,14 +44,15 @@ def answer(monkeypatch, *given):
 def test_a_new_folder_gets_everything(shed):
     assert setup(shed) == 0
     folders = {p.name for p in shed.iterdir() if p.is_dir()}
-    assert folders == {*workspace.FOLDER_KEYS, "templates", ".bregma"}
+    wanted = set(workspace.FOLDER_KEYS) - {"people", "reference"}  # the wiki holds them
+    assert folders == {*wanted, "templates", ".bregma"}
     assert (shed / "tasks/archive").is_dir()
     assert set(tree(shed)) == {
         "AGENTS.md",
         "CLAUDE.md",
-        "reference/glossary.md",
+        "where-to-look.md",
         ".bregma/workspace.json",
-        *(f"templates/{n}.md" for n in ("task", "project", "person", "meeting", "decision")),
+        *(f"templates/{n}.md" for n in ("task", "project", "meeting", "decision")),
     }
     assert settings(shed) == {
         "schema": 1,
@@ -94,7 +95,7 @@ def test_own_files_are_never_changed(shed):
     assert (shed / "AGENTS.md").read_text() == "mine"
     assert (shed / "CLAUDE.md").is_symlink()
     assert (shed / "templates/task.md").read_text() == ""
-    assert (shed / "templates/person.md").exists()
+    assert (shed / "templates/project.md").exists()
 
 
 def test_a_second_run_adds_only_what_is_missing(shed):
@@ -107,11 +108,24 @@ def test_a_second_run_adds_only_what_is_missing(shed):
 
 
 def test_left_out_folders_take_their_templates_and_lines_along(shed):
-    assert setup(shed, "--without", "projects, notes") == 0
+    assert setup(shed, "--without", "projects, notes, wiki") == 0
     text = (shed / "AGENTS.md").read_text()
     assert "projects" not in text and "notes/" not in text and "people/" in text
     names = {p.name for p in (shed / "templates").iterdir()}
     assert names == {"task.md", "person.md"}
+    assert "wiki" not in text and not (shed / "sources").exists() and not (shed / "where-to-look.md").exists()
+
+
+def test_with_a_wiki_the_rules_say_where_to_start(shed):
+    assert setup(shed) == 0
+    text = (shed / "AGENTS.md").read_text()
+    assert "`wiki/index.md`" in text and "Sort it into" not in text and "reference/" not in text
+
+
+def test_people_that_are_there_already_stay_in_use(shed):
+    (shed / "people").mkdir(parents=True)
+    assert setup(shed) == 0
+    assert "`people/`" in (shed / "AGENTS.md").read_text() and (shed / "templates/person.md").exists()
 
 
 @pytest.mark.parametrize("given", ["tasks", "cellar"])
@@ -130,7 +144,7 @@ def test_mapped_names_are_used_and_other_settings_stay(shed):
         "beds": 3,
     }
     (shed / ".bregma/workspace.json").write_text(json.dumps(given))
-    assert setup(shed) == 0
+    assert setup(shed, "--without", "wiki") == 0
     assert (shed / "todo/old").is_dir() and (shed / "lookup/glossary.md").exists()
     assert not (shed / "tasks").exists()
     assert "state: open" in (shed / "templates/task.md").read_text()

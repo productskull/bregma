@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.8.0. The state of each part is in section 2. Tasks, mail, status and setup have specs of their own: [TASKS.md](TASKS.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md).
+Version 0.8.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md).
 
 ## 1. What it is
 
@@ -27,6 +27,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 | Releases and deployment | Built, 0.3.0 |
 | Setup of a new workspace, in English and German | Built, 0.5.0 ([SETUP.md](SETUP.md)) |
 | Status page, watching jobs on another machine | Built, 0.6.0 ([STATUS.md](STATUS.md)) |
+| Wiki: sources become pages, with a feed of every change | Built, not released yet ([WIKI.md](WIKI.md)) |
 | Tools | Designed (section 11) |
 
 Out, on purpose, until there is a reason: arranging cards in the browser, more than one workspace in one window, opening it from another device, plugins.
@@ -35,7 +36,7 @@ Out, on purpose, until there is a reason: arranging cards in the browser, more t
 
 ```
 bregma/
-  cli.py              open, serve, sign-out, setup, mail, status
+  cli.py              open, serve, sign-out, setup, mail, status, wiki
   workspace.py        the folder: name, known folders, settings
   store.py            safe reading and writing of .bregma/ files
   tasks/              the only place that reads and writes task files
@@ -44,6 +45,7 @@ bregma/
   status/             watching jobs, sign-ins and models, and what the page says about them
   jobs/mail/          mail to tasks, by hand or on a schedule
   jobs/mail/fetch/    fetching mails from a mailbox or a folder
+  wiki/               sources, pages, checks, the feed, and the call of Claude Code
   theme.py            colours from one base hue (from v1)
   build.py            builds the UI when it is missing or older than its source
   server/
@@ -52,6 +54,7 @@ bregma/
     tasks_api.py      tasks, views, order, undo
     status_api.py     what the reports say
     sync_api.py       the state of the sync, starting it, answers
+    wiki_api.py       feed, pages, undo, and starting a run
     signin.py         cookie, sign-in links, form token (from v1)
     running.py        whether the code on disk is newer than the server
     launch.py         start, find a running server, ports (from v1)
@@ -67,6 +70,7 @@ ui/
     pages/            Home, Tasks, Settings, NotFound
     status/           the Status page
     tasks/            the Tasks page: views, filters, list, board, dragging, details
+    wiki/             the Wiki page: feed, pages, a source beside them
     styles/           tokens, base, shell, components
 tests/                server and job tests (pytest)
 tools/                release and deploy scripts
@@ -101,7 +105,7 @@ UI tests sit next to what they test (`*.test.tsx`, Vitest).
 }
 ```
 
-`name` defaults to the folder's name. `person` and `language` are used by [setup](SETUP.md), which also keeps the folders left out in `setup.without`. Known folder keys: `inbox`, `tasks`, `projects`, `people`, `notes`, `reference`, `tools`. Each defaults to a folder of the same name. A mapped path is relative and must stay inside the workspace after links are resolved, otherwise it counts as missing.
+`name` defaults to the folder's name. `person` and `language` are used by [setup](SETUP.md), which also keeps the folders left out in `setup.without`. Known folder keys: `inbox`, `tasks`, `projects`, `people`, `notes`, `reference`, `tools`, `sources`, `wiki`. Each defaults to a folder of the same name. A mapped path is relative and must stay inside the workspace after links are resolved, otherwise it counts as missing.
 
 ## 5. Home cards and the Tasks overview
 
@@ -153,7 +157,7 @@ All under `/api/v1`, JSON in UTF-8. Every call needs the sign-in cookie. Every `
 
 `updated` is true when the app's Python files on disk are no longer the ones this server started with. The UI is read from disk on every load, the server's code only at start, so after an update new pages would meet an old server. Every page then says "Bregma was updated, please restart it" and how. An answer without `updated` comes from a server that is older than this field, and counts as true.
 
-`folders` lists all seven known keys in the order of section 4. `problems` holds plain sentences about settings that were ignored, for example a damaged file.
+`folders` lists all nine known keys in the order of section 4. `problems` holds plain sentences about settings that were ignored, for example a damaged file.
 
 **`GET /api/v1/tasks/summary`**
 
@@ -187,7 +191,7 @@ All under `/api/v1`, JSON in UTF-8. Every call needs the sign-in cookie. Every `
 | 422 | `invalid` | A value breaks a rule. The message names it |
 | 500 | `failed` | Anything else. No details in the answer |
 
-Other addresses: `/`, `/tasks` and `/settings` give `index.html` when signed in, otherwise `signed-out.html` with 401. `/login?token=...`, `/hello`, `/theme.css`, `/signed-out.css`, `/favicon.svg`, `/assets/...` and `/fonts/...` need no sign-in. An unknown address gives `index.html` with 404 when signed in; the UI shows "Page not found".
+Other addresses: `/`, `/tasks`, `/wiki` with what is below it, and `/settings` give `index.html` when signed in, otherwise `signed-out.html` with 401. `/login?token=...`, `/hello`, `/theme.css`, `/signed-out.css`, `/favicon.svg`, `/assets/...` and `/fonts/...` need no sign-in. An unknown address gives `index.html` with 404 when signed in; the UI shows "Page not found".
 
 `/theme.css` holds the colour variables, the zoom and nothing personal. Density is set by the UI as `data-density` on `<html>`.
 
@@ -202,12 +206,12 @@ The server can read private files, so any web page or program that reaches it is
 5. **Other sites.** Requests that the browser marks as coming from another site or port are refused, and a `PUT` with a foreign `Origin` is refused. No CORS headers, ever.
 6. **Token on every write,** compared in constant time.
 7. **Strict headers on every answer.** CSP with only `'self'` (no inline script or style, no `data:`), `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cache-Control: no-store`. Static files may use `no-cache` instead.
-8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The mail job also writes its decisions folder, and `bregma mail fetch` the folder `mail.source`. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes and never changes an existing file apart from the settings; the server cannot start it. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
+8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The wiki writes `inbox`, `sources`, `wiki` and `where-to-look.md`, where a workspace has a wiki. The mail job also writes its decisions folder, and `bregma mail fetch` the folder `mail.source`. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes and never changes an existing file apart from the settings; the server cannot start it. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
 10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used. A note is rendered from Markdown without raw HTML and without loading pictures; its links open in a new tab, `http` and `https` only.
-11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer. `bregma mail fetch` reads the mailboxes named in the settings and changes nothing in them. `bregma status check`, on a machine where someone sets it up, asks the Claude API for its list of models and sends nothing of the workspace. It also runs the alert command, if the person named one.
+11. **Nothing leaves.** No analytics, no remote fonts, no update check. No access log. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer. `bregma mail fetch` reads the mailboxes named in the settings and changes nothing in them. `bregma status check`, on a machine where someone sets it up, asks the Claude API for its list of models and sends nothing of the workspace. It also runs the alert command, if the person named one. A run of the wiki, started by the person, gives the source at hand and the pages to Claude Code, which sends them to Claude.
 12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server, `anthropic` only where the mail job runs.
-13. **The server runs no command from the settings.** The commands of the status check run only from `bregma status check`, as lists without a shell, with a time limit. No address of the API can start or change them. The same goes for the command that gives a mailbox's password, which runs only from `bregma mail fetch` and `bregma mail run --fetch`.
+13. **The server runs no command from the settings.** The commands of the status check run only from `bregma status check`, as lists without a shell, with a time limit. No address of the API can start or change them. The same goes for the command that gives a mailbox's password, which runs only from `bregma mail fetch` and `bregma mail run --fetch`. A person can start a run of the wiki from the page: that is one fixed command, and nothing from the request or the settings is part of it. Claude Code gets no commands, no web and no connectors in it, and only a copy of the pages.
 
 A program already running as you can read the same files without Bregma. This does not protect against that.
 
@@ -220,6 +224,7 @@ A program already running as you can read the same files without Bregma. This do
 | `bregma sign-out [folder]` | Signs every browser out |
 | `bregma setup FOLDER` | Makes a new or existing folder a workspace ([SETUP.md](SETUP.md)) |
 | `bregma mail fetch`, `run`, `replay`, `explain` | Mail to tasks ([MAIL.md](MAIL.md), [FETCH.md](FETCH.md)) |
+| `bregma wiki run`, `add`, `feed`, `undo` | Sources to pages ([WIKI.md](WIKI.md)) |
 | `bregma status check FOLDER --machine NAME` | Looks at the jobs of this machine once ([STATUS.md](STATUS.md)) |
 
 `open` and `serve` take `--port` (default 8800, then the next free one). `open` takes `--no-browser` and then only prints the address, which is how an agent opens it in a browser beside the chat. If a server for the folder already runs, both give a new sign-in address for it and exit.
@@ -230,11 +235,12 @@ A program already running as you can read the same files without Bregma. This do
 
 Carried over from v1: OKLCH colours from one base hue checked for contrast, Geist, square corners, light and dark, three densities, a 3 px accent line on top.
 
-- **Frame.** From 720 px a sidebar: workspace name on top, **Home**, **Tasks**, and **Settings** at the foot. Below 720 px a top bar with the name and a bottom bar with the three places.
+- **Frame.** From 720 px a sidebar: workspace name on top, **Home**, **Tasks**, **Wiki** where the workspace has one, and **Settings** at the foot. Below 720 px a top bar with the name and a bottom bar with the same places.
 - **Home.** A heading, then the cards in a grid that fills the width (columns at least 320 px, one column on a phone).
 - **Tasks overview.** Title "Tasks" linking to the Tasks page, four numbers, the bar chart. Horizontal bars in the order of time with the name on the left and the count at the end. Overdue is in the critical colour, the others in the accent colour. All zero is shown as "No open tasks". Without a tasks folder: "No tasks folder found in this workspace."
 - **States.** While loading, the card keeps its size. When a refresh fails, the last numbers stay and a line says so, with **Try again**. When the sign-in has ended, the page says how to sign in again.
 - **Tasks.** See [TASKS.md](TASKS.md), section 5.
+- **Wiki.** See [WIKI.md](WIKI.md), section 9.
 - **Settings.** Two tabs, Look and Status. The look: base colour with swatches, or a hue of your own, light or dark, density, zoom. A change saves and shows at once. Below: workspace name, path, version.
 - **Reach.** Everything works by keyboard. Focus is visible and goes back to where it was when a dialog or menu closes. Controls have names. Text contrast is at least 4.5:1. Motion respects `prefers-reduced-motion`.
 
@@ -275,8 +281,8 @@ Written down now so the scaffold does not get in its way.
 
 ## 12. Next chunks
 
-1. Tools, as in section 11.
-2. More ways in: notes and pasted text become untriaged tasks, as mail does.
-3. Context upkeep: an agent proposes updates to project and people pages.
+1. Wiki: recordings turned into text on this computer ([WIKI.md](WIKI.md), section 12).
+2. Tools, as in section 11, when there is a concrete problem for one.
+3. More ways in: notes and pasted text become untriaged tasks, as mail does.
 
 Each is used for about a week before the next one starts.

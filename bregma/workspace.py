@@ -10,7 +10,7 @@ from pathlib import Path
 from . import store, theme
 from .tasks.model import FIELDS
 
-FOLDER_KEYS = ("inbox", "tasks", "projects", "people", "notes", "reference", "tools")
+FOLDER_KEYS = ("inbox", "tasks", "projects", "people", "notes", "reference", "tools", "sources", "wiki")
 ARCHIVE = "archive"
 
 

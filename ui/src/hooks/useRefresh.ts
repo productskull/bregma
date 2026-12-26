@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 
 export const REFRESH_MS = 30_000;
 /** A request still open after this long is given up, so it cannot block the next one. */
@@ -6,7 +6,8 @@ export const GIVE_UP_MS = 20_000;
 
 /**
  * Loads once, then on focus, on becoming visible and every 30 s while visible.
- * A failure keeps the last answer. `load` must not change between renders.
+ * A failure keeps the last answer. A new `load` starts over at once and keeps the last answer
+ * until it has one, so it must only change when something else is wanted.
  */
 export function useRefresh<T>(load: (signal: AbortSignal) => Promise<T>) {
   const [data, setData] = useState<T | null>(null);
@@ -52,5 +53,13 @@ export function useRefresh<T>(load: (signal: AbortSignal) => Promise<T>) {
     };
   }, [refresh]);
 
-  return { data, error, retry: refresh };
+  /** Shows what a write answered. A request still open is older than that, so it is dropped. */
+  const put = useCallback((next: SetStateAction<T | null>) => {
+    current.current?.controller.abort();
+    current.current = null;
+    setData(next);
+    setError(null);
+  }, []);
+
+  return { data, error, retry: refresh, put };
 }

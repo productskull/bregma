@@ -2,9 +2,7 @@
 import { createContext, useContext } from "react";
 import Markdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-
-/** Only web addresses become links; anything else stays plain text. */
-export const safeUrl = (url: string) => (/^https?:/i.test(url) ? url : "");
+import { safeUrl } from "./safeUrl";
 
 type Tick = (line: number, text: string, checked: boolean) => void;
 
