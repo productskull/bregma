@@ -173,8 +173,8 @@ class Gatherer:
 
 
 def _lasting(task: Task) -> str:
-    """The fields that change what a brief says. Being moved to another day does not."""
-    return "\n".join([task.title, task.due or "", task.project, task.waiting_on])
+    """The fields that change what a brief says. Another date does not."""
+    return "\n".join([task.title, task.project, task.waiting_on])
 
 
 def _fields(task: Task) -> str:

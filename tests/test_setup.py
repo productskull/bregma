@@ -12,7 +12,16 @@ from bregma.setup import plan as plans
 from bregma.setup import system
 from bregma.tasks.frontmatter import Doc
 
-SKILLS = ("bregma", "build-tool", "get-started", "meeting-brief", "meeting-notes", "weekly-reset")
+SKILLS = (
+    "bregma",
+    "build-tool",
+    "get-started",
+    "goals",
+    "meeting-brief",
+    "meeting-notes",
+    "plan-day",
+    "weekly-reset",
+)
 
 
 @pytest.fixture
@@ -57,6 +66,7 @@ def test_a_new_folder_gets_everything(shed):
         "where-to-look.md",
         ".bregma/workspace.json",
         "me.md",
+        "goals.md",
         ".gitignore",
         *(f".claude/skills/{n}/SKILL.md" for n in SKILLS),
         *(f"templates/{n}.md" for n in ("task", "project", "meeting", "decision", "role-log")),
@@ -64,7 +74,7 @@ def test_a_new_folder_gets_everything(shed):
     saved = settings(shed)
     made = saved["setup"].pop("files")
     assert set(made) == set(tree(shed)) - {
-        "me.md", ".gitignore", "where-to-look.md", ".bregma/workspace.json",
+        "me.md", "goals.md", ".gitignore", "where-to-look.md", ".bregma/workspace.json",
     }  # fmt: skip
     assert saved == {
         "schema": 1,

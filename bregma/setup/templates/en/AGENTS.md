@@ -8,6 +8,7 @@ Plain files, for people and agents. This page says what is where and how to work
 | Folder | Holds |
 |---|---|
 | `me.md` | Who the person is, how they like things, and their own rules |
+[[notes]]| `goals.md` | What this quarter is for, at most five goals. The skill `goals` says how |
 [[no_wiki]]| `{{folder:inbox}}/` | Anything unsorted. Sort it into the other folders |
 [[wiki]]| `{{folder:wiki}}/` | What is known about people, projects, products, the market and how we work. Written by Bregma from the sources |
 [[wiki]]| `{{folder:sources}}/` | The originals behind the wiki, unchanged |
@@ -16,11 +17,11 @@ Plain files, for people and agents. This page says what is where and how to work
 | `{{folder:tasks}}/` | One file per task. Done and dropped ones in `{{folder:tasks}}/{{archive}}/` |
 [[projects]]| `{{folder:projects}}/<name>/` | One folder per project. Its `README.md` holds goal, status and decisions |
 [[people]]| `{{folder:people}}/` | One file per person |
-[[notes]]| `{{folder:notes}}/` | Meetings, decisions and thinking, named `YYYY-MM-DD-topic.md` |
+[[notes]]| `{{folder:notes}}/` | Meetings, decisions and thinking, named `YYYY-MM-DD-topic.md`. The outcomes of a week are in `YYYY-Www-week.md` |
 [[reference]]| `{{folder:reference}}/` | Things to look up. Terms are in `glossary.md` |
 [[tools]]| `{{folder:tools}}/` | Own tools, one folder each. The skill `build-tool` says how |
 | `templates/` | Copy one of these for a new file |
-| `.claude/skills/` | How to do things that come up again: tasks, getting started, meetings, the week, building tools |
+| `.claude/skills/` | How to do things that come up again: tasks, getting started, meetings, the day, the week, goals, building tools |
 
 ## Rules
 

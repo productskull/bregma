@@ -28,6 +28,7 @@ FILES = {
     "decision.md": ("notes", "templates/decision.md"),
     "where-to-look.md": ("wiki", "where-to-look.md"),
     "me.md": (None, "me.md"),
+    "goals.md": ("notes", "goals.md"),
     "gitignore": (None, ".gitignore"),
     "role-log.md": ("notes", "templates/role-log.md"),
     "skill.md": (None, ".claude/skills/bregma/SKILL.md"),
@@ -36,9 +37,11 @@ FILES = {
     "skill-meeting-brief.md": ("notes", ".claude/skills/meeting-brief/SKILL.md"),
     "skill-meeting-notes.md": ("notes", ".claude/skills/meeting-notes/SKILL.md"),
     "skill-weekly-reset.md": ("notes", ".claude/skills/weekly-reset/SKILL.md"),
+    "skill-plan-day.md": ("notes", ".claude/skills/plan-day/SKILL.md"),
+    "skill-goals.md": ("notes", ".claude/skills/goals/SKILL.md"),
 }
 # only a start: from the first day on they are the person's, so a newer version is of no use
-THEIRS = {"me.md", "gitignore", "glossary.md", "where-to-look.md"}
+THEIRS = {"me.md", "goals.md", "gitignore", "glossary.md", "where-to-look.md"}
 ONLY_WITH = re.compile(r"\[\[(\w+)\]\]")
 BLANK = re.compile(r"\{\{(\w+)(?::(\w+))?\}\}")
 

@@ -8,6 +8,7 @@ Einfache Dateien, für Menschen und Agenten. Diese Seite sagt, was wo liegt und 
 | Ordner | Inhalt |
 |---|---|
 | `me.md` | Wer der Mensch ist, wie er es mag, und seine eigenen Regeln |
+[[notes]]| `goals.md` | Wofür dieses Quartal da ist, höchstens fünf Ziele. Wie, sagt der Skill `goals` |
 [[no_wiki]]| `{{folder:inbox}}/` | Alles Unsortierte. Wird in die anderen Ordner einsortiert |
 [[wiki]]| `{{folder:wiki}}/` | Was über Personen, Projekte, Produkte, den Markt und die Arbeitsweise bekannt ist. Schreibt Bregma aus den Quellen |
 [[wiki]]| `{{folder:sources}}/` | Die Originale hinter dem Wiki, unverändert |
@@ -16,11 +17,11 @@ Einfache Dateien, für Menschen und Agenten. Diese Seite sagt, was wo liegt und 
 | `{{folder:tasks}}/` | Eine Datei pro Aufgabe. Erledigte und verworfene in `{{folder:tasks}}/{{archive}}/` |
 [[projects]]| `{{folder:projects}}/<name>/` | Ein Ordner pro Projekt. Ziel, Stand und Entscheidungen stehen in seiner `README.md` |
 [[people]]| `{{folder:people}}/` | Eine Datei pro Person |
-[[notes]]| `{{folder:notes}}/` | Besprechungen, Entscheidungen und Gedanken, benannt `YYYY-MM-DD-thema.md` |
+[[notes]]| `{{folder:notes}}/` | Besprechungen, Entscheidungen und Gedanken, benannt `YYYY-MM-DD-thema.md`. Die Ergebnisse einer Woche stehen in `YYYY-Www-week.md` |
 [[reference]]| `{{folder:reference}}/` | Zum Nachschlagen. Begriffe stehen in `glossary.md` |
 [[tools]]| `{{folder:tools}}/` | Eigene Werkzeuge, je ein Ordner. Wie, sagt der Skill `build-tool` |
 | `templates/` | Vorlagen. Für eine neue Datei eine davon kopieren |
-| `.claude/skills/` | Wie Wiederkehrendes gemacht wird: Aufgaben, Loslegen, Besprechungen, die Woche, Werkzeuge bauen |
+| `.claude/skills/` | Wie Wiederkehrendes gemacht wird: Aufgaben, Loslegen, Besprechungen, der Tag, die Woche, Ziele, Werkzeuge bauen |
 
 ## Regeln
 

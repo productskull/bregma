@@ -55,3 +55,13 @@
 .kv dd{margin:0;overflow-wrap:anywhere}
 .kv ul{list-style:none;margin:0;padding:0}
 @media (max-width:420px){.kv{grid-template-columns:minmax(0,1fr)}}
+
+/* The outcomes of the week on Home. */
+.outcomes{display:flex;flex-direction:column;gap:var(--s-4);list-style:none;margin:0;padding:0}
+.outcomes label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s-3);align-items:start;cursor:pointer;overflow-wrap:anywhere}
+.outcomes input{min-height:0;margin:var(--s-1) 0 0;accent-color:var(--accent)}
+.outcome-note{margin:0 0 0 var(--s-6);font:var(--w-text) var(--t-small) var(--font-body);color:var(--muted)}
+.outcome-note summary{cursor:pointer}
+.outcome-note span+span{margin-left:var(--s-3)}
+.outcome-note ul{list-style:none;margin:0;padding:0}
+.outcome-note li{padding:var(--s-2) 0;overflow-wrap:anywhere}

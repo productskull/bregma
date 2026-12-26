@@ -21,6 +21,7 @@ Nimm `bregma task`, um Aufgaben zu lesen und zu ändern. Es antwortet als Text o
 | Zusammenlegen | `bregma task merge NAME --into NAME` |
 | Zurücknehmen | `bregma task undo ID`, mit der Nummer, die jede Änderung ausgibt |
 | Dem Menschen zeigen | `bregma task link NAME` |
+| Die Ergebnisse der Woche | `bregma week`, `--last` für die Woche davor |
 | Der Tag in Kürze | `bregma summary` |
 
 - `list` und `show` geben `NAME@VERSION` aus. Gib das beim Ändern so zurück: Hat jemand die Aufgabe inzwischen geändert, wird nichts geschrieben und du siehst den jetzigen Stand (Exit-Code 4). Lies sie dann neu, bevor du weitermachst.

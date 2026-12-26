@@ -1,6 +1,6 @@
 # Setup: spec
 
-Version 3, 26.12.2026. Built in 0.5.0, the wiki in 0.9.0. Follows [SPEC.md](SPEC.md).
+Version 4, 26.12.2026. Built in 0.5.0, the wiki in 0.9.0, goals and the day in 0.15.0. Follows [SPEC.md](SPEC.md).
 
 ## 1. What it is for
 
@@ -34,7 +34,7 @@ An option answers its question in advance. `--yes` asks nothing and takes the de
 - **A file without a mark**, from before 0.12.0 or the person's own, is never updated. If its text is the present one it gets a mark. Otherwise setup names it once, and `setup.files` keeps an empty mark for it. `--show FILE` works for it too.
 - **A file the person deleted** comes back with `bregma setup FOLDER`, not with `--update`.
 - **An older Bregma puts nothing back.** `setup.version` holds the newest version that set the workspace up, for example on another computer.
-- **`me.md`, `where-to-look.md`, `glossary.md` and `.gitignore`** are only a start and belong to the person. They are never updated.
+- **`me.md`, `goals.md`, `where-to-look.md`, `glossary.md` and `.gitignore`** are only a start and belong to the person. They are never updated.
 - **Repeating is safe.** The answers are kept in the settings and offered again. What is missing is added, and a folder that was left out stays out.
 - **Settings:** only the answers are written, all other keys stay. Damaged settings stop setup before anything is written.
 - **Inside the folder only.** A folder or file that leads outside through a link stops setup before anything is written.
@@ -47,6 +47,7 @@ An option answers its question in advance. `--yes` asks nothing and takes the de
 AGENTS.md          what is where, and the rules
 CLAUDE.md          points to AGENTS.md
 me.md              who the person is, how they like things, their own rules
+goals.md           what the quarter is for
 .gitignore         sign-ins and leftovers that never go into git
 inbox/             what the wiki is made from, unsorted
 sources/           the originals, unchanged
@@ -55,10 +56,11 @@ where-to-look.md   places outside the folder
 tasks/             one file per task
   archive/         done and dropped
 projects/          <name>/README.md for each project
-notes/             YYYY-MM-DD-topic.md
+notes/             YYYY-MM-DD-topic.md, and YYYY-Www-week.md for a week
 tools/             own small tools
 templates/         task, project, meeting, decision, role log
-.claude/skills/    bregma, build-tool, get-started, meeting-brief, meeting-notes, weekly-reset
+.claude/skills/    bregma, build-tool, get-started, goals, meeting-brief, meeting-notes, plan-day,
+                   weekly-reset
 .claude/skills/bregma/SKILL.md   tells agents how to use the commands
 .bregma/
   workspace.json   the answers
@@ -66,7 +68,7 @@ templates/         task, project, meeting, decision, role log
 
 **With `wiki` left out** there is no `sources/` and no `where-to-look.md`. Instead there are `people/` (one file per person, with a template) and `reference/glossary.md`. With a wiki its pages hold these, so they are made only when their folder is there already.
 
-`tasks` cannot be left out. Without another folder, its templates and its lines in `AGENTS.md` are left out too: `project.md` belongs to `projects`, `person.md` to `people`, `meeting.md`, `decision.md`, `role-log.md` and the skills for meetings and the week to `notes`.
+`tasks` cannot be left out. Without another folder, its templates and its lines in `AGENTS.md` are left out too: `project.md` belongs to `projects`, `person.md` to `people`, `meeting.md`, `decision.md`, `role-log.md`, `goals.md` and the skills for meetings, the day, the week and goals to `notes`.
 
 Keys in `workspace.json`: `name`, `person`, `language`, `theme.base`, `setup.without` with the folders left out, `setup.files` with the marks, and `setup.version`.
 
@@ -78,7 +80,9 @@ Keys in `workspace.json`: `name`, `person`, `language`, `theme.base`, `setup.wit
 | `meeting-brief` | From participants, topics or both: a cheat sheet and where things stand, saved in `notes/`. A file in `templates/briefs/` adds questions for a kind of meeting |
 | `meeting-notes` | From a transcript or notes: tasks, decisions and what is open, written after a yes. The original goes into the inbox |
 | `build-tool` | A tool of the workspace that shows up on Home ([TOOLS.md](TOOLS.md)). Only with the folder `tools` |
-| `weekly-reset` | Three outcomes for the week and what will not happen. On request a status for others |
+| `goals` | At most five goals for the quarter, in `goals.md` ([WEEK.md](WEEK.md)) |
+| `weekly-reset` | Three outcomes for the week, which goal each serves, and what will not happen. On request a status for others |
+| `plan-day` | What stays today, what moves to another day, and one task to start with |
 
 `me.md` is read by agents first, and the wiki gets it to know who "I" is ([WIKI.md](WIKI.md), section 5).
 

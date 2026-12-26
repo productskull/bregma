@@ -20,6 +20,7 @@ from .sync import cli as sync
 from .tasks import cli as task
 from .tools import cli as tool
 from .update import cli as update
+from .week import cli as week
 from .wiki import cli as wiki
 
 
@@ -74,6 +75,7 @@ def _add_jobs(commands) -> None:
     sync.add_parser(commands)
     streak.add_parser(commands)
     summary.add_parser(commands)
+    week.add_parser(commands)
     card.add_parser(commands)
     mail.add_parser(commands)
     status.add_parser(commands)

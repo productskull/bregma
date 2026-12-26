@@ -21,19 +21,9 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Route
 
-from .. import briefs, store, streak, sync, tasks, tools, wiki, workspace
-from . import (
-    api,
-    briefs_api,
-    running,
-    signin,
-    status_api,
-    sync_api,
-    tasks_api,
-    tools_api,
-    update_api,
-    wiki_api,
-)
+from .. import briefs, store, streak, tasks, tools, week, wiki, workspace
+from .. import sync as syncing
+from . import api, briefs_api, routes, running, signin, tools_api, week_api, wiki_api
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 PAGES = ("/", "/tasks", "/settings", "/settings/status", "/wiki", "/wiki/pages", "/tools")
@@ -298,54 +288,6 @@ def _api_error(request: Request, exc: api.ApiError) -> Response:
     return api.error(exc.status, exc.code, exc.message)
 
 
-def _workspace_routes() -> list[Route]:
-    def read(path: str, handler: Callable) -> Route:
-        return Route(f"/api/v1{path}", _signed_in_api(handler))
-
-    def write(method: str, path: str, handler: Callable) -> Route:
-        return Route(f"/api/v1{path}", _signed_in_api(handler, write=True), methods=[method])
-
-    return [
-        read("/tasks/summary", tasks_api.tasks_summary),
-        read("/tasks", tasks_api.task_list),
-        write("POST", "/tasks", tasks_api.task_create),
-        write("PUT", "/tasks/order", tasks_api.order_put),
-        read("/tasks/{name}", tasks_api.task_get),
-        write("PATCH", "/tasks/{name}", tasks_api.task_change),
-        write("POST", "/tasks/{name}/check", tasks_api.task_check),
-        write("POST", "/undo/{id}", tasks_api.undo),
-        read("/views", tasks_api.views_get),
-        write("PUT", "/views", tasks_api.views_put),
-        read("/briefs", briefs_api.state),
-        write("POST", "/briefs/today", briefs_api.today),
-        read("/briefs/{name}", briefs_api.one),
-        write("POST", "/briefs/{name}", briefs_api.make),
-        read("/status", status_api.state),
-        read("/setup", update_api.setup_state),
-        write("POST", "/update/check", update_api.check),
-        read("/sync", sync_api.state),
-        write("POST", "/sync", sync_api.start),
-        write("POST", "/sync/answers", sync_api.answer),
-        read("/wiki", wiki_api.state),
-        write("POST", "/wiki/run", wiki_api.run),
-        write("POST", "/wiki/add", wiki_api.add),
-        write("POST", "/wiki/correct", wiki_api.correct),
-        read("/wiki/feed", wiki_api.entries),
-        write("POST", "/wiki/feed/{id}/undo", wiki_api.undo),
-        write("POST", "/wiki/feed/{id}/settle", wiki_api.settle),
-        write("POST", "/wiki/feed/{id}/place", wiki_api.take_place),
-        write("POST", "/wiki/feed/{id}/gone", wiki_api.gone),
-        write("POST", "/wiki/feed/{id}/again", wiki_api.again),
-        read("/wiki/pages", wiki_api.pages),
-        read("/wiki/page", wiki_api.page),
-        read("/wiki/source", wiki_api.source),
-        read("/tools", tools_api.state),
-        read("/tools/{id}/data", tools_api.data),
-        write("POST", "/tools/{id}/run", tools_api.run),
-        write("POST", "/tools/{id}/allow", tools_api.allow),
-    ]
-
-
 def _task_error(request: Request, exc: tasks.TaskError) -> Response:
     words = str(exc)
     if isinstance(exc, tasks.Changed):
@@ -377,9 +319,9 @@ def create_app(
 ) -> Starlette:
     """The app for one workspace, served on 127.0.0.1:`port`. Writes nothing in the workspace."""
     root = Path(root).resolve()
-    routes = [
+    addresses = [
         Route("/api/v1/bootstrap", _signed_in_api(api.bootstrap)),
-        *_workspace_routes(),
+        *routes.workspace(_signed_in_api),
         Route("/api/v1/theme", _signed_in_api(api.put_theme, write=True), methods=["PUT"]),
         Route("/login", login),
         Route("/hello", hello),
@@ -395,7 +337,7 @@ def create_app(
     ]
     hosts = frozenset({f"127.0.0.1:{port}", f"localhost:{port}"})
     app = Starlette(
-        routes=routes,
+        routes=addresses,
         middleware=[Middleware(Checks, hosts=hosts)],
         exception_handlers={
             HTTPException: _http_error,
@@ -403,6 +345,7 @@ def create_app(
             tasks.TaskError: _task_error,
             store.Damaged: _damaged,
             briefs.BriefError: briefs_api.answer_error,
+            week.WeekError: week_api.answer_error,
             wiki.WikiError: wiki_api.answer_error,
             tools.ToolError: tools_api.answer_error,
         },
@@ -413,7 +356,7 @@ def create_app(
     app.state.links = signin.Links(port)
     app.state.undo = tasks.Journal()
     app.state.code = running.Code()
-    app.state.sync = sync.Syncer(root)
+    app.state.sync = syncing.Syncer(root)
     app.state.briefs = briefs_api.Starter(root)
     app.state.wiki = wiki_api.Starter(root)
     app.state.cookie = signin.cookie_name(root)

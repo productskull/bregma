@@ -21,6 +21,7 @@ Use `bregma task` for every read and change of a task. It answers as text, or as
 | Join two | `bregma task merge NAME --into NAME` |
 | Take back | `bregma task undo ID`, with the id every change prints |
 | Show the person | `bregma task link NAME` |
+| The outcomes of the week | `bregma week`, `--last` for the week before |
 | The day in short | `bregma summary` |
 
 - `list` and `show` print `NAME@VERSION`. Give it back like this when you change the task: if someone changed it meanwhile, nothing is written and you see the task as it is now (exit code 4). Read it again before you go on.

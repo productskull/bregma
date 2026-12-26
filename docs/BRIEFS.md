@@ -16,7 +16,7 @@ A short text on top of a task that lets the person start cold: where it stands, 
 
 Length decides nothing by itself. When in doubt it is `clear`, because a brief nobody needed costs attention.
 
-A task is looked at again only when its title, note, due date, project, whom it waits for, or a file its note names has changed. Moving it to another day changes nothing.
+A task is looked at again only when its title, note, project, whom it waits for, or a file its note names has changed. Another date changes nothing.
 
 ## 3. The brief
 
