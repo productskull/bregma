@@ -278,7 +278,8 @@ def test_an_unexpected_error_tells_nothing(garden, web):
 
 
 def test_nothing_leaves_this_computer():
-    """Rule 11: only the launcher talks over the network, and only to 127.0.0.1."""
+    """Rule 11: only the launcher talks over the network, and only to 127.0.0.1, and the command that
+    sends the summary, only to the two chats."""
     network = {"urllib", "http", "socket", "httpx", "requests", "ftplib", "smtplib", "xmlrpc", "asyncio"}
     for path in PACKAGE.rglob("*.py"):
         source = path.read_text()
@@ -291,6 +292,9 @@ def test_nothing_leaves_this_computer():
         if path.name == "launch.py":
             urls = [part.split("/")[0] for part in source.split("http://")[1:]]
             assert urls and all(u.startswith("127.0.0.1:") for u in urls)
+        elif path.relative_to(PACKAGE).as_posix() == "summary/send.py":
+            urls = {part.split("/")[0] for part in source.split("https://")[1:]}
+            assert urls == {"discord.com", "hooks.slack.com"} and "http://" not in source
         else:
             assert not imported & network, f"{path.name} imports {imported & network}"
 
@@ -320,10 +324,10 @@ def test_writes_stay_in_the_settings_tasks_and_archive_folders(client, garden):
 
 
 def test_other_programs_are_started_in_six_places_only():
-    """Rules 11 and 13: the UI build, git, what the status check watches, a mailbox's password,
+    """Rules 11 and 13: the UI build, git, what the status check watches, a password or token,
     Claude Code for the wiki, and its run."""
     found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "subprocess" in p.read_text()}
-    known = {"build.py", "sync/git.py", "status/watch.py", "jobs/mail/fetch/settings.py"}
+    known = {"build.py", "sync/git.py", "status/watch.py", "secret.py"}
     assert found == known | {"wiki/engine.py", "server/wiki_api.py"}
 
 
@@ -332,5 +336,13 @@ def test_only_the_fetching_opens_a_mailbox_and_the_server_never_does():
     found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "imaplib" in p.read_text()}
     assert found == {"jobs/mail/fetch/imap.py"}
     code = "import sys, bregma.server.app; print([m for m in sys.modules if m.startswith('bregma.jobs')])"
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert done.stdout.strip() == "[]"
+
+
+def test_only_a_command_sends_to_a_chat_and_the_server_never_does():
+    """Rule 11. Loading the whole server must not even load the code that could."""
+    names = "('bregma.summary', 'bregma.secret')"
+    code = f"import sys, bregma.server.app; print([m for m in sys.modules if m.startswith({names})])"
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
     assert done.stdout.strip() == "[]"

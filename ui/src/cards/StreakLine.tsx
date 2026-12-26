@@ -24,7 +24,7 @@ export function StreakLine({ streak }: { streak?: Streak }) {
           <li key={one.day} className={`is-${one.how}`} title={`${NAMES[i]}: ${WORDS[one.how]}`}>
             <span>{NAMES[i]}</span>
             <span aria-hidden="true">{MARKS[one.how]}</span>
-            <span className="sr-only">{WORDS[one.how]}</span>
+            <span className="sr">{WORDS[one.how]}</span>
           </li>
         ))}
       </ol>

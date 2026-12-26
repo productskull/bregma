@@ -44,7 +44,7 @@ Einfache Dateien, für Menschen und Agenten. Diese Seite sagt, was wo liegt und 
 [[wiki]]
 ## Aufgaben
 
-Eine neue Aufgabe ist eine Kopie von `templates/task.md` in `{{folder:tasks}}/`, benannt nach ihrem Titel: `angebot-schicken.md`. Feldnamen und Werte bleiben englisch.
+Aufgaben liest und ändert man mit `bregma task`, nicht von Hand: Es hält Archiv und Verlauf richtig und schreibt nie über eine Änderung, die inzwischen gemacht wurde. `bregma task --help` nennt die Befehle, `.claude/skills/bregma/SKILL.md` erklärt sie. Feldnamen und Werte bleiben englisch.
 
 | Feld | Werte |
 |---|---|
@@ -54,4 +54,4 @@ Eine neue Aufgabe ist eine Kopie von `templates/task.md` in `{{folder:tasks}}/`,
 | `{{field:waiting_on}}` | Auf wen oder was gewartet wird |
 
 - Eine Aufgabe, die ein Agent anlegt, ist `untriaged`. Die Priorität legt der Mensch fest.
-- Zum Abschließen `{{field:status}}` auf `done` und `{{field:completed}}` auf den Tag setzen, dann die Datei nach `{{folder:tasks}}/{{archive}}/` verschieben.
+- Ohne den Befehl: Eine neue Aufgabe ist eine Kopie von `templates/task.md`, benannt nach ihrem Titel. Zum Abschließen `{{field:status}}` auf `done` und `{{field:completed}}` auf den Tag setzen, dann die Datei nach `{{folder:tasks}}/{{archive}}/` verschieben.

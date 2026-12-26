@@ -44,7 +44,7 @@ Plain files, for people and agents. This page says what is where and how to work
 [[wiki]]
 ## Tasks
 
-A new task is a copy of `templates/task.md` in `{{folder:tasks}}/`, named after its title: `send-the-offer.md`.
+Read and change tasks with `bregma task`, not by hand: it keeps the archive and the history right and never writes over a change made meanwhile. `bregma task --help` lists the commands, `.claude/skills/bregma/SKILL.md` says how to use them.
 
 | Field | Values |
 |---|---|
@@ -54,4 +54,4 @@ A new task is a copy of `templates/task.md` in `{{folder:tasks}}/`, named after 
 | `{{field:waiting_on}}` | Who or what it waits for |
 
 - A task an agent adds is `untriaged`. The person decides the priority.
-- To finish one, set `{{field:status}}` to `done` and `{{field:completed}}` to the day, then move the file to `{{folder:tasks}}/{{archive}}/`.
+- Without the command: a new task is a copy of `templates/task.md`, named after its title. To finish one, set `{{field:status}}` to `done` and `{{field:completed}}` to the day, then move the file to `{{folder:tasks}}/{{archive}}/`.

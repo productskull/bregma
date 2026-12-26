@@ -1,18 +1,15 @@
 """The `mail.fetch` part of `.bregma/workspace.json`, and getting a password when it is needed."""
 
-import os
 import re
-import signal
-import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .... import secret
 from .. import Stop
 
 NAME = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 THIS_COMPUTER = ("127.0.0.1", "::1", "localhost")
 SECURITY = ("tls", "starttls", "none")
-SECONDS = 30
 
 
 class Problem(Exception):
@@ -137,40 +134,8 @@ def boxes(root: Path, given, source: Path) -> list[Imap | Folder]:
     return out
 
 
-def _asked(command: list[str], root: Path) -> str:
-    """The first line a password manager prints. What it says on the side is not repeated."""
-    words = [os.path.expanduser(word) if word.startswith("~/") else word for word in command]
-    try:
-        process = subprocess.Popen(
-            words,
-            cwd=root,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            start_new_session=True,
-        )
-    except OSError as err:
-        raise Problem("password", f"password_command could not be started: {err.strerror}.") from None
-    try:
-        out, _ = process.communicate(timeout=SECONDS)
-    except subprocess.TimeoutExpired:
-        os.killpg(process.pid, signal.SIGKILL)
-        process.communicate()
-        raise Problem("password", f"password_command did not end within {SECONDS} seconds.") from None
-    if process.returncode:
-        raise Problem("password", f"password_command failed with exit code {process.returncode}.")
-    return out.decode("utf-8", "replace").split("\n")[0].rstrip("\r")
-
-
 def password(box: Imap, root: Path) -> str:
-    if box.password_env:
-        found = os.environ.get(box.password_env, "")
-        if not found:
-            raise Problem("password", f"The variable {box.password_env} is empty or not set.")
-    else:
-        found = _asked(box.password_command, root)
-        if not found:
-            raise Problem("password", "password_command printed nothing.")
-    if not found.isprintable():
-        raise Problem("password", "The password holds characters that cannot be sent.")
-    return found
+    try:
+        return secret.get("password", box.password_env, box.password_command, root)
+    except secret.NoSecret as err:
+        raise Problem("password", str(err)) from None

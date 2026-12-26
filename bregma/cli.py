@@ -12,6 +12,7 @@ from .server import app, launch, signin
 from .setup import cli as setup
 from .status import cli as status
 from .streak import cli as streak
+from .summary import cli as summary
 from .sync import cli as sync
 from .tasks import cli as task
 from .wiki import cli as wiki
@@ -65,6 +66,7 @@ def _add_jobs(commands) -> None:
     task.add_parser(commands)
     sync.add_parser(commands)
     streak.add_parser(commands)
+    summary.add_parser(commands)
     mail.add_parser(commands)
     status.add_parser(commands)
     wiki.add_parser(commands)

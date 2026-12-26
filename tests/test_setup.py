@@ -45,13 +45,14 @@ def test_a_new_folder_gets_everything(shed):
     assert setup(shed) == 0
     folders = {p.name for p in shed.iterdir() if p.is_dir()}
     wanted = set(workspace.FOLDER_KEYS) - {"people", "reference"}  # the wiki holds them
-    assert folders == {*wanted, "templates", ".bregma"}
+    assert folders == {*wanted, "templates", ".bregma", ".claude"}
     assert (shed / "tasks/archive").is_dir()
     assert set(tree(shed)) == {
         "AGENTS.md",
         "CLAUDE.md",
         "where-to-look.md",
         ".bregma/workspace.json",
+        ".claude/skills/bregma/SKILL.md",
         *(f"templates/{n}.md" for n in ("task", "project", "meeting", "decision")),
     }
     assert settings(shed) == {

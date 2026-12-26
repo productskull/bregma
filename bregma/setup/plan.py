@@ -24,6 +24,7 @@ FILES = {
     "meeting.md": ("notes", "templates/meeting.md"),
     "decision.md": ("notes", "templates/decision.md"),
     "where-to-look.md": ("wiki", "where-to-look.md"),
+    "skill.md": (None, ".claude/skills/bregma/SKILL.md"),
 }
 ONLY_WITH = re.compile(r"\[\[(\w+)\]\]")
 BLANK = re.compile(r"\{\{(\w+)(?::(\w+))?\}\}")
@@ -162,6 +163,8 @@ def make(root: Path, answers: Answers) -> Plan:
         if os.path.lexists(path):
             plan.kept.append(relative)
             continue
+        if template == "skill.md":
+            want_folder(os.path.dirname(relative))
         text = (TEMPLATES / answers.language / template).read_text("utf-8")
         # a name in a task file is a value of its block, so it is quoted where that needs it
         person = quote(answers.person) if template == "task.md" else answers.person

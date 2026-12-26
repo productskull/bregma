@@ -47,6 +47,7 @@ projects/          <name>/README.md for each project
 notes/             YYYY-MM-DD-topic.md
 tools/             own small tools
 templates/         task, project, meeting, decision
+.claude/skills/bregma/SKILL.md   tells agents how to use the commands
 .bregma/
   workspace.json   the answers
 ```
