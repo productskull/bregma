@@ -9,7 +9,7 @@ STYLES = {MAIN: 3, PLAIN: 2, DANGER: 4}
 TEXT = 4096  # what Discord takes in a description
 ALL = 5500  # and in all embeds of a message, with some room
 NUMBERS, ROWS, IN_ROW, ID, LABEL = 25, 5, 5, 100, 80
-SPECIAL = re.compile(r"([\\*_~`|>\[\]()#<@])")
+SPECIAL = re.compile(r"([\\*_~`|>\[\]#<@])")
 
 
 def plain(text: str) -> str:
@@ -22,8 +22,8 @@ def _short(text: str, most: int) -> str:
 
 
 def _row(row: Row) -> str:
-    head = f"**{row.number}**  " if row.number else ""
-    about = f"  ·  {plain(_short(', '.join(row.about), 200))}" if row.about else ""
+    head = f"**{row.number}**  " if row.number else "- "
+    about = f"  ·  {plain(_short(', '.join(row.about), 80))}" if row.about else ""
     out = f"{head}{plain(_short(row.text, 90))}{about}"
     return "\n".join([out, *(f"-# {plain(_short(line, 150))}" for line in row.lines)])
 
