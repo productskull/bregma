@@ -1,6 +1,6 @@
 # Bregma
 
-A web home on your own computer for a folder of plain files. You see what matters, act on it and start your own small tools, without typing commands or prompting an agent. Your files stay files: everything works without Bregma too.
+Bregma shows a folder of plain files as a web page on your own computer. You can see what needs doing, change it there and run small tools of your own, without typing commands or prompting an agent. If you stop using Bregma you still have the files, and any text editor opens them.
 
 ![Home of an invented workspace, with the tasks overview](https://raw.githubusercontent.com/productskull/bregma/main/docs/home.png)
 
