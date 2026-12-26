@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.12.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md), [TOOLS.md](TOOLS.md).
+Version 0.13.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md), [TOOLS.md](TOOLS.md).
 
 ## 1. What it is
 

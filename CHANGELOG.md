@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## Unreleased
+## 0.13.0 (26.12.2026)
 
 - **Menu:** tools with a page of their own stand under Tools, one click away.
 
