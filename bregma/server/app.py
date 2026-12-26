@@ -21,7 +21,7 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Route
 
-from .. import store, sync, tasks, wiki, workspace
+from .. import store, streak, sync, tasks, wiki, workspace
 from . import api, running, signin, status_api, sync_api, tasks_api, wiki_api
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -146,8 +146,17 @@ def _signed_in_api(handler: Callable, write: bool = False) -> Callable:
 
         async def endpoint(request: Request):
             check(request)
+            path = request.url.path
+            changes_tasks = (
+                path.startswith(("/api/v1/tasks", "/api/v1/undo")) and path != "/api/v1/tasks/order"
+            )
+            days = request.app.state.root, request.app.state.today()
+            if changes_tasks:
+                await run_in_threadpool(streak.touch, *days)
             answer = await handler(request)
-            if answer.status_code < 400 and not request.url.path.startswith("/api/v1/sync"):
+            if changes_tasks:
+                await run_in_threadpool(streak.touch, *days)
+            if answer.status_code < 400 and not path.startswith("/api/v1/sync"):
                 await run_in_threadpool(request.app.state.sync.touch)
             return answer
 

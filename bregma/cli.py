@@ -11,6 +11,7 @@ from .jobs.mail import cli as mail
 from .server import app, launch, signin
 from .setup import cli as setup
 from .status import cli as status
+from .streak import cli as streak
 from .sync import cli as sync
 from .tasks import cli as task
 from .wiki import cli as wiki
@@ -63,6 +64,7 @@ def _add_jobs(commands) -> None:
     """Commands of jobs, where they are installed. Each sets `func`, which gives the exit code."""
     task.add_parser(commands)
     sync.add_parser(commands)
+    streak.add_parser(commands)
     mail.add_parser(commands)
     status.add_parser(commands)
     wiki.add_parser(commands)

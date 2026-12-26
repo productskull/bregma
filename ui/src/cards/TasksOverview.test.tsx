@@ -121,4 +121,21 @@ describe("Tasks overview card", () => {
     expect(await screen.findByText("Broke.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
   });
+
+  it("shows the streak and the week, and nothing when it is off", async () => {
+    const hows = ["good", "grew", "quiet", "good", "ahead", "ahead", "ahead"] as const;
+    const week = hows.map((how, i) => ({ day: `2026-12-${21 + i}`, how, closed: 0 }));
+    answer({ streak: { on: true, problem: null, streak: 1, closed_this_week: 3, week } });
+    const { unmount } = show();
+    const list = await screen.findByRole("list", { name: "This week" });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(7);
+    expect(screen.getByText("1 day").parentElement!.textContent).toBe(
+      "Streak 1 day, 3 closed this week",
+    );
+    unmount();
+    answer({ streak: { on: false } });
+    show();
+    await screen.findByRole("list");
+    expect(screen.queryByText(/Streak/)).toBeNull();
+  });
 });

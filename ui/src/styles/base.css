@@ -13,3 +13,5 @@ input{font:var(--w-text) var(--t-body) var(--font-body);min-height:var(--h-contr
 input:focus-visible{border-color:var(--accent);box-shadow:var(--ring)}
 .sr{position:absolute;width:var(--w-line);height:var(--w-line);overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .muted{color:var(--muted)}
+/* Said by a screen reader, not shown. */
+.sr-only{position:absolute;width:var(--w-line);height:var(--w-line);overflow:hidden;clip-path:inset(50%);white-space:nowrap}

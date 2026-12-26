@@ -4,7 +4,7 @@ from .. import store
 from ..tasks import views
 from ..tasks.merge import HERE, three
 
-FILES = ("order.json", "views.json", store.SETTINGS)
+FILES = ("order.json", "views.json", "days.json", store.SETTINGS)
 
 
 class Unusable(Exception):

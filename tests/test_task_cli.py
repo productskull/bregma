@@ -11,7 +11,6 @@ from task_helpers import make, put
 from bregma import cli, store
 from bregma.tasks import kept, terminal
 
-
 NOTE = 'a "b"\n$c\n'
 
 

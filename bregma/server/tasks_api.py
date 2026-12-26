@@ -6,7 +6,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from .. import tasks, workspace
+from .. import streak, tasks, workspace
 from ..tasks import model, views
 from .api import ApiError, _body
 
@@ -28,6 +28,7 @@ def tasks_summary(request: Request) -> JSONResponse:
     settings = workspace.load(state.root)
     numbers = tasks.summary(state.root, settings, state.today())
     folder = settings.folders["tasks"]
+    numbers["streak"] = streak.overview(state.root, state.today())
     return JSONResponse({"folder": {"path": folder.path, "exists": folder.exists}, **numbers})
 
 

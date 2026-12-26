@@ -30,7 +30,25 @@ export interface Bootstrap {
   problems: string[];
 }
 
+export interface StreakDay {
+  day: string;
+  /** Something closed and no growth, more open than before, neither, or still to come. */
+  how: "good" | "grew" | "quiet" | "ahead";
+  closed: number;
+}
+
+/** `on: false` alone when it is switched off; without days when `problem` is set. */
+export interface Streak {
+  on: boolean;
+  problem?: string | null;
+  streak?: number;
+  week?: StreakDay[];
+  closed_this_week?: number;
+}
+
 export interface TasksSummary {
+  /** Left out by a server from before 0.10.0. */
+  streak?: Streak;
   folder: { path: string; exists: boolean };
   today: string;
   open: number;

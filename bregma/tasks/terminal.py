@@ -40,6 +40,18 @@ def safely(command):
     return func
 
 
+def writes(command):
+    """For a command that changes tasks: the streak sees the change."""
+
+    def func(args) -> int:
+        from ..streak.hook import counted  # here, because it reads tasks itself
+
+        with counted(folder(args.folder)):
+            return command(args)
+
+    return safely(func)
+
+
 def code_of(err: TaskError) -> int:
     return CHANGED if isinstance(err, Changed) else FAILED
 

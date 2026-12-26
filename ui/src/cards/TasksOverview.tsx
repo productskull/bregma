@@ -4,6 +4,7 @@ import type { TasksSummary } from "../api/types";
 import { BarList } from "../components/BarList";
 import { Stat } from "../components/Stat";
 import { useRefresh } from "../hooks/useRefresh";
+import { StreakLine } from "./StreakLine";
 
 export function TasksOverview() {
   const { data, error, retry } = useRefresh(getTasksSummary);
@@ -63,6 +64,7 @@ function Summary({ summary }: { summary: TasksSummary }) {
           />
         </>
       )}
+      <StreakLine streak={summary.streak} />
       {untriaged > 0 && (
         <p className="triage-line">
           <Link to="/tasks?view=triage&focus=triage">{untriaged} to triage</Link>

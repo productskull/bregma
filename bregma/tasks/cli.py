@@ -8,7 +8,7 @@ import argparse
 from . import reading, writing
 from .filters import DUE, FOCUS
 from .model import FIELDS, FINAL, PRIORITIES, STATUSES
-from .terminal import safely
+from .terminal import safely, writes
 
 
 def add_parser(subparsers) -> None:
@@ -29,7 +29,7 @@ def add_parser(subparsers) -> None:
 
     def command(name: str, func, words: str, *parents) -> argparse.ArgumentParser:
         sub = commands.add_parser(name, help=words, description=words, parents=[common, *parents])
-        sub.set_defaults(func=safely(func))
+        sub.set_defaults(func=writes(func) if func.__module__ == writing.__name__ else safely(func))
         return sub
 
     lists = command("list", reading.list_, "open tasks, by date")
