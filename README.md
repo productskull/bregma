@@ -9,7 +9,7 @@ A web home on your own computer for a folder of plain files. You see what matter
 - **Skills for your agent:** getting started, meetings, a weekly reset, and building your own tools.
 - **Mail to tasks:** a command turns mail that asks for something into tasks, by hand or on a schedule.
 
-**State:** early, made and used by one person. Things still change, and the [changelog](https://github.com/productskull/bregma/blob/main/CHANGELOG.md) says what. Contributions from others are not taken for now.
+**State:** early. Things still change, and the [changelog](https://github.com/productskull/bregma/blob/main/CHANGELOG.md) says what. Contributions from others are not taken for now.
 
 ## Install
 

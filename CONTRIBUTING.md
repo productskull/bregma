@@ -1,6 +1,6 @@
 # How something gets into Bregma
 
-**Contributions from others are not taken for now.** Bregma is made by one person, "the owner" on this page. The licence lets you change your own copy as you like. A security problem is welcome in private, see [SECURITY.md](SECURITY.md).
+**Contributions from others are not taken for now.** "The owner" on this page is the person who maintains Bregma. The licence lets you change your own copy as you like. A security problem is welcome in private, see [SECURITY.md](SECURITY.md).
 
 For people and agents. It covers where an addition belongs, how it is built beside other work, and how it reaches the workspaces that use it. What to watch in the code is in [AGENTS.md](AGENTS.md), releases are in [docs/RELEASING.md](docs/RELEASING.md).
 
