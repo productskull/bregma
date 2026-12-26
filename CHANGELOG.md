@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## Unreleased
+## 0.10.0 (26.12.2026)
 
 - **Tasks from the terminal:** `bregma task` lists, finds, adds, changes, finishes and merges tasks, shows what happened to one, and takes changes back. Made for agents, so they no longer edit the files by hand. `bregma sync` sends the changes to the other copy.
 - **Streak:** how many days in a row something was closed and the open tasks did not grow. On Home, in the Tasks card, and as `bregma streak`. Triaging new tasks does not break it. Off until `"streak": {"on": true}` is in `workspace.json`.
