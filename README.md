@@ -2,6 +2,8 @@
 
 A web home on your own computer for a folder of plain files. You see what matters, act on it and start your own small tools, without typing commands or prompting an agent. Your files stay files: everything works without Bregma too.
 
+![Home of an invented workspace, with the tasks overview](https://raw.githubusercontent.com/productskull/bregma/main/docs/home.png)
+
 - **Tasks:** one file for each task, as a list or a board, with views you can change and save.
 - **Wiki:** Claude Code turns the documents and notes you put in into pages about people, projects and decisions. Every line leads to its source, and every change is in a feed.
 - **Skills for your agent:** getting started, meetings, a weekly reset, and building your own tools.

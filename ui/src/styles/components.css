@@ -48,8 +48,9 @@
 .swatch span{flex:1}
 .field{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s-2);margin:0 0 var(--s-5)}
 .field input{width:var(--w-field)}
-.update p{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);margin:0 0 var(--s-2)}
-.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:var(--s-2) var(--s-4);margin:var(--s-3) 0}
+.update>p{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-4);margin:0 0 var(--s-2)}
+.update div p{margin:0 0 var(--s-2)}
+.kv{display:grid;align-items:baseline;grid-template-columns:max-content minmax(0,1fr);gap:var(--s-2) var(--s-4);margin:var(--s-3) 0}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;overflow-wrap:anywhere}
 .kv ul{list-style:none;margin:0;padding:0}
