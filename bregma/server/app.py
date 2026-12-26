@@ -92,6 +92,8 @@ class Checks:
                 started = True
                 headers = MutableHeaders(scope=message)
                 headers.update(HEADERS)
+                if path.startswith(tools_api.FRAME) and message["status"] == 200:
+                    headers.update(tools_api.FRAME_HEADERS)
                 headers.setdefault("Cache-Control", "no-store")
             await send(message)
 
@@ -205,7 +207,20 @@ def page(request: Request) -> Response:
     if session(request) is None:
         return _page(request, "signed-out.html", 401)
     path = request.url.path
-    return _page(request, "index.html", 200 if path in PAGES or path.startswith("/wiki/pages/") else 404)
+    return _page(
+        request, "index.html", 200 if path in PAGES or path.startswith(("/wiki/pages/", "/tools/")) else 404
+    )
+
+
+def tool_page(request: Request) -> Response:
+    if session(request) is None:
+        return PlainTextResponse("You are not signed in. Run bregma open.", 401)
+    if request.headers.get("sec-fetch-dest", "iframe") != "iframe":
+        return PlainTextResponse("This page only works inside Bregma.", 403)
+    try:
+        return tools_api.framed(request)
+    except tools.ToolError as err:
+        return PlainTextResponse(str(err), 409)
 
 
 def public_file(request: Request) -> Response:
@@ -308,6 +323,7 @@ def _workspace_routes() -> list[Route]:
         read("/wiki/page", wiki_api.page),
         read("/wiki/source", wiki_api.source),
         read("/tools", tools_api.state),
+        read("/tools/{id}/data", tools_api.data),
         write("POST", "/tools/{id}/run", tools_api.run),
         write("POST", "/tools/{id}/allow", tools_api.allow),
     ]
@@ -357,6 +373,8 @@ def create_app(
         Route("/fonts/{name:path}", asset),
         *[Route(p, page) for p in PAGES],
         Route("/wiki/pages/{path:path}", page),
+        Route("/tools/{id}", page),
+        Route(tools_api.FRAME + "{id}", tool_page),
     ]
     hosts = frozenset({f"127.0.0.1:{port}", f"localhost:{port}"})
     app = Starlette(

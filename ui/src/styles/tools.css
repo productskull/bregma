@@ -7,3 +7,4 @@
 .tool-block{margin:var(--s-4) 0;overflow-x:auto}
 .tool-form,.tool-ask{margin:var(--s-4) 0}
 .tool .is-critical{color:var(--critical)}
+.tool-frame{display:block;width:100%;border:0}

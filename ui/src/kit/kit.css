@@ -1,0 +1,4 @@
+/* Only inside the page of a tool and in a still image. */
+body{padding:0}
+#still{padding:var(--s-4)}
+#still .card{min-height:0}

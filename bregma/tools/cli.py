@@ -3,7 +3,7 @@
 import os
 import sys
 
-from .. import store
+from .. import store, workspace
 from ..chat import from_json, settings
 from ..chat.card import words as as_text
 from ..tasks.show import plain
@@ -34,6 +34,7 @@ def add_parser(subparsers) -> None:
     new.add_argument("--name", required=True, help="what it is called on Home")
     new.add_argument("--about", required=True, help="one sentence: what it does")
     new.add_argument("--no-script", action="store_true", help="a skill fills its card")
+    new.add_argument("--page", action="store_true", help="with a page of its own, not only a card")
     for name, words, func in (
         ("try", "run it and print the card; nothing is kept or sent", _try),
         ("run", "run it, keep the card for Home", _run),
@@ -41,10 +42,12 @@ def add_parser(subparsers) -> None:
         sub = add(name, words, func)
         sub.add_argument("inputs", nargs="*", metavar="INPUT=VALUE")
     sub.add_argument("--send", action="store_true", help="also send the card to the chat in the settings")
+    sub.add_argument("--still", action="store_true", help="with --send: as a still image (Discord)")
     sub.add_argument("--stdin", action="store_true", help="the inputs come as JSON from standard input")
     add("allow", "say yes to running it as it is now", _allow)
     show = add("show", "keep a card from standard input as its result, for a skill", _show)
     show.add_argument("--send", action="store_true", help="also send it to the chat in the settings")
+    show.add_argument("--still", action="store_true", help="with --send: as a still image (Discord)")
 
 
 def _safely(command):
@@ -69,7 +72,7 @@ def _list(args, root) -> None:
 
 
 def _new(args, root) -> None:
-    made = scaffold.new(root, args.id, args.name, args.about, not args.no_script)
+    made = scaffold.new(root, args.id, args.name, args.about, not args.no_script, args.page)
     print(f"Made {made.relative_to(root)}. Change it, then: bregma tool try {args.id}")
 
 
@@ -135,7 +138,16 @@ def _send(args, root, card: dict) -> None:
         from ..chat import send  # the only part that can reach the network
 
         chat = settings.load(root)
-        send.send(root, chat, from_json(card))
+        picture = None
+        if args.still:
+            from ..chat import still
+            from ..kit import NoKit
+
+            try:
+                picture = still.make(card, workspace.load(root))
+            except (still.NoStill, NoKit) as err:
+                raise ToolError(str(err)) from None
+        send.send(root, chat, from_json(card), picture)
         print(f"Sent to {chat.kind.capitalize()}.")
 
 
@@ -144,10 +156,7 @@ def _allow(args, root) -> None:
     if tool.problem:
         raise ToolError(tool.problem)
     seen = describe.mark(tool)
-    print(
-        plain(
-            f"{tool.name} runs: {' '.join(tool.run) or 'nothing'}\nFiles: {', '.join(describe.files(tool))}"
-        )
-    )
+    print(plain(f"{tool.name} runs: {' '.join(tool.run) or 'only a page'}"))
+    print(plain(f"Files: {', '.join(describe.files(tool))}"))
     runs.allow(root, tool, seen)
     print("Allowed until one of these files changes.")

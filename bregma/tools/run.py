@@ -40,7 +40,7 @@ def state(root: Path, tool: Tool) -> str:
     """broken, skill (nothing to run), new, changed or ready."""
     if tool.problem:
         return "broken"
-    if not tool.run:
+    if not tool.run and not tool.page:
         return "skill"
     was = _allowed(root).get(tool.id)
     return "new" if was is None else "ready" if was == mark(tool) else "changed"
@@ -48,7 +48,7 @@ def state(root: Path, tool: Tool) -> str:
 
 def allow(root: Path, tool: Tool, seen: str) -> None:
     """`seen` is the mark of what the person looked at."""
-    if tool.problem or not tool.run:
+    if tool.problem or not (tool.run or tool.page):
         raise ToolError(tool.problem or "This tool has nothing to run.")
     if mark(tool) != seen:
         raise NotAllowed("The tool was changed meanwhile. Look at it again.")
@@ -208,6 +208,7 @@ def about(root: Path, tool: Tool) -> dict:
         how, seen, names = "broken", "", []
     return {
         "id": tool.id, "name": tool.name, "about": tool.about, "home": tool.home, "state": how,
+        "page": bool(tool.page),
         "problem": tool.problem, "run": tool.run, "files": names, "mark": seen,
         "folder": tool.folder.relative_to(root).as_posix(),
         "inputs": [vars(one) for one in tool.inputs],

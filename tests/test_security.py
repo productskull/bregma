@@ -323,14 +323,15 @@ def test_writes_stay_in_the_settings_tasks_and_archive_folders(client, garden):
     assert (garden / "notes" / "keep.md").read_text() == "---\ntitle: Keep\n---\n"
 
 
-def test_other_programs_are_started_in_nine_places_only():
+def test_other_programs_are_started_in_known_places_only():
     """Rules 11 and 13: the UI build, git, what the status check watches, a password or token,
     Claude Code for the wiki, and its run, what setup asks the system for (a name and a
-    language), and tools a person has allowed, with the one command that starts them."""
+    language), and tools a person has allowed, with the one command that starts them,
+    and the browser for a still image."""
     found = {str(p.relative_to(PACKAGE)) for p in PACKAGE.rglob("*.py") if "subprocess" in p.read_text()}
     assert found == {
         "build.py", "sync/git.py", "status/watch.py", "secret.py", "setup/system.py", "wiki/engine.py",
-        "server/wiki_api.py", "tools/run.py", "tools/scaffold.py", "server/tools_api.py",
+        "server/wiki_api.py", "tools/run.py", "tools/scaffold.py", "chat/still.py", "server/tools_api.py",
     }  # fmt: skip
 
 

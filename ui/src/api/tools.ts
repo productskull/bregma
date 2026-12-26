@@ -11,6 +11,7 @@ export interface CardRow {
 export interface CardData {
   title: string;
   numbers?: [string, string][];
+  bars?: { title: string; items: { name: string; value: number; critical?: boolean }[] }[];
   block?: string[];
   sections?: { title?: string; rows?: CardRow[]; more?: number }[];
   empty?: string;
@@ -31,6 +32,8 @@ export interface Tool {
   name: string;
   about: string;
   home: boolean;
+  /** It brings a page of its own, at /tools/<id>. */
+  page: boolean;
   /** `skill`: nothing to run here, an agent fills its card. */
   state: "ready" | "new" | "changed" | "skill" | "broken";
   problem: string;
@@ -52,6 +55,8 @@ export interface ToolsState {
 const one = (id: string) => `/tools/${encodeURIComponent(id)}`;
 
 export const getTools = (signal?: AbortSignal) => request<ToolsState>("/tools", { signal });
+
+export const getToolData = (id: string) => request<{ data: unknown }>(`${one(id)}/data`);
 
 export const runTool = (id: string, inputs: Record<string, string>, token: string) =>
   request<ToolsState>(`${one(id)}/run`, write("POST", { inputs }, token));

@@ -14,7 +14,7 @@ const boot = {
 };
 
 const tool = (patch: Partial<Tool> = {}): Tool => ({
-  id: "frogs", name: "Frogs", about: "Counts frogs.", home: true, state: "ready", problem: "",
+  id: "frogs", name: "Frogs", about: "Counts frogs.", home: true, page: false, state: "ready", problem: "",
   run: ["python3", "run.py"], files: [], mark: "abc", folder: "tools/frogs", running: false,
   inputs: [
     { id: "days", label: "Days back", type: "number", needed: true, default: "7", choices: [] },

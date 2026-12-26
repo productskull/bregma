@@ -30,7 +30,7 @@ Home shows it in the Tasks card, `GET /tasks/summary` carries it as `streak`: `{
 
 ## 3. Cards
 
-A card is a title, numbers side by side, a small table, lists of rows, a line at the end and a picture that is sent along. A row has a text, short facts, more lines, a number and buttons. It says nothing about colours or a chat.
+A card is a title, numbers side by side, charts, a small table, lists of rows, a line at the end and a picture that is sent along. A row has a text, short facts, more lines, a number and buttons. It says nothing about colours or a chat.
 
 - **One look.** `bregma/chat/look.py` gives the colours of the theme, and nothing else does. `mode: "system"` means the dark ones, because chats are mostly read dark. A card has the accent as its colour, whatever it says: what is urgent stands in the numbers, as on Home.
 - **All text is plain text.** Titles can come from mails, so formatting, links and mentions are made harmless in one place for each chat. The limits of the chat are kept there too, and what does not fit is counted as "and 4 more".
@@ -42,6 +42,7 @@ A card is a title, numbers side by side, a small table, lists of rows, a line at
 {
   "title": "Mail, 26.12.2026",
   "numbers": [["New", "1"], ["Informational", "12"]],
+  "bars": [{"title": "Mails by sender", "items": [{"name": "Kim", "value": 7}, {"name": "Shop", "value": 3, "critical": true}]}],
   "block": ["Mo Tu We", "✓  ·  ✓"],
   "sections": [{"title": "New tasks", "more": 0, "rows": [
     {"text": "Pay the invoice", "about": ["due Mon 28.12."], "lines": ["From: Robin"], "number": 1,
@@ -49,6 +50,10 @@ A card is a title, numbers side by side, a small table, lists of rows, a line at
   "empty": "Nothing new.", "footer": "", "image": "chart.png"
 }
 ```
+
+**A chart is data.** The browser draws `bars` as on Home. A chat and the terminal get them as lines of text.
+
+**A still image:** `bregma card --still card.png` draws the card with the same component and styles as the browser and saves it. Nothing is drawn twice, so a still always looks like the live one. It needs Chrome, Edge, Brave or Chromium on this computer, which is started without a window, with an empty profile and without the network. `bregma tool run ID --send --still` sends it to Discord; a webhook of Slack cannot bring a picture along.
 
 Only `title` is required. Anything else than these names is refused.
 
@@ -85,6 +90,7 @@ Only `title` is required. Anything else than these names is refused.
 bregma/streak/    settings, record (the days), count, hook (a look around a change), cli
 bregma/chat/      card (the neutral form), look (the colours), discord, slack, settings, send (the only
                   part with network), cli (bregma card)
+bregma/chat/still.py  the still image
 bregma/summary/   day, week (each builds a card), cli
 bregma/secret.py  passwords and tokens, for this and for mail
 ```

@@ -5,6 +5,7 @@ import { NotFound } from "../pages/NotFound";
 import { Settings } from "../pages/Settings";
 import { Tasks } from "../pages/Tasks";
 import { hasTools } from "../tools/has";
+import { ToolPage } from "../tools/ToolPage";
 import { Tools } from "../tools/Tools";
 import { hasWiki } from "../wiki/words";
 import { Wiki } from "../wiki/Wiki";
@@ -72,6 +73,7 @@ export function Frame() {
             <Route path="/wiki" element={<Wiki tab="feed" />} />
             <Route path="/wiki/pages/*" element={<Wiki tab="pages" />} />
             <Route path="/tools" element={<Tools />} />
+            <Route path="/tools/:id" element={<ToolPage />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/settings/status" element={<Settings tab="status" />} />
             <Route path="*" element={<NotFound />} />

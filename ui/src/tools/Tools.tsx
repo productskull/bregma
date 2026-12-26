@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { allowTool, runTool, type Tool, type ToolInput, type ToolsState } from "../api/tools";
 import { useApp } from "../app/context";
 import { PageHeading } from "../components/PageHeading";
@@ -51,7 +51,12 @@ function OneTool({ tool, onState }: Props) {
       {tool.state === "broken" && <p className="is-critical">{tool.problem}</p>}
       {tool.state === "skill" && <p className="note">Your agent fills this one.</p>}
       {waits && <Ask tool={tool} onState={onState} />}
-      {tool.state === "ready" && <Start tool={tool} onState={onState} />}
+      {tool.state === "ready" && tool.page && (
+        <p>
+          <Link to={`/tools/${tool.id}`}>Open: {tool.name}</Link>
+        </p>
+      )}
+      {tool.state === "ready" && tool.run.length > 0 && <Start tool={tool} onState={onState} />}
       <Result tool={tool} />
     </article>
   );
@@ -65,14 +70,14 @@ function Ask({ tool, onState }: Props) {
     <div className="tool-ask">
       <p>
         {tool.state === "new"
-          ? "This tool is new. It runs as a program on your computer, with everything you may do."
+          ? "This tool is new. It runs on your computer, with everything you may do."
           : "This tool was changed since you allowed it."}{" "}
         Allow it only if you know who wrote it.
       </p>
       <dl className="kv">
         <dt>Runs</dt>
         <dd>
-          <code>{tool.run.join(" ")}</code>
+          <code>{tool.run.join(" ") || "Only a page"}</code>
         </dd>
         <dt>In</dt>
         <dd>

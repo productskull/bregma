@@ -18,7 +18,7 @@ function Cards() {
     .map((tool) => (
       <section key={tool.id} className="card is-short tool" aria-labelledby={`card-${tool.id}`}>
         <h2 className="card-title" id={`card-${tool.id}`}>
-          <Link to={`/tools#${tool.id}`}>{tool.last?.card?.title || tool.name}</Link>
+          <Link to={tool.page ? `/tools/${tool.id}` : `/tools#${tool.id}`}>{tool.last?.card?.title || tool.name}</Link>
         </h2>
         {tool.state === "broken" && <p className="is-critical">{tool.problem}</p>}
         {(tool.state === "new" || tool.state === "changed") && (

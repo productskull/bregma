@@ -15,10 +15,13 @@ DATA = "data"  # what a tool keeps for itself; changing it needs no new yes
 ID = re.compile(r"[a-z][a-z0-9-]{0,39}")
 INPUT = re.compile(r"[a-z][a-z0-9_]{0,39}")
 TYPES = ("text", "number", "date", "choice")
-KEYS = {"schema", "name", "about", "run", "inputs", "home", "seconds"}
+PAGE = re.compile(r"[a-z0-9][a-z0-9_-]{0,60}\.html")
+PAGE_DATA = "page.json"  # in data/, what the page of a tool gets
+KEYS = {"schema", "name", "about", "run", "inputs", "home", "seconds", "page"}
 MOST_FILES, MOST_BYTES = 500, 50 * 1024 * 1024
 LONGEST = 3600
 MAX_TEXT = 20_000
+MAX_PAGE = 5 * 1024 * 1024
 
 
 @dataclass
@@ -41,6 +44,7 @@ class Tool:
     inputs: list[Input] = field(default_factory=list)
     home: bool = False
     seconds: int = 120
+    page: str = ""  # a file with a page of its own
     problem: str = ""
 
 
@@ -102,6 +106,9 @@ def _parse(folder: Path, data) -> Tool:
         raise ToolError(f"seconds must be a whole number from 1 to {LONGEST}.")
     if not isinstance(on_home, bool):
         raise ToolError("home must be true or false.")
+    page = data.get("page", "")
+    if page and not (isinstance(page, str) and PAGE.fullmatch(page) and (folder / page).is_file()):
+        raise ToolError('page must be a file beside it, like "page.html".')
     given = data.get("inputs", [])
     if not isinstance(given, list) or len(given) > 20:
         raise ToolError("inputs must be a list of at most 20.")
@@ -110,7 +117,7 @@ def _parse(folder: Path, data) -> Tool:
         raise ToolError("Two inputs have the same id.")
     if inputs and not run:
         raise ToolError("inputs are only of use with run.")
-    return Tool(folder.name, folder, name, about, run, inputs, on_home, seconds)
+    return Tool(folder.name, folder, name, about, run, inputs, on_home, seconds, page or "")
 
 
 def _input(data) -> Input:
@@ -194,3 +201,30 @@ def mark(tool: Tool) -> str:
     for name, data in files(tool).items():
         whole.update(f"{hashlib.sha256(data).hexdigest()} {name}\n".encode())
     return whole.hexdigest()
+
+
+def _small(path: Path) -> bytes:
+    if path.is_symlink() or not path.is_file():
+        raise NoTool(f"There is no {path.name}.")
+    with path.open("rb") as file:
+        data = file.read(MAX_PAGE + 1)
+    if len(data) > MAX_PAGE:
+        raise ToolError(f"{path.name} is too large: at most 5 MB.")
+    return data
+
+
+def page(tool: Tool) -> str:
+    """What the page of a tool holds."""
+    if not tool.page:
+        raise NoTool(f"{tool.name} has no page.")
+    return _small(tool.folder / tool.page).decode("utf-8", "replace")
+
+
+def page_data(tool: Tool):
+    """What the tool left for its page, or None."""
+    try:
+        return store.loads(_small(tool.folder / DATA / PAGE_DATA))
+    except NoTool:
+        return None
+    except ValueError as err:
+        raise ToolError(f"{DATA}/{PAGE_DATA} is not JSON: {err}") from None

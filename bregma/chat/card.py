@@ -1,6 +1,7 @@
 """A card: a title, numbers, lists and buttons. All text in it is shown as plain text."""
 
-from dataclasses import dataclass, field
+import math
+from dataclasses import dataclass, field, replace
 
 MAIN, PLAIN, DANGER = "main", "plain", "danger"
 KINDS = (MAIN, PLAIN, DANGER)
@@ -34,9 +35,23 @@ class Section:
 
 
 @dataclass
+class Bar:
+    name: str
+    value: float
+    critical: bool = False
+
+
+@dataclass
+class Bars:
+    title: str
+    items: list[Bar]
+
+
+@dataclass
 class Card:
     title: str
     numbers: list[tuple[str, str]] = field(default_factory=list)  # name and value, side by side
+    bars: list[Bars] = field(default_factory=list)  # a chart: drawn where that is possible, else as text
     block: list[str] = field(default_factory=list)  # lines of equal width, for a small table
     sections: list[Section] = field(default_factory=list)
     empty: str = ""  # said when there are no sections
@@ -44,8 +59,22 @@ class Card:
     image: str = ""  # the name of a picture that is sent along
 
 
+def flat(card: Card) -> Card:
+    """The charts as lines of text, for a chat and the terminal."""
+    lines = []
+    for bars in card.bars:
+        wide = max((len(b.name) for b in bars.items), default=0)
+        most = max((b.value for b in bars.items), default=0) or 1
+        lines += ["", bars.title]
+        lines += [f"{b.name:<{wide}}  {'█' * round(12 * b.value / most)} {b.value:g}" for b in bars.items]
+    if not lines:
+        return card
+    return replace(card, bars=[], block=[*lines[1:], *(["", *card.block] if card.block else [])])
+
+
 def words(card: Card) -> str:
     """For the terminal."""
+    card = flat(card)
     rows = [card.title]
     if card.numbers:
         rows.append(", ".join(f"{name}: {value}" for name, value in card.numbers))
@@ -123,6 +152,20 @@ def _row(data) -> Row:
     )
 
 
+def _bars(data) -> Bars:
+    data = _only(data, "A chart", "title", "items")
+    items = []
+    for one in _list(data, "items", "a chart"):
+        one = _only(one, "A bar", "name", "value", "critical")
+        value = one.get("value")
+        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+            raise Wrong("value of a bar must be a number from 0.")
+        if not isinstance(one.get("critical", False), bool):
+            raise Wrong("critical of a bar must be true or false.")
+        items.append(Bar(_text(one, "name", "a bar", True), value, one.get("critical", False)))
+    return Bars(_text(data, "title", "a chart", True), items)
+
+
 def _section(data) -> Section:
     data = _only(data, "A section", "title", "rows", "more")
     rows = [_row(r) for r in _list(data, "rows", "a section")]
@@ -131,7 +174,7 @@ def _section(data) -> Section:
 
 def from_json(data) -> Card:
     """A card made by another program, with the names of the fields above."""
-    keys = ("title", "numbers", "block", "sections", "empty", "footer", "image")
+    keys = ("title", "numbers", "bars", "block", "sections", "empty", "footer", "image")
     data = _only(data, "A card", *keys)
     numbers = _list(data, "numbers", "a card")
     if not all(isinstance(n, list) and len(n) == 2 and all(isinstance(v, str) for v in n) for n in numbers):
@@ -139,6 +182,7 @@ def from_json(data) -> Card:
     return Card(
         _text(data, "title", "a card", True),
         [(name, value) for name, value in numbers],
+        [_bars(b) for b in _list(data, "bars", "a card")],
         _texts(data, "block", "a card"),
         [_section(s) for s in _list(data, "sections", "a card")],
         *(_text(data, key, "a card") for key in ("empty", "footer", "image")),

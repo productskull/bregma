@@ -10,12 +10,19 @@ from pathlib import Path
 
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
-from starlette.responses import JSONResponse
+from starlette.responses import HTMLResponse, JSONResponse
 
-from .. import store
+from .. import kit, store, workspace
 from ..tools import NotAllowed, NoTool, ToolError, describe
 from ..tools import run as runs
 from .api import ApiError, _body, error
+
+# the page of a tool: a frame without an origin, so without the sign-in, the API and any address
+FRAME = "/tool-page/"
+FRAME_HEADERS = {
+    "Content-Security-Policy": f"sandbox allow-scripts allow-forms; {kit.CSP}; frame-ancestors 'self'",
+    "X-Frame-Options": "SAMEORIGIN",
+}
 
 
 def answer_error(request: Request, exc: ToolError) -> JSONResponse:
@@ -80,3 +87,21 @@ run = _with_tool({"inputs": dict}, _start)
 allow = _with_tool(
     {"mark": str}, lambda root, tool_id, seen: runs.allow(root, describe.get(root, tool_id), seen)
 )
+
+
+def data(request: Request) -> JSONResponse:
+    tool = describe.get(request.app.state.root, request.path_params["id"])
+    return JSONResponse({"data": describe.page_data(tool)})
+
+
+def framed(request: Request) -> HTMLResponse:
+    """The page of a tool, after the same yes as its program. The caller has checked the sign-in."""
+    root = request.app.state.root
+    tool = describe.get(root, request.path_params["id"])
+    if runs.state(root, tool) != "ready":
+        raise NotAllowed(f"{tool.name} is new or was changed. Look at it and allow it first.")
+    try:
+        text = kit.document(workspace.load(root), tool.name, describe.page(tool), web=request.app.state.web)
+    except kit.NoKit as err:
+        raise ToolError(str(err)) from None
+    return HTMLResponse(text)

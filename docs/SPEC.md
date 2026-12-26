@@ -28,7 +28,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 | Setup of a new workspace, in English and German | Built, 0.5.0 ([SETUP.md](SETUP.md)) |
 | Status page, watching jobs on another machine | Built, 0.6.0 ([STATUS.md](STATUS.md)) |
 | Wiki: sources become pages, with a feed of every change | Built, 0.9.0 ([WIKI.md](WIKI.md)) |
-| Tools of a workspace | Built, after 0.11.0 ([TOOLS.md](TOOLS.md)). A page of its own for a tool is missing |
+| Tools of a workspace | Built, after 0.11.0 ([TOOLS.md](TOOLS.md)). |
 
 Out, on purpose, until there is a reason: arranging cards in the browser, more than one workspace in one window, opening it from another device, plugins.
 
@@ -207,7 +207,7 @@ The server can read private files, so any web page or program that reaches it is
 4. **Proof before a link.** Before making a link for a server that already runs, the CLI challenges it (`/hello`). A program squatting on the port gets no link.
 5. **Other sites.** Requests that the browser marks as coming from another site or port are refused, and a `PUT` with a foreign `Origin` is refused. No CORS headers, ever.
 6. **Token on every write,** compared in constant time.
-7. **Strict headers on every answer.** CSP with only `'self'` (no inline script or style, no `data:`), `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cache-Control: no-store`. Static files may use `no-cache` instead.
+7. **Strict headers on every answer.** CSP with only `'self'` (no inline script or style, no `data:`), `frame-ancestors 'none'`, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Opener-Policy: same-origin`, `Cache-Control: no-store`. The page of a tool is the one that may be framed, by the app alone, and it has a stricter policy: a sandbox without an origin that loads and reaches nothing ([TOOLS.md](TOOLS.md), section 5). Static files may use `no-cache` instead.
 8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The wiki writes `inbox`, `sources`, `wiki` and `where-to-look.md`, where a workspace has a wiki. The mail job also writes its decisions folder, and `bregma mail fetch` the folder `mail.source`. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes, brings newer versions of files nobody changed since it wrote them, and never touches another file apart from the settings; the server cannot start it. A tool writes its own `data/` folder. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
 10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used. A note is rendered from Markdown without raw HTML and without loading pictures; its links open in a new tab, `http` and `https` only.
@@ -261,12 +261,11 @@ Carried over from v1: OKLCH colours from one base hue checked for contrast, Geis
 
 ## 11. Tools
 
-Built as [TOOLS.md](TOOLS.md) describes: a folder with a description and a script, or a skill, that hands over a card. A tool with a page of its own is not built (section 8 there).
+Built as [TOOLS.md](TOOLS.md) describes: a folder with a description and a script, or a skill, that hands over a card. It can have a page of its own, sealed off in a frame (section 5 there).
 
 ## 12. Next chunks
 
 1. Wiki: recordings turned into text on this computer ([WIKI.md](WIKI.md), section 12).
-2. Tools with a page of their own, when a card is not enough for one.
-3. More ways in: notes and pasted text become untriaged tasks, as mail does.
+2. More ways in: notes and pasted text become untriaged tasks, as mail does.
 
 Each is used for about a week before the next one starts.

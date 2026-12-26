@@ -19,7 +19,15 @@ Nimm die kleinste, die reicht.
 | Immer gleich, zählbar, aus Dateien oder einem Befehl | Ein **Skript**: `tool.json` und `run.py` |
 | Das Sammeln ist mechanisch, das Beurteilen nicht | **Beides**: Ein Skript sammelt in `data/`, ein Skill liest das und übergibt die Karte |
 
-Sag in drei Zeilen, was du baust: was es zeigt, woher es das hat und wann es läuft. Frag nur, was du nicht herausfinden kannst. Dann bau es.
+**Karte oder Karte und Seite?** Das entscheidet jedes Mal der Mensch. Frag also, mit deiner Empfehlung und einem Grund:
+
+| | Karte | Karte und Seite |
+|---|---|---|
+| Gut für | Ein paar Zahlen, ein Diagramm, die wichtigsten Zeilen. Etwas für den schnellen Blick | Suchen, Sortieren, Vergleichen, vieles der Reihe nach durchgehen |
+| Zu sehen | Auf Home, auf Tools, im Chat | Die Karte an denselben Orten, und ihr Titel öffnet die Seite |
+| Aufwand | Klein | Mehr zu bauen und richtig zu halten |
+
+Eine Seite kann später dazukommen, empfiehl im Zweifel also die Karte. Sag in drei Zeilen, was du baust: was es zeigt, woher es das hat und wann es läuft. Frag sonst nichts, was du selbst herausfinden kannst. Dann bau es.
 
 ## 2. Anlegen
 
@@ -27,12 +35,13 @@ Sag in drei Zeilen, was du baust: was es zeigt, woher es das hat und wann es lä
 bregma tool new ID --name "Name auf Home" --about "Ein Satz: was es tut."
 ```
 
-Das legt `{{folder:tools}}/ID/` mit einem Beispiel an, das schon läuft. Ändere es. Mit `--no-script` füllt ein Skill die Karte.
+Das legt `{{folder:tools}}/ID/` mit einem Beispiel an, das schon läuft. Ändere es. Mit `--no-script` füllt ein Skill die Karte, mit `--page` bekommt es auch eine Seite.
 
 | Datei | Inhalt |
 |---|---|
 | `tool.json` | Name, Satz, was gestartet wird, Eingaben, `home`, die Zeitgrenze in `seconds` |
 | `run.py` | Die Arbeit. Jede Sprache geht, das Beispiel ist Python ohne Pakete |
+| `page.html` | Nur mit einer Seite, in `tool.json` genannt als `"page": "page.html"` |
 | `data/` | Was das Werkzeug für sich behält. Alles andere im Ordner ist Code |
 
 **Eingaben** in `tool.json`: `{"id": "days", "label": "Tage zurück", "type": "number", "default": "7", "needed": true}`. Typen: `text`, `number`, `date`, `choice` (mit `choices`). Die Seite macht daraus das Formular.
@@ -47,7 +56,19 @@ Das legt `{{folder:tools}}/ID/` mit einem Beispiel an, das schon läuft. Ändere
  "empty": "Nichts wartet.", "footer": "Aus den Aufgaben gezählt."}
 ```
 
-Nur `title` ist nötig. Auch möglich: `block`, eine Liste gleich breiter Zeilen für eine kleine Tabelle. Eine Karte liest man in fünf Sekunden: höchstens vier Zahlen und etwa sieben Zeilen, der Rest als `more`.
+Nur `title` ist nötig. Ein Diagramm sind Daten, nie ein Bild: `"bars": [{"title": "Messwerte", "items": [{"name": "Kim", "value": 42}, {"name": "Noor", "value": 3, "critical": true}]}]`. Bregma zeichnet es lebendig im Browser, als Text im Chat und im Standbild. Auch möglich: `block`, eine Liste gleich breiter Zeilen für eine kleine Tabelle. Eine Karte liest man in fünf Sekunden: höchstens vier Zahlen und etwa sieben Zeilen, der Rest als `more`.
+
+**Die Seite** enthält nur, was im Body steht: HTML, ein `<style>`, ein `<script>`. Sie läuft abgeschottet, ohne Internet, Anmeldung oder irgendeine Adresse. Das Aussehen von Bregma ist schon da: Nimm seine Klassen (`card`, `stats`, `bars`, `controls`, `control`, `btn`, `note`, `tool-section`) und seine Variablen (`var(--accent)`, `var(--s-4)`), keine eigenen Farben oder Größen. Sie spricht über `bregma`:
+
+| Aufruf | Ergebnis |
+|---|---|
+| `await bregma.last()` | Die letzte Karte oder `null` |
+| `await bregma.run({days: 14})` | Lässt dieses Werkzeug laufen und gibt die neue Karte; scheitert es, mit seinem Satz als Fehler |
+| `await bregma.data()` | Was `run.py` in `data/page.json` geschrieben hat: alles, was die Seite über die Karte hinaus braucht |
+| `bregma.show(element, card)` | Zeichnet eine Karte so wie auf Home |
+| `bregma.onChange(load)` | Meldet sich, wenn es ein neues Ergebnis gibt |
+
+Text kommt mit `textContent` in die Seite, nie mit `innerHTML`. Um etwas zu ändern, lässt die Seite das Werkzeug mit einer Eingabe laufen, die sagt was, und `run.py` tut es.
 
 ## 3. Was es benutzen kann
 
@@ -60,7 +81,7 @@ Nur `title` ist nötig. Auch möglich: `block`, eine Liste gleich breiter Zeilen
 | Ein Ergebnis auf Home zeigen | `"home": true` |
 | Es in den Chat des Arbeitsbereichs schicken | `bregma tool run ID --send`. Nur, wenn der Mensch das wollte |
 | Das Ergebnis eines Skills zeigen | `bregma tool show ID` mit der Karte über die Standardeingabe |
-| Die Farben übernehmen | `bregma card --colours`, für ein Diagramm in denselben Farben |
+| Es als Standbild schicken | `bregma tool run ID --send --still`, gezeichnet aus demselben Layout. Nur Discord, braucht Chrome oder einen Verwandten |
 
 ## 4. Ausprobieren
 
@@ -68,7 +89,8 @@ Nur `title` ist nötig. Auch möglich: `block`, eine Liste gleich breiter Zeilen
 2. Ändert es Aufgaben oder Dateien? Dann zuerst an einer Kopie des Arbeitsbereichs: `--folder KOPIE`.
 3. Prüf zwei seiner Zahlen von Hand.
 4. `bregma tool list` darf nicht `broken` sagen.
-5. Zeig dem Menschen die Karte und sag, was das Werkzeug liest, schreibt und verschickt. Er erlaubt es auf der Seite Tools. Führ `bregma tool allow` nie selbst aus, außer er bittet dich darum. Nach jeder Änderung am Code braucht es ein neues Ja.
+5. Hat es eine Seite? Öffne sie (`bregma open .`, dann Tools) und benutze sie einmal mit viel, einmal mit nichts.
+6. Zeig dem Menschen die Karte und sag, was das Werkzeug liest, schreibt und verschickt. Er erlaubt es auf der Seite Tools. Führ `bregma tool allow` nie selbst aus, außer er bittet dich darum. Nach jeder Änderung am Code braucht es ein neues Ja.
 
 Gehört ein Skill dazu, sagt er, wann welcher Befehl läuft, und ist geschrieben wie die anderen in `.claude/skills/`.
 
