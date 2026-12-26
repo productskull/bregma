@@ -1,6 +1,6 @@
 # Fetching mail: spec
 
-Version 1, 26.12.2026. Built, comes with the next release after 0.7.0. Follows [SPEC.md](SPEC.md) and [MAIL.md](MAIL.md).
+Version 1, 26.12.2026. Built in 0.8.0. Follows [SPEC.md](SPEC.md) and [MAIL.md](MAIL.md).
 
 ## 1. What it is for
 

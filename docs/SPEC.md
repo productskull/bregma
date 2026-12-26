@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.7.0. The state of each part is in section 2. Tasks, mail, status and setup have specs of their own: [TASKS.md](TASKS.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md).
+Version 0.8.0. The state of each part is in section 2. Tasks, mail, status and setup have specs of their own: [TASKS.md](TASKS.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md).
 
 ## 1. What it is
 
@@ -23,7 +23,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 | Home with one card, the Tasks overview | Built, 0.3.0 |
 | Tasks page: list, board, views, details, editing | Built, 0.3.0. Keeping two copies in step: built, 0.4.0 ([TASKS.md](TASKS.md), section 9) |
 | Mail to tasks | Built, 0.3.0. A set of examples to test changes against is missing ([MAIL.md](MAIL.md), section 8) |
-| Fetching mail from a mailbox or a folder | Built, not released yet ([FETCH.md](FETCH.md)) |
+| Fetching mail from a mailbox or a folder | Built, 0.8.0 ([FETCH.md](FETCH.md)) |
 | Releases and deployment | Built, 0.3.0 |
 | Setup of a new workspace, in English and German | Built, 0.5.0 ([SETUP.md](SETUP.md)) |
 | Status page, watching jobs on another machine | Built, 0.6.0 ([STATUS.md](STATUS.md)) |

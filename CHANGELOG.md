@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## Not released yet
+## 0.8.0 (26.12.2026)
 
 - **Fetching mail:** `bregma mail fetch` brings new mails from a mailbox (IMAP) or from a folder where another program puts them. `bregma mail run --fetch` does both steps. It changes nothing in the mailbox, catches up after missed days, and one broken mail no longer holds up the others.
 
