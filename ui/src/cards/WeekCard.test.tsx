@@ -33,7 +33,7 @@ describe("This week", () => {
     await home({});
     expect(await screen.findByRole("checkbox", { name: "The offer is decided" })).toBeTruthy();
     expect(screen.getByText("1 of 2 tasks done")).toBeTruthy();
-    expect(screen.getByText("for A pond")).toBeTruthy();
+    expect(screen.getByText("goal: A pond")).toBeTruthy();
     const link = screen.getByText("Ask about the liner").closest("a")!;
     expect(link.getAttribute("href")).toBe("/tasks?view=all&task=liner.md");
   });

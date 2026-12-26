@@ -6,7 +6,7 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
-from .. import engine
+from .. import dates, engine
 from ..wiki.place import day, one_line
 from .gather import Material
 from .settings import Settings
@@ -33,10 +33,6 @@ ANSWER = _shape(
 )  # fmt: skip
 
 Ask = Callable[[Path, str, str, dict], dict]
-
-
-def fold(text: str) -> str:
-    return " ".join(text.split()).casefold()
 
 
 def _lines(value, limit: int) -> str:
@@ -97,15 +93,11 @@ def _deadline(answer: dict, material: Material, today: dt.date) -> dict | None:
     if material.task.due or not isinstance(given, dict):
         return None
     date, quote = day(given.get("date")), one_line(given.get("quote"), 300)
-    if not date or date < today.isoformat() or len(quote) < 6 or fold(quote) not in fold(material.text):
+    # only a day that is written out: "tomorrow" in an old note says nothing
+    if not date or not dates.written_dates(quote):
         return None
-    year, month, number = date.split("-")
-    # the words must carry the day itself, so that a wrong date cannot hide behind a right quote
-    if not re.search(rf"(?<!\d)0?{int(number)}(?!\d)", quote) or not (
-        re.search(rf"(?<!\d)0?{int(month)}(?!\d)", quote) or re.search(r"[^\W\d_]{3,}", quote)
-    ):
-        return None
-    return {"date": date, "quote": quote}
+    found, _ = dates.check(date, quote, material.text, today)
+    return {"date": date, "quote": quote} if found else None
 
 
 def prompt(material: Material, settings: Settings, today: dt.date, wanted: bool) -> str:

@@ -15,6 +15,7 @@ from .write import Ask, write
 AT_ONCE = 3
 MOST = 60  # tasks in one run
 FAILED = "failed"
+UNKNOWN = "It could not be read or written."
 
 
 def job(root: Path) -> background.Job:
@@ -41,16 +42,15 @@ class Run:
 
     def in_today(self) -> list[str]:
         view = Filters(focus="today")
-        return [t.name for t in self.store.open() if matches(t, view, self.store.today)]
+        names = [t.name for t in self.store.open() if matches(t, view, self.store.today)]
+        gatherer = Gatherer(self.store, self.settings)
+        return [n for n in names if not gatherer.keeps_out(n)]
 
     def plan(self, names: list[str], again: bool = False) -> list[tuple[Material, bool]]:
         """What would be read for each, and whether the model has to look at it."""
-        gatherer, out = Gatherer(self.store, self.settings), []
-        for name in names:
-            material = gatherer.material(name)
-            old = keep.load(self.root, name)
-            out.append((material, again or old is None or old["mark"] != material.mark))
-        return out
+        gatherer = Gatherer(self.store, self.settings)
+        found = (self._material(gatherer, name, again) for name in names)
+        return [one for one in found if not isinstance(one, Exception)]
 
     # the work ---------------------------------------------------------------------------------
 
@@ -61,9 +61,13 @@ class Run:
                 self.job.tell(problem=None, failed={}, running=None, result=None)
                 try:
                     return self._all(names, again, wanted)
-                except (BriefError, engine.Stop, store.Damaged) as err:
-                    self.job.tell(problem={"message": str(err), "at": now().isoformat()})
-                    raise BriefError(str(err)) from err
+                except Exception as err:
+                    known = isinstance(err, (BriefError, engine.Stop, store.Damaged, TaskError))
+                    words = str(err) if known else "The run ended unexpectedly. Nothing is lost, try again."
+                    self.job.tell(problem={"message": words, "at": now().isoformat()})
+                    if not known:
+                        raise
+                    raise BriefError(words) from err
                 finally:
                     self.job.tell(running=None)
         except background.Busy as err:
@@ -74,25 +78,20 @@ class Run:
             raise BriefError(f"{len(names)} tasks are more than a run takes. At most {MOST}.")
         with store.lock(self.root):
             open_now = {t.name for t in self.store.open()}
-            if not self.store.unreadable:
+            if self.store.folder and not self.store.unreadable:  # a folder that is away finishes nothing
                 keep.tidy(self.root, open_now)
         verdicts: dict[str, str] = {}
         failed: dict[str, str] = {}
         began = now().isoformat()
         self.job.tell(running={"done": 0, "total": len(names), "since": began, "names": names})
-        plan = self.plan(names, again)
+        gatherer = Gatherer(self.store, self.settings)
 
-        def one(material: Material, needed: bool) -> None:
-            name = material.task.name
-            words = ""
+        def one(name: str, found: tuple[Material, bool] | Exception) -> None:
             if self._stop:
                 return
-            if needed:
-                verdict, words = self._one(material, wanted)
-                if verdict is None:
-                    return
-            else:
-                verdict = keep.load(self.root, name)["verdict"]
+            verdict, words = self._settled(name, found, wanted)
+            if verdict is None:
+                return
             with self._telling:
                 verdicts[name] = verdict
                 if verdict == FAILED:
@@ -103,7 +102,7 @@ class Run:
                 self.said(name, verdict, words)
 
         with ThreadPoolExecutor(AT_ONCE) as pool:
-            for done in [pool.submit(one, *item) for item in plan]:
+            for done in [pool.submit(one, n, self._material(gatherer, n, again)) for n in names]:
                 done.result()
         if self._stop:
             raise self._stop
@@ -111,6 +110,27 @@ class Run:
         count = {kind: list(verdicts.values()).count(kind) for kind in kinds}
         self.job.tell(result={"at": now().isoformat(), "wanted": wanted, **count})
         return verdicts
+
+    def _material(self, gatherer: Gatherer, name: str, again: bool) -> tuple[Material, bool] | Exception:
+        """What would be read, and whether the model has to look at it. One that fails stops no other."""
+        try:
+            material = gatherer.material(name)
+        except (BriefError, TaskError, OSError, ValueError) as err:
+            return err
+        old = keep.load(self.root, name)
+        return material, again or old is None or old["mark"] != material.mark
+
+    def _settled(self, name: str, found, wanted: bool) -> tuple[str | None, str]:
+        """(verdict, words), or (None, "") when the whole run has to stop."""
+        if isinstance(found, Exception):
+            return FAILED, str(found) if isinstance(found, (BriefError, TaskError)) else UNKNOWN
+        material, needed = found
+        if not needed and (old := keep.load(self.root, name)):
+            return old["verdict"], ""
+        try:
+            return self._one(material, wanted)
+        except (ValueError, KeyError, TypeError, store.Damaged):
+            return FAILED, UNKNOWN
 
     def _one(self, material: Material, wanted: bool) -> tuple[str | None, str]:
         name, version = material.task.name, material.task.version

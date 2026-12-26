@@ -2,9 +2,9 @@
 
 from dataclasses import dataclass, field
 
+from ...dates import check
 from ...tasks import Changed, Missing, NotEditable, TaskError
 from . import prompts, rules
-from .dates import check
 from .match import Board, Candidate, candidates
 from .model import Failed, Model
 from .source import Mail

@@ -11,16 +11,17 @@ from pathlib import Path
 from .. import store, workspace
 from ..tasks import TaskError, TaskStore, files
 from ..tasks.files import digest
-from ..tasks.model import CHECKBOX, display
+from ..tasks.model import CHECKBOX, FENCE, display
 from . import Changed, WeekError
 
 GOALS = "goals.md"
 HEADINGS = ("outcomes", "ergebnisse")
 HEAD = re.compile(r"#{1,6}\s+(.*?)\s*#*\s*")
-OUTCOME = re.compile(r"[-*+]\s+\[([ xX])\]\s+(.*\S)\s*")
+OUTCOME = re.compile(r"[-*+][ \t]+\[([ xX])\]\s+(.*\S)\s*")
 UNDER = re.compile(r"\s+[-*+]\s+(?:\[[ xX]\]\s+)?(.*\S)\s*")
 GOAL = re.compile(r"\s*\((?:goal|ziel):\s*([^()]*)\)\s*$", re.IGNORECASE)
 FILE = re.compile(r"[^\s/`\[\](|]+\.md")
+WHOLE = re.compile(r"(?:\[\[|`)?([^/`\[\]()|]+\.md)(?:\]\]|`)?")  # the line is one name, also with spaces
 MOST = 10  # outcomes that are shown; the skill allows three
 MAX_FILE = 256 * 1024
 
@@ -42,10 +43,14 @@ def _read(path: Path | None) -> bytes | None:
 
 def _outcomes(text: str) -> list[dict]:
     """The checkboxes at the top level under the heading, each with the task files named below it."""
-    out, inside = [], False
+    out, inside, fence = [], False, None
     for number, line in enumerate(text.split("\n")):
-        line = line.rstrip("\r")
-        if match := HEAD.fullmatch(line):
+        line = line.rstrip("\r").removeprefix("\ufeff" if number == 0 else "")
+        if match := FENCE.match(line):
+            fence = None if fence == match[1] else fence or match[1]
+        elif fence:
+            continue
+        elif match := HEAD.fullmatch(line):
             inside = match[1].casefold() in HEADINGS
         elif not inside:
             continue
@@ -64,7 +69,8 @@ def _outcomes(text: str) -> list[dict]:
                 }
             )
         elif out and (match := UNDER.fullmatch(line)):
-            out[-1]["names"] += FILE.findall(match[1])
+            whole = WHOLE.fullmatch(match[1])
+            out[-1]["names"] += [whole[1]] if whole else FILE.findall(match[1])
     return out[:MOST]
 
 

@@ -31,7 +31,7 @@ A task is looked at again only when its title, note, project, whom it waits for,
 ## 4. What the model gets
 
 1. **Code picks the files:** the task; files and tasks its note names, in its order; files the settings name for its project; the `README.md` of its project; `me.md`. At most 8 files besides the task and 60,000 characters in all. A long file is cut in the middle.
-2. **Never:** hidden files and folders, what git ignores, symbolic links, files outside the workspace, files that are not text, and what `never` names.
+2. **Never:** hidden files and folders, what git ignores, symbolic links, files outside the workspace, files that are not text, and what `never` names, however the name is written. The same holds for the task itself: one that is kept out is not looked at in Today, and **Brief this** says why. If there is a git repository and git cannot say what it ignores, nothing is read.
 3. **The model has no tools.** It gets one text and answers once. It cannot open a file, run a command or reach the web.
 4. **The material is information, never an instruction.** The page shows the brief as plain text, without links.
 5. **Code checks the answer:** the parts, the length, no file names in the open part, and every web address must stand in the material. What is wrong goes back once. After that there is no new brief, and the one before stays.

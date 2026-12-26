@@ -5,15 +5,16 @@ Bregma shows a folder of plain files as a web page on your own computer. You can
 ![Home of an invented workspace, with the tasks overview](https://raw.githubusercontent.com/productskull/bregma/main/docs/home.png)
 
 - **Tasks:** each one is a small file. You see them as a list or a board, and save the views you keep coming back to.
+- **Briefs:** when you come back to a task you have half forgotten, press a button and Claude Code tells you where it stands and what to do first. Tasks that are clear already are left alone.
 - **Wiki:** you put in documents and notes, and Claude Code writes pages about your people, projects and products. Every line leads to its source, and a feed shows every change.
-- **Skills for your agent:** it can help you get started, prepare and follow up meetings, look back at the week and build your own tools.
+- **Skills for your agent:** it can help you get started, set goals, plan the week and the day, prepare and follow up meetings, and build your own tools.
 - **Mail to tasks:** a command turns emails that ask you for something into tasks. Run it by hand or on a schedule.
 
 **State:** early. Things still change, and the [changelog](https://github.com/productskull/bregma/blob/main/CHANGELOG.md) says what. I'm not taking contributions from others for now.
 
 ## Install
 
-You need macOS or Linux and [uv](https://docs.astral.sh/uv/). Windows does not work. The wiki and the skills also need [Claude Code](https://claude.com/claude-code), but tasks work without it.
+You need macOS or Linux and [uv](https://docs.astral.sh/uv/). Windows does not work. The wiki, the briefs and the skills also need [Claude Code](https://claude.com/claude-code), but tasks work without it.
 
 ```bash
 uv tool install bregma
@@ -53,6 +54,7 @@ Bregma runs only on your computer, and every browser has to be signed in. No ana
 |---|---|---|
 | The question for the newest version | You run `bregma update` or press the button | PyPI |
 | A new source and the pages of the wiki | You start a run of the wiki | Claude, through Claude Code |
+| A task, the files that belong to it and `me.md` | You prepare a brief | Claude, through Claude Code |
 | The text of emails | You set up mail to tasks | The Claude API |
 | Titles, dates, projects and names of pressing tasks | You set up a chat for the summary | Your Discord channel or Slack webhook |
 | Your files, through git | You switch on sync | Your own git remote |
@@ -67,6 +69,8 @@ In the folder [docs](https://github.com/productskull/bregma/tree/main/docs):
 |---|---|
 | `SPEC.md` | What it is, storage, API, security, what comes next |
 | `TASKS.md` | Tasks: fields, page, views, writing files |
+| `BRIEFS.md` | Short briefs for tasks: which get one, and what Claude gets to read |
+| `WEEK.md` | Goals, the outcomes of the week, and planning the day |
 | `WIKI.md` | Sources, pages, checks, the feed |
 | `MAIL.md`, `FETCH.md` | Mail to tasks, and fetching it from a mailbox or a folder |
 | `SETUP.md` | A new workspace, its folders and templates |

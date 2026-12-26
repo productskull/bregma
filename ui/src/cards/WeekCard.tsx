@@ -64,7 +64,7 @@ function Nothing({ week }: { week: Week }) {
 }
 
 function Tasks({ one }: { one: Outcome }) {
-  const goal = one.goal && <span>for {one.goal}</span>;
+  const goal = one.goal && <span>goal: {one.goal}</span>;
   if (one.tasks.length === 0) {
     return (
       <p className="outcome-note">

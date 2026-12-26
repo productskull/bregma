@@ -125,3 +125,19 @@ def test_the_command(garden, capsys):
     assert "no outcomes" in capsys.readouterr().out
     assert cli.main(["week", str(garden), "--last", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["outcomes"] == []
+
+
+def test_lines_that_only_look_like_outcomes(garden):
+    (garden / "notes").mkdir()
+    text = (
+        "\ufeff## Outcomes\n-\u00a0[ ] Odd space\n```\n- [ ] An example\n```\n"
+        "- [ ] Real\n  - Pond offer.md\n  - `liner.md`\n"
+    )
+    (garden / "notes" / FILE).write_text(text)
+    make(garden, "Pond offer.md", title="Offer")
+    make(garden, "liner.md", title="Liner")
+    found = plan.read(garden, TODAY)
+    assert [o["text"] for o in found["outcomes"]] == ["Real"]
+    one = found["outcomes"][0]
+    assert [t["name"] for t in one["tasks"]] == ["Pond offer.md", "liner.md"] and one["gone"] == 0
+    assert plan.tick(garden, found["version"], one["line"], one["raw"], True, TODAY)["outcomes"][0]["done"]

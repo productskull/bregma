@@ -4,7 +4,7 @@ import datetime as dt
 
 import pytest
 
-from bregma.jobs.mail.dates import check
+from bregma.dates import check
 from bregma.jobs.mail.text import clean, is_forward, normal_subject, own_words, slug
 
 DAY = dt.date(2026, 12, 7)

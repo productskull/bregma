@@ -94,6 +94,7 @@ class Planner:
     def run(self, base: str, here: str, there: str) -> Plan:
         sides = [self._side(c) for c in (base, here, there)]
         own = [f"{store.FOLDER}/{name}" for name in shared.FILES]
+        own += sorted({n for side in sides for n in side if n.startswith(BRIEFS)})
         taken = {files.same(n) for side in sides for n in side}
         for name in sorted(set().union(*sides) - set(own)):
             spots = [side.get(name, {}) for side in sides]
@@ -103,7 +104,8 @@ class Planner:
             else:
                 self._task(name, *(next(iter(s.values()), None) for s in spots), taken)
         for path in own:
-            self._own(path, *(side.get(path, {}).get(f"{store.FOLDER}/") for side in sides))
+            folder = path.rpartition("/")[0] + "/"
+            self._own(path, *(side.get(path, {}).get(folder) for side in sides))
         merged, conflicts = self._others(here, there)
         open_paths = {*self.plan.conflicts, *(path for path in conflicts if path not in self.result)}
         self.plan.conflicts = sorted(open_paths)

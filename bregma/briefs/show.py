@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from ..tasks import TaskStore
-from . import keep, run
+from ..tasks import TaskError, TaskStore
+from . import BriefError, keep, run
 from .gather import Gatherer
 from .settings import load
 
@@ -30,7 +30,10 @@ def one(root: Path, store: TaskStore, name: str) -> dict:
     """The brief of a task, and whether what it was made from still says the same."""
     name = store.get(name).name
     brief = keep.load(root, name)
-    fresh = bool(brief) and Gatherer(store, load(root)).material(name).mark == brief["mark"]
+    try:
+        fresh = bool(brief) and Gatherer(store, load(root)).material(name).mark == brief["mark"]
+    except (BriefError, TaskError, OSError):
+        fresh = bool(brief)  # nothing says that it is old; a new run says what is wrong
     return {"name": name, "brief": brief, "fresh": fresh}
 
 

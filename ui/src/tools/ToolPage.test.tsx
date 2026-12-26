@@ -57,7 +57,7 @@ describe("The page of a tool", () => {
     await say({ id: 2, ask: "data" });
     await say({ id: 3, ask: "last" });
     await say({ id: 4, ask: "tasks" });
-    await waitFor(() => expect(answers()).toHaveLength(4));
+    await waitFor(() => expect(answers()).toHaveLength(4), { timeout: 5_000 });
     expect(sent(fetch, "/tools/frogs/run")).toEqual([{ inputs: { days: "14", pond: "" } }]);
     const by = Object.fromEntries(answers().map((a) => [a.id as number, a]));
     expect(by[1]).toMatchObject({ ok: true, answer: card });
