@@ -41,7 +41,7 @@ Schreib `me.md` nach einem Ja.
 [[wiki]]
 [[wiki]]1. Das Älteste zuerst, etwa fünf auf einmal. Markdown und Text mit `bregma wiki add DATEI --title "..." --from "..." --date JJJJ-MM-TT --link "..."`, ein PDF mit `bregma wiki add DATEI`.
 [[wiki]]2. `bregma wiki run`. Ein kurzer Text dauert etwa eine Viertelminute, ein langer mehr.
-[[wiki]]3. `bregma wiki feed`: Zeig in wenigen Zeilen, was gelernt wurde und was den Menschen braucht. Er entscheidet es auf der Seite Wiki (`bregma open`). Sind öfter als ab und zu Zeilen falsch, hör auf und such den Grund, bevor die nächsten fünf kommen.
+[[wiki]]3. `bregma wiki feed`: Zeig in wenigen Zeilen, was gelernt wurde und was den Menschen braucht. Er entscheidet es auf der Seite Wiki (`bregma open .`). Sind öfter als ab und zu Zeilen falsch, hör auf und such den Grund, bevor die nächsten fünf kommen.
 [[wiki]]4. Ein Dokument, das woanders liegt und sich ändert, bekommt immer seinen Link. Dann erkennt das Wiki die nächste Fassung.
 [[wiki]]5. Trag nach einem Ja die Orte in `where-to-look.md` ein, mit dem, wofür jeder maßgeblich ist.
 [[wiki]]

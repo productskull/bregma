@@ -5,9 +5,11 @@ import sys
 from pathlib import Path
 
 from .. import store
+from ..tasks import terminal
 from . import Stop, WikiError, feed, sources
 from .place import Place, shown
 
+WHICH = "the workspace; default: the one this folder is in, else the last"
 MARK = {"added": "+", "removed": "-"}
 
 
@@ -17,7 +19,7 @@ def add_parser(subparsers) -> None:
     commands = wiki.add_subparsers(dest="wiki_command", required=True)
 
     run = commands.add_parser("run", help="process what waits")
-    run.add_argument("folder", nargs="?", help="the workspace; default: the last one")
+    run.add_argument("folder", nargs="?", help=WHICH)
     run.add_argument("--limit", type=_count, metavar="N", help="at most this many sources")
     run.add_argument("--again", action="store_true", help="also those that failed before")
     run.set_defaults(func=_safely(_run))
@@ -29,7 +31,7 @@ def add_parser(subparsers) -> None:
     add.set_defaults(func=_safely(_add))
 
     show = commands.add_parser("feed", help="what was processed last")
-    show.add_argument("folder", nargs="?", help="the workspace; default: the last one")
+    show.add_argument("folder", nargs="?", help=WHICH)
     show.add_argument("-n", type=_count, default=5, help="how many, default 5")
     show.set_defaults(func=_safely(_feed))
 
@@ -57,9 +59,10 @@ def _safely(command):
 
 
 def _place(given: str | None) -> Place:
-    path = Path(given).expanduser() if given is not None else store.last_workspace()
-    if path is None or not path.is_dir():
-        raise Stop("No workspace folder. Give one: bregma wiki run <folder>")
+    try:
+        path = terminal.folder(given)  # the one this folder is in comes before the last one opened
+    except terminal.Stop as err:
+        raise Stop(str(err)) from None
     place = Place(path)
     place.ready()
     return place

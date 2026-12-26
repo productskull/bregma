@@ -41,7 +41,7 @@ Write `me.md` after a yes.
 [[wiki]]
 [[wiki]]1. Oldest first, about five at a time. Markdown and text with `bregma wiki add FILE --title "..." --from "..." --date YYYY-MM-DD --link "..."`, a PDF with `bregma wiki add FILE`.
 [[wiki]]2. `bregma wiki run`. It takes about a quarter of a minute for a short text, and more for a long one.
-[[wiki]]3. `bregma wiki feed`: show what was learned in a few lines, and what needs the person. They decide it on the page Wiki (`bregma open`). If lines are wrong more than now and then, stop and find out why before the next five.
+[[wiki]]3. `bregma wiki feed`: show what was learned in a few lines, and what needs the person. They decide it on the page Wiki (`bregma open .`). If lines are wrong more than now and then, stop and find out why before the next five.
 [[wiki]]4. A document that lives elsewhere and keeps changing always gets its link. Then the wiki knows the next version of it.
 [[wiki]]5. After a yes, add the places to `where-to-look.md`, with what each is in charge of.
 [[wiki]]

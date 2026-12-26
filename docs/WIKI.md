@@ -192,6 +192,8 @@ State:
 | `bregma wiki feed [folder] [-n N]` | The last entries as text |
 | `bregma wiki undo [folder] ENTRY [CHANGE]` | Takes back a change, or all of an entry |
 
+Without a folder they take the workspace the current folder is in, otherwise the last one opened.
+
 ## 11. Safety
 
 - A source is outside text. It can change lines of pages in the copy and nothing else. What it says about itself (its kind, for example) is not believed: corrections come only from the app and wait in `.bregma/wiki/corrections/`.

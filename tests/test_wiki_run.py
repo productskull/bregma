@@ -6,6 +6,7 @@ import pytest
 from conftest import snapshot
 from wiki_helpers import PLOT, drop, first, page, run, start
 
+from bregma import cli, store
 from bregma.wiki import Failed, Stop, commit, feed, sources
 from bregma.wiki.pages import compare, parse
 from bregma.wiki.place import Place
@@ -329,3 +330,16 @@ def test_only_lines_on_the_same_matter_are_paired():
         ("removed", "The battery lasts 18 months.", ""),
         ("added", "", "The release is planned for May."),
     }
+
+
+def test_the_commands_take_the_workspace_they_are_called_in(garden, tmp_path, monkeypatch, capsys):
+    other = tmp_path / "other"
+    other.mkdir()
+    start(garden), start(other)
+    store.remember(other)
+    (garden / "notes").mkdir()
+    monkeypatch.chdir(garden / "notes")
+    (garden / "notes/frogs.md").write_text("Four frogs.\n")
+    assert cli.main(["wiki", "add", "frogs.md"]) == 0
+    assert [p.name for p in (garden / "inbox").iterdir()] == ["frogs.md"]
+    assert not list((other / "inbox").iterdir())

@@ -10,6 +10,7 @@ What changed for the person who uses it. Newest first.
 - **About me:** `me.md` tells agents and the wiki who you are and how you like things.
 - **New versions of a document** in the wiki are recognized by their link. Lines that are no longer in it are shown in the feed, and you keep them or take them out.
 - **Setup** offers your name and language, and brings newer skills and templates into a workspace where nobody changed them.
+- **Fixed:** the commands of the wiki take the workspace you are in, no longer the last one that was opened.
 - **Sync** can send the whole folder, for a workspace whose git remote is its backup.
 
 ## 0.11.0 (26.12.2026)
