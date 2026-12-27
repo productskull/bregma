@@ -19,7 +19,7 @@ Calm, flat and square. One accent colour, chosen by the workspace, for what is c
 | Icon and value | A choice that changes what is on screen, such as sort and group. The value stays visible |
 | Word | Everything else. If the icon would have to be learned, it is a word: Prioritize, Save, Reset, Copy path |
 
-5. **An icon alone always has a name,** shown on hover and keyboard focus and read aloud. Use `IconButton`, or `Popover` with `icon`. Both refuse to compile without one, and nothing else makes such a button (**T**).
+5. **An icon alone always has a name,** shown on hover and keyboard focus and read aloud. Use `IconButton`, or `Popover` with `icon`. Both refuse to compile without one, and nothing else makes such a button (**T**). The name is drawn by `Tip`, once for the whole app and over everything else. A control only says `data-tip`; a label drawn inside a row or panel gets covered or cut off (**T**).
 6. **One meaning, one icon.** Look in the set first. The same thing never gets a second icon or, elsewhere, a word: closing is always the cross, syncing always the two arrows (**T**).
 
 **Drawing a new one.** On a grid of 24, with about 3 free on each side. One path, only lines, no areas. Straight lines and square corners, a curve only where the thing is round. It has to be clear at 18 px beside the others. Add it to `ICONS`, use it in the same commit: an icon nobody uses fails (**T**).

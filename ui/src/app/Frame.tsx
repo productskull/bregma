@@ -3,6 +3,7 @@ import { NavLink, Route, Routes, useLocation } from "react-router";
 import type { Bootstrap } from "../api/types";
 import { Icon, type IconName } from "../components/Icon";
 import { Mark } from "../components/Mark";
+import { Tip } from "../components/Tip";
 import { Home } from "../pages/Home";
 import { NotFound } from "../pages/NotFound";
 import { Settings } from "../pages/Settings";
@@ -111,6 +112,7 @@ export function Frame() {
           </Routes>
         </main>
       </div>
+      <Tip />
     </>
   );
 }

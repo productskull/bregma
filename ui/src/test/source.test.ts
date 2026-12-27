@@ -105,6 +105,10 @@ describe("the look (docs/UI.md)", () => {
     expect(found(bare, [part("IconButton")])).toEqual([]);
   });
 
+  it("draws the name of a control only in Tip, where nothing can cover it", () => {
+    expect(found(/attr\(data-tip|\[data-tip\][^{,]*::(?:before|after)/g)).toEqual([]);
+  });
+
   it("has the icon, not the word, for what has one everywhere", () => {
     expect(found(/>\s*(?:Close|Sync|Sync now|More|Filter|Add a filter)\s*<\/button>/g)).toEqual([]);
   });

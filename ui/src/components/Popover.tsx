@@ -1,6 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon, type IconName } from "./Icon";
+import { place } from "./place";
 
 type Props = {
   className?: string;
@@ -26,19 +27,7 @@ export function Popover({ label, icon, name, tip = name, className = "btn", chil
   useLayoutEffect(() => {
     if (!open) return;
     // Fixed, so that no scrolling row can cut it off; kept inside the window.
-    const fit = () => {
-      const from = button.current!.getBoundingClientRect();
-      const box = panel.current!;
-      // The theme's zoom scales what is set here but not what is measured.
-      const zoom = (document.documentElement as { currentCSSZoom?: number }).currentCSSZoom ?? 1;
-      const wide = window.innerWidth / zoom;
-      const high = window.innerHeight / zoom;
-      const left = Math.max(0, Math.min(from.left / zoom, wide - box.offsetWidth));
-      const below = from.bottom / zoom + box.offsetHeight <= high;
-      const top = below ? from.bottom / zoom : Math.max(0, from.top / zoom - box.offsetHeight);
-      box.style.left = `${left}px`;
-      box.style.top = `${top}px`;
-    };
+    const fit = () => place(panel.current!, button.current!, "left");
     fit();
     panel.current?.querySelector<HTMLElement>("input, select, button")?.focus();
     window.addEventListener("resize", fit);

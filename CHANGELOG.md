@@ -2,6 +2,10 @@
 
 What changed for the person who uses it. Newest first.
 
+## Unreleased
+
+- **The names of icons** on hover are no longer covered by the next task or cut off at the edge of a panel.
+
 ## 0.16.0 (27.12.2026)
 
 - **A logo:** three plates of a skull from above and the point where they meet, which is what bregma means. The tab in the browser shows it in the accent colour of the workspace, so two open workspaces can be told apart.

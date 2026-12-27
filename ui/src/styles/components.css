@@ -9,12 +9,9 @@
 @keyframes turn{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.btn.is-running .icon{animation:none}}
 
-/* The name of an icon, on hover and keyboard focus. The control has the same words as its real name. */
-[data-tip]{position:relative}
-[data-tip]::after{content:attr(data-tip);content:attr(data-tip) / "";display:none;position:absolute;z-index:6;top:calc(100% + var(--s-2));right:0;padding:var(--s-2) var(--s-3);background:var(--text);color:var(--bg);font:var(--w-strong) var(--t-small) var(--font-body);letter-spacing:normal;text-transform:none;white-space:nowrap;pointer-events:none}
-@media (hover:hover){[data-tip]:hover::after{display:block}}
-[data-tip]:focus-visible::after,[data-tip]:has(:focus-visible)::after{display:block}
-[data-tip][aria-expanded="true"]::after{display:none}
+/* The name of an icon, on hover and keyboard focus. One for the whole app, see Tip.tsx. Over dialogs too. */
+.tip{position:fixed;z-index:8;padding:var(--s-2) 0;pointer-events:none}
+.tip span{display:block;padding:var(--s-2) var(--s-3);background:var(--text);color:var(--bg);font:var(--w-strong) var(--t-small) var(--font-body);white-space:nowrap}
 
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--w-card),100%),1fr));gap:var(--s-5);align-items:start}
 .card{container-type:inline-size;min-width:0;min-height:var(--h-card-min);padding:var(--s-5);border:var(--w-line) solid var(--border);border-radius:var(--r-card);background:var(--surface)}
