@@ -55,6 +55,7 @@ Bregma runs only on your computer, and every browser has to be signed in. No ana
 | The question for the newest version | You run `bregma update` or press the button | PyPI |
 | A new source and the pages of the wiki | You start a run of the wiki | Claude, through Claude Code |
 | A task, the files that belong to it and `me.md` | You prepare a brief | Claude, through Claude Code |
+| Which page and task you have open, and the file names of what you changed | You set up the line for your agent | Claude, through Claude Code |
 | The text of emails | You set up mail to tasks | The Claude API |
 | Titles, dates, projects and names of pressing tasks | You set up a chat for the summary | Your Discord channel or Slack webhook |
 | Your files, through git | You switch on sync | Your own git remote |
@@ -76,6 +77,7 @@ In the folder [docs](https://github.com/productskull/bregma/tree/main/docs):
 | `MAIL.md`, `FETCH.md` | Mail to tasks, and fetching it from a mailbox or a folder |
 | `SETUP.md` | A new workspace, its folders and templates |
 | `UPDATE.md` | Updating the app and the skills |
+| `NOW.md` | How an agent knows what you have open and what you changed |
 | `TOOLS.md` | Your own small tools |
 | `SUMMARY.md` | The day and the week as a card, for the terminal or a chat |
 | `STATUS.md` | Watching jobs, sign-ins and models on another machine |

@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## Unreleased
+## 0.17.0 (27.12.2026)
 
 - **Your agent knows what you have open:** say "let's go through this one" or "I made some changes" while Bregma is open beside the chat. `bregma now` tells it the view, the tasks in the order you see them and the open task, `bregma changes` what was changed in the last days, from what to what. It never sees text you have not saved. `bregma update` brings the new lines of the skill into your workspace.
 - **A line with every message,** if you want it: with one hook in Claude Code the agent knows it without asking. See `docs/NOW.md`, section 4. Nothing is set up by itself.
