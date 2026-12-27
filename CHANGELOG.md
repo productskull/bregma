@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## Unreleased
+## 0.16.0 (27.12.2026)
 
 - **A logo:** three plates of a skull from above and the point where they meet, which is what bregma means. The tab in the browser shows it in the accent colour of the workspace, so two open workspaces can be told apart.
 - **Menu:** every place has an icon, and the menu can be collapsed to only the icons. The name shows when you point at one. The browser remembers it.
