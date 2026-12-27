@@ -12,6 +12,7 @@ export interface PageState {
   twoDates: boolean;
   projects: string[];
   people: string[];
+  tags: string[];
   store: TaskStore;
   briefs: Briefs;
   act: Act;

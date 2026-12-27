@@ -2,7 +2,7 @@
 import { useId, useState } from "react";
 import type { Priority, Status, Task, TaskFields } from "../api/taskTypes";
 import { usePage } from "./context";
-import { PRIORITIES, PRIORITY_NAMES, STATUSES, STATUS_NAMES } from "./logic";
+import { PRIORITIES, PRIORITY_NAMES, STATUSES, STATUS_NAMES, typedTags } from "./logic";
 import type { Outcome } from "./useTasks";
 
 interface TextProps {
@@ -69,7 +69,7 @@ interface Props {
 
 export function Fields({ task, projects, people, onSet }: Props) {
   const disabled = !task.editable;
-  const { twoDates } = usePage();
+  const { twoDates, tags } = usePage();
   return (
     <div className="controls">
       <label className="control">
@@ -138,6 +138,16 @@ export function Fields({ task, projects, people, onSet }: Props) {
         value={task.waiting_on}
         disabled={disabled}
         onSave={(who) => onSet({ waiting_on: who || null })}
+      />
+      <TextField
+        label="Tags"
+        value={task.tags.join(", ")}
+        suggestions={tags}
+        disabled={disabled}
+        onSave={(typed) => {
+          const wanted = typedTags(typed);
+          return onSet({ tags: wanted.length ? wanted : null });
+        }}
       />
     </div>
   );

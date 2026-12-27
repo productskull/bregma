@@ -16,6 +16,8 @@ Nimm `bregma task`, um Aufgaben zu lesen und zu ändern. Es antwortet als Text o
 | Wissen, wo eine Aufgabe steht | `bregma brief show NAME`, eine kurze Übersicht. `bregma brief NAME` macht eine |
 | Neu | `bregma task add "TITEL" --project NAME --scheduled JJJJ-MM-TT --due JJJJ-MM-TT --note -` |
 | Felder ändern | `bregma task set NAME... status=waiting waiting_on=Robin` |
+| Aufgaben für eine Weile gruppieren | `bregma task tag groom/WORT NAME...`, `untag`, `tags`. Siehe "Gruppen für eine Sitzung" |
+| Eine Ansicht für den Menschen | `bregma task view "NAME" --tag TAG --tag TAG`, auch mit den Filtern von `list`. `views`, `--replace`, `--remove` |
 | Notiz ändern | `bregma task note NAME "TEXT"`, `bregma task edit NAME --old "TEXT" --new "TEXT"`, `bregma task check NAME "TEXT"` |
 | Schließen oder zurückholen | `bregma task done NAME...`, `drop NAME... --why "TEXT"`, `reopen NAME` |
 | Zusammenlegen | `bregma task merge NAME --into NAME` |
@@ -40,6 +42,16 @@ Nimm `bregma task`, um Aufgaben zu lesen und zu ändern. Es antwortet als Text o
 6. Mehrere Aufgaben auf einmal: erst die Liste mit `--dry-run` zeigen.
 7. Zum Ordnen, für das Board oder viele neue Aufgaben auf die Seite Tasks verweisen.
 8. `bregma summary --send` nur, wenn jemand darum bittet.
+
+## Gruppen für eine Sitzung
+
+Zum Aufräumen der Aufgaben, oder wenn der Mensch einige zusammen ansehen will:
+
+1. Zuerst `bregma task tags`. Sind noch `groom/`-Tags vom letzten Mal da, frag, ob sie weg können.
+2. Schlag zwei bis fünf Gruppen mit ihren Aufgaben vor und sag warum. Nach einem Ja für jede: `bregma task tag groom/WORT NAME...`. Immer `groom/` vor dem Wort: bleibende Tags gehören dem Menschen.
+3. `bregma task view "Aufräumen" --tag groom/EINS --tag groom/ZWEI`, eine Ansicht für alle Gruppen. Gib dem Menschen den Link. Er kann Aufgaben zwischen den Gruppen ziehen.
+4. Geht sie zusammen durch. `bregma now` und `bregma task list --tag groom/EINS` sagen, wie es steht. Ein Tag entscheidet nichts: Priorität, Datum oder Status änderst du nur, wenn er es bestätigt.
+5. Ist er fertig oder geht das Gespräch weiter, räum auf: `bregma task clear-tag groom --dry-run`, nach einem Ja ohne. Das nimmt die Tags von allen Aufgaben, auch von erledigten, und entfernt die Ansicht. Beende nie eine Sitzung, in der noch Gruppen stehen, ohne es zu sagen.
 [[wiki]]
 [[wiki]]## Wissen
 [[wiki]]

@@ -5,7 +5,7 @@ export const MAX_VIEWS = 30;
 /** Stands for "emptied" where the saved view holds something. */
 const NONE = "~";
 
-const LISTS = ["status", "priority", "project", "person", "waiting_on", "due"] as const;
+const LISTS = ["status", "priority", "project", "person", "waiting_on", "tag", "due"] as const;
 const PLAIN = ["layout", "group", "lanes", "sort"] as const;
 
 export const NO_FILTERS: Filters = {
@@ -16,6 +16,7 @@ export const NO_FILTERS: Filters = {
   project: [],
   person: [],
   waiting_on: [],
+  tag: [],
   due: [],
 };
 

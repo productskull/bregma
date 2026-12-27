@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "../api/client";
 import { getViews, putViews } from "../api/tasks";
 import type { View, Views } from "../api/taskTypes";
+import { REFRESH_MS } from "../hooks/useRefresh";
 
 /** The saved views. A change shows at once and is saved after the one before it. */
 export function useViews(token: string) {
@@ -22,6 +23,29 @@ export function useViews(token: string) {
     [],
   );
   useEffect(() => void load(), [load]);
+
+  // An agent may add or remove a view while the page is open. Nothing is said when this fails.
+  useEffect(() => {
+    const look = () => {
+      if (document.visibilityState !== "visible") return;
+      queue.current = queue.current.then(() =>
+        getViews().then(
+          (answer) => {
+            if (answer.version === version.current) return;
+            version.current = answer.version;
+            setData(answer);
+          },
+          () => undefined,
+        ),
+      );
+    };
+    const timer = setInterval(look, REFRESH_MS);
+    window.addEventListener("focus", look);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", look);
+    };
+  }, []);
 
   const save = useCallback(
     (views: View[]) => {

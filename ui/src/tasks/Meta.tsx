@@ -23,6 +23,9 @@ export function Meta({ task }: { task: Task }) {
   if (show.has("waiting_on") && task.waiting_on) {
     add("waiting", `waiting on ${task.waiting_on}`, "is-cut");
   }
+  if (show.has("tag") && task.tags.length) {
+    add("tags", task.tags.map((tag) => `#${tag}`).join(" "), "is-cut");
+  }
   if (show.has("checks") && task.checks.total) {
     add("checks", `${task.checks.done}/${task.checks.total} ticked`);
   }

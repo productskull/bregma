@@ -15,11 +15,11 @@ FRESH = "default"  # the version while there is no file
 ID = re.compile(r"[a-z0-9-]{1,40}")
 CHOICES = {
     "layout": ("list", "board"),
-    "group": ("none", "priority", "status", "project", "person", "due"),
-    "lanes": ("none", "priority", "project", "person"),
+    "group": ("none", "priority", "status", "project", "person", "due", "tag"),
+    "lanes": ("none", "priority", "project", "person", "tag"),
     "sort": ("order", "due", "title", "newest"),
 }
-SHOW = ("status", "priority", "due", "project", "person", "waiting_on", "checks")
+SHOW = ("status", "priority", "due", "project", "person", "waiting_on", "tag", "checks")
 FOCUS = (None, "today", "week", "triage")
 LISTS = {
     "status": STATUSES,
@@ -27,11 +27,12 @@ LISTS = {
     "project": None,
     "person": None,
     "waiting_on": None,
+    "tag": None,
     "due": ("overdue", "today", "7days", "later", "none"),
 }
 NO_FILTERS = {"text": "", "focus": None, **{key: [] for key in LISTS}}
 BASE = {"layout": "list", "group": "priority", "lanes": "none", "sort": "order"}
-SHOWN = ["due", "project", "waiting_on"]
+SHOWN = ["due", "project", "waiting_on", "tag"]
 
 
 def _view(key: str, name: str, filters: dict | None = None, show=SHOWN, **how) -> dict:

@@ -22,6 +22,7 @@ NUMBER = re.compile(
     r"[-+]?(\d[\d_]*(\.[\d_]*)?([eE][-+]?\d+)?|\.\d+([eE][-+]?\d+)?|0x[0-9a-fA-F_]+|0o?[0-7_]+|0b[01_]+"
     r"|\.(inf|Inf|INF)|\d[\d_]*(:[0-5]?\d)+(\.\d*)?)|\.(nan|NaN|NAN)"
 )
+ITEM = re.compile(r"\s*-(?:\s+(.*))?")
 DATE = re.compile(r"\d{4}-\d\d?-\d\d?([Tt ].*)?")
 
 
@@ -132,6 +133,36 @@ class Doc:
             if line.strip() and not line.startswith("#"):
                 return line.startswith((" ", "\t", "- ")) or line.rstrip() == "-"
         return False
+
+    def items(self, i: int) -> tuple[list[str], int] | None:
+        """The plain list below the key line `i`: (values, the line after it). None when there is none,
+        or when it holds more than plain words."""
+        raw = self._parts(i)[1]
+        if raw and not raw.startswith("#"):
+            return None
+        out, last, comment = [], i + 1, False
+        for n in range(i + 1, self.end or 0):
+            line = self.lines[n].rstrip()
+            if match := ITEM.fullmatch(line):
+                value, quoted, _ = decode(match[1] or "", True)
+                if comment or (
+                    not quoted and (": " in value or value.startswith(("- ", "[", "{", "|", ">")))
+                ):
+                    return None
+                out.append(value)
+                last = n + 1
+            elif line.lstrip().startswith("#"):
+                comment = True
+            elif line.startswith((" ", "\t")):
+                return None
+            elif line:
+                break
+        return (out, last) if out else None
+
+    def cut(self, start: int, stop: int) -> None:
+        """Take lines out of the block."""
+        del self.lines[start:stop]
+        self.end -= stop - start
 
     def put(self, key: str, written: str, typed: bool = False) -> None:
         """Set `key` to the already quoted `written`; a new key goes at the end of the block."""

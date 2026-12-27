@@ -83,6 +83,8 @@ def _fields(given: dict, problems: list) -> dict[str, str]:
                 fields[field] = other
     if "scheduled" not in fields and "scheduled" in fields.values():
         fields["scheduled"] = ""  # from before there were two dates: the files have one, under this word
+    if "tags" not in fields and "tags" in fields.values():
+        fields["tags"] = ""  # from before there were tags: the word is taken
     for field in FIELDS:
         if field not in fields:
             fields[field] = field

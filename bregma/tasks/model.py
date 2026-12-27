@@ -5,11 +5,16 @@ import re
 import unicodedata
 from dataclasses import dataclass, field
 
+from . import tags as words
 from .errors import Invalid
 from .frontmatter import Doc, quote
 
-FIELDS = ("title", "status", "priority", "scheduled", "due", "project", "assignee", "waiting_on", "completed")
-TYPED = ("status", "priority", "scheduled", "due", "completed")
+FIELDS = (
+    "title", "status", "priority", "scheduled", "due", "project", "assignee", "waiting_on",
+    "tags", "completed",
+)  # fmt: skip
+TYPED = ("status", "priority", "scheduled", "due", "tags", "completed")
+LISTS = ("assignee", "tags")
 DATES = ("scheduled", "due", "completed")
 STATUSES = ("open", "in-progress", "waiting", "done", "dropped")
 FINAL = ("done", "dropped")  # setting one of these moves the file to the archive
@@ -22,6 +27,7 @@ DUE = re.compile(r"(\d{4}-\d{2}-\d{2})(?:[T ].*)?")
 CHECKBOX = re.compile(r"(\s*(?:[-*+]|\d{1,9}[.)])[ \t]+\[)([ xX])(\](?:\s.*)?)", re.DOTALL)
 FENCE = re.compile(r"\s{0,3}(```|~~~)")
 MAX_TEXT = 500
+NO_TAGS = "Another field is called tags in this workspace. Give tags another word in tasks.fields."
 
 
 @dataclass
@@ -43,6 +49,7 @@ class Task:
     project: str = ""
     assignee: list[str] = field(default_factory=list)
     waiting_on: str = ""
+    tags: list[str] = field(default_factory=list)
     completed: str | None = None
     checks: dict = field(default_factory=lambda: {"done": 0, "total": 0})
     place: int | None = None
@@ -100,7 +107,13 @@ def parse_date(text: str) -> str | None:
 def field_value(doc: Doc, keys: dict[str, int], names: dict[str, str], name: str) -> str:
     """The text of a field, "" when it is missing, empty, null or nested."""
     i = keys.get(names[name])
-    if i is None or doc.nested(i):
+    if i is None:
+        return ""
+    if name == "tags":  # Obsidian writes them as a list below the key
+        found = doc.items(i)
+        text = ",".join(found[0]) if found else "" if doc.nested(i) else doc.value(i, True)[0]
+        return "" if text.lower() in ("null", "~") else ", ".join(words.split(display(text)))
+    if doc.nested(i):
         return ""
     value, quoted = doc.value(i, name in TYPED)
     if not quoted and value.lower() in ("null", "~"):
@@ -130,6 +143,7 @@ def meaning(values: dict[str, str]) -> dict:
         "project": values["project"],
         "assignee": people(values["assignee"]),
         "waiting_on": values["waiting_on"],
+        "tags": words.split(values["tags"]),
         "completed": completed,
     }
 
@@ -183,6 +197,10 @@ def clean(changes: dict) -> dict:
         if name == "assignee" and isinstance(value, list):
             out[name] = people(",".join(_text(name, v) for v in value))
             continue
+        if name == "tags":
+            given = value if isinstance(value, list) else words.split(_text(name, value))
+            out[name] = words.checked([_text(name, v) for v in given])
+            continue
         text = _text(name, value)
         if name == "title":
             if not text:
@@ -205,6 +223,8 @@ def clean(changes: dict) -> dict:
 
 def written(name: str, value) -> str:
     """A cleaned value as it stands in a file."""
+    if name == "tags":
+        return f"[{', '.join(quote(tag) for tag in value)}]" if value else ""
     if name == "assignee":
         value = ", ".join(value)
     if name == "priority" and value == "backlog":
@@ -218,6 +238,8 @@ def apply(doc: Doc, names: dict[str, str], changes: dict) -> None:
     """Change the lines of the fields whose meaning differs from what the file says."""
     if changes.get("scheduled") and not names["scheduled"]:
         raise Invalid("This workspace keeps one date for each task. See tasks.fields in the settings.")
+    if changes.get("tags") and not names["tags"]:
+        raise Invalid(NO_TAGS)
     for name, value in changes.items():
         if not names[name]:
             continue
@@ -225,10 +247,13 @@ def apply(doc: Doc, names: dict[str, str], changes: dict) -> None:
         now = {n: field_value(doc, keys, names, n) for n in FIELDS}
         current = meaning(now) | {"title": now["title"]}
         i = keys.get(names[name])
-        if i is not None and doc.nested(i):
+        listed = doc.items(i) if name == "tags" and i is not None else None
+        if i is not None and doc.nested(i) and not listed:
             raise Invalid(f"{names[name]} holds a list in the file. Change it in an editor.")
         if current[name] == value and current.get(f"{name}_raw") is None:
             continue
         if i is None and value in (None, "", []):
             continue
+        if listed:
+            doc.cut(i + 1, listed[1])
         doc.put(names[name], written(name, value), name in TYPED)

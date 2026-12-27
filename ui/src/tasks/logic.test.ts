@@ -7,6 +7,7 @@ import {
   matches,
   select,
   sortTasks,
+  typedTags,
   valuesOf,
   weekEnd,
 } from "./logic";
@@ -166,5 +167,30 @@ describe("sorting and grouping", () => {
   it("lists the values the files hold", () => {
     const list = [task("a", { assignee: ["robin"] }), task("b", { assignee: ["kim", "robin"] })];
     expect(valuesOf(list, "person")).toEqual(["kim", "robin"]);
+  });
+});
+
+describe("tags", () => {
+  const both = task("both", { tags: ["groom/now", "own"] });
+  const raw = task("raw", { priority: "untriaged", tags: ["groom/now"] });
+  const none = task("none");
+  const by = (tag: string[]) =>
+    [both, raw, none].filter((t) => matches(t, { ...NO_FILTERS, tag }, TODAY)).map((t) => t.name);
+
+  it("shows what has the tag, also before triage", () => {
+    expect(by(["groom/now"])).toEqual(["both.md", "raw.md"]);
+    expect(by([""])).toEqual(["none.md"]);
+    expect(by([])).toEqual(["both.md", "none.md"]);
+  });
+
+  it("makes groups only of the tags the view is for", () => {
+    const keys = (tags?: string[]) => groupTasks([both, none], "tag", TODAY, tags).map((b) => b.key);
+    expect(keys()).toEqual(["groom/now", "own", ""]);
+    expect(groupTasks([both], "tag", TODAY, ["groom/now"]).map((b) => b.key)).toEqual(["groom/now"]);
+    expect(keys(["own", "", "groom/now"])).toEqual(["own", "", "groom/now"]);
+  });
+
+  it("writes typed tags one way", () => {
+    expect(typedTags("#Quick wins, later,, Later")).toEqual(["quick-wins", "later"]);
   });
 });

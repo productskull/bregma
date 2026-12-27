@@ -35,6 +35,7 @@ export function applySet<T extends Task>(task: T, set: TaskFields, today: string
   if (set.project !== undefined) next.project = set.project ?? "";
   if (set.assignee !== undefined) next.assignee = set.assignee ?? [];
   if (set.waiting_on !== undefined) next.waiting_on = set.waiting_on ?? "";
+  if (set.tags !== undefined) next.tags = set.tags ?? [];
   return withShown(next, today);
 }
 
@@ -102,6 +103,11 @@ function groupSet(task: Task, group: Group, from: string, to: string): TaskField
     const others = task.assignee.filter((p) => p !== from && p !== to);
     return { assignee: to ? [...others, to] : null };
   }
+  if (group === "tag") {
+    const others = task.tags.filter((tag) => tag !== from && tag !== to);
+    const tags = to ? [...others, to] : others;
+    return { tags: tags.length ? tags : null };
+  }
   return null;
 }
 
@@ -162,5 +168,7 @@ export function inherited(filters: Filters): TaskFields {
   if (person) fields.assignee = [person];
   const waiting = first(filters.waiting_on);
   if (waiting) fields.waiting_on = waiting;
+  const tag = first(filters.tag);
+  if (tag) fields.tags = [tag];
   return fields;
 }

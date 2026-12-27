@@ -22,6 +22,7 @@ def _about(task: Task) -> list[str]:
         out.append("for " + ", ".join(task.assignee))
     if task.waiting_on:
         out.append(f"waiting on {task.waiting_on}")
+    out += [f"#{tag}" for tag in task.tags]
     if task.checks["total"]:
         out.append(f"{task.checks['done']}/{task.checks['total']} ticked")
     return out

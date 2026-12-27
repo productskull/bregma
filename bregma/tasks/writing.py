@@ -3,6 +3,7 @@
 import re
 
 from . import kept, more, show
+from . import tags as words
 from .alike import alike
 from .errors import Invalid
 from .model import FIELDS, clean
@@ -12,9 +13,9 @@ from .terminal import Stop, each, open_store, print_json, texts
 VALUE = re.compile(rf"({'|'.join(FIELDS)})=(.*)", re.DOTALL)
 
 
-def _change(args, store: TaskStore, names: list[str], values: dict, add: str = "") -> int:
-    """The same fields for one or more tasks."""
-    values = clean(values)
+def _change(args, store: TaskStore, names: list[str], given_values, add: str = "") -> int:
+    """The same fields for one or more tasks, or what `given_values(task)` says for each."""
+    fixed = None if callable(given_values) else clean(given_values)
     dry = args.dry_run
 
     def one(given: str) -> dict:
@@ -22,6 +23,9 @@ def _change(args, store: TaskStore, names: list[str], values: dict, add: str = "
         was = store.get(name)
         if args.task_command == "reopen" and not was.closed:
             raise Invalid("It is open already.")  # and keeps its status, such as Waiting
+        values = clean(given_values(was)) if fixed is None else fixed
+        if fixed is None:
+            version = was.version  # worked out from this one, so good only for it
         old = {k: getattr(was, k) for k in values}
         changes = [
             {"field": k, "old": old[k], "new": v}
@@ -60,6 +64,16 @@ def status(args) -> int:
     return _change(args, store, args.names, {"status": wanted}, add)
 
 
+def tag(args) -> int:
+    """`tag` and `untag`."""
+    wanted = words.checked(args.tag.split(","))
+    if args.task_command == "tag":
+        return _change(args, open_store(args), args.names, lambda t: {"tags": [*t.tags, *wanted]})
+    return _change(
+        args, open_store(args), args.names, lambda t: {"tags": [x for x in t.tags if x not in wanted]}
+    )
+
+
 def _file_name(given: str | None) -> str | None:
     return given if given is None or given.endswith(".md") else f"{given}.md"
 
@@ -70,7 +84,7 @@ def add(args) -> int:
         k: getattr(args, k)
         for k in ("title", "priority", "status", "scheduled", "due", "project", "assignee")
     }
-    fields["waiting_on"] = args.waiting_on
+    fields["waiting_on"], fields["tags"] = args.waiting_on, ",".join(args.tag)
     fields = {k: v for k, v in fields.items() if v}
     note = texts(args.note)[0]
     clean(fields)

@@ -56,6 +56,7 @@ Aufgaben liest und ändert man mit `bregma task`, nicht von Hand: Es hält Archi
 | `{{field:scheduled}}` | `YYYY-MM-DD`, der Tag, an dem die Person daran arbeiten oder wieder hinsehen will |
 | `{{field:due}}` | `YYYY-MM-DD`, der Tag, an dem es fertig sein muss. Nur eine echte Frist |
 | `{{field:waiting_on}}` | Auf wen oder was gewartet wird |
+| `{{field:tags}}` | Eine Liste wie `[garten, groom/anrufe]`. `groom/` ist für eine Sitzung und wird danach entfernt |
 
 - Eine Aufgabe, die ein Agent anlegt, ist `untriaged`. Die Priorität legt der Mensch fest.
 - Ohne den Befehl: Eine neue Aufgabe ist eine Kopie von `templates/task.md`, benannt nach ihrem Titel. Zum Abschließen `{{field:status}}` auf `done` und `{{field:completed}}` auf den Tag setzen, dann die Datei nach `{{folder:tasks}}/{{archive}}/` verschieben.

@@ -130,3 +130,21 @@ describe("drop", () => {
     expect(result).toMatchObject({ set: { status: "done" }, order: null });
   });
 });
+
+describe("tags", () => {
+  const tagged = task("a", { tags: ["groom/now", "own"] });
+  const drop = (to: string) =>
+    dropResult({
+      task: tagged, group: "tag", from: { group: "groom/now", column: null },
+      to: { group: to, column: null }, names: [], over: null, ownOrder: true,
+    })?.set;
+
+  it("a drag changes one tag and leaves the others", () => {
+    expect(drop("groom/drop")).toEqual({ tags: ["own", "groom/drop"] });
+    expect(drop("")).toEqual({ tags: ["own"] });
+  });
+
+  it("a new task in a view for a tag gets it", () => {
+    expect(inherited({ ...NO_FILTERS, tag: ["groom/now"] }).tags).toEqual(["groom/now"]);
+  });
+});

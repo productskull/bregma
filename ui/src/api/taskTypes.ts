@@ -21,6 +21,7 @@ export interface Task {
   project: string;
   assignee: string[];
   waiting_on: string;
+  tags: string[];
   completed: string | null;
   checks: { done: number; total: number };
   place: number | null;
@@ -52,6 +53,7 @@ export interface TaskFields {
   project?: string | null;
   assignee?: string[] | null;
   waiting_on?: string | null;
+  tags?: string[] | null;
 }
 
 export interface Changed {
@@ -62,10 +64,11 @@ export interface Changed {
 export type Focus = "today" | "week" | "triage";
 export type DueFilter = "overdue" | "today" | "7days" | "later" | "none";
 export type Layout = "list" | "board";
-export type Group = "none" | "priority" | "status" | "project" | "person" | "due";
-export type Lanes = "none" | "priority" | "project" | "person";
+export type Group = "none" | "priority" | "status" | "project" | "person" | "due" | "tag";
+export type Lanes = "none" | "priority" | "project" | "person" | "tag";
 export type Sort = "order" | "due" | "title" | "newest";
-export type ShowField = "status" | "priority" | "due" | "project" | "person" | "waiting_on" | "checks";
+export type ShowField =
+  "status" | "priority" | "due" | "project" | "person" | "waiting_on" | "tag" | "checks";
 
 export interface Filters {
   text: string;
@@ -75,6 +78,7 @@ export interface Filters {
   project: string[];
   person: string[];
   waiting_on: string[];
+  tag: string[];
   due: DueFilter[];
 }
 

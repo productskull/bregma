@@ -9,17 +9,18 @@ import { NameForm } from "./ViewChips";
 
 const GROUPS: [Group, string][] = [
   ["priority", "Priority"], ["status", "Status"], ["project", "Project"],
-  ["person", "Person"], ["due", "Date"], ["none", "None"],
+  ["person", "Person"], ["tag", "Tag"], ["due", "Date"], ["none", "None"],
 ];
 const LANES: [Lanes, string][] = [
-  ["priority", "Priority"], ["project", "Project"], ["person", "Person"], ["none", "None"],
+  ["priority", "Priority"], ["project", "Project"], ["person", "Person"], ["tag", "Tag"],
+  ["none", "None"],
 ];
 const SORTS: [Sort, string][] = [
   ["order", "My order"], ["due", "Date"], ["title", "Title"], ["newest", "Newest"],
 ];
 const SHOWN: [ShowField, string][] = [
   ["status", "Status"], ["priority", "Priority"], ["due", "Date"], ["project", "Project"],
-  ["person", "Person"], ["waiting_on", "Waiting on"], ["checks", "Checkboxes"],
+  ["person", "Person"], ["waiting_on", "Waiting on"], ["tag", "Tags"], ["checks", "Checkboxes"],
 ];
 
 interface Props {

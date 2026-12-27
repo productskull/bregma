@@ -81,17 +81,18 @@ const oneOf = (wanted: string[], values: string[]) =>
   (values.length === 0 ? wanted.includes("") : values.some((value) => wanted.includes(value)));
 
 export function matches(task: Task, filters: Filters, today: string): boolean {
-  const { text, focus, status, priority, project, person, waiting_on, due } = filters;
+  const { text, focus, status, priority, project, person, waiting_on, tag, due } = filters;
   if (
     task.shown_priority === "untriaged" &&
     focus !== "triage" &&
-    !priority.includes("untriaged")
+    !priority.includes("untriaged") &&
+    !tag.some(Boolean)
   ) {
     return false;
   }
   const needle = text.trim().toLowerCase();
   if (needle) {
-    const hay = [task.title, task.project, task.waiting_on, ...task.assignee, task.name];
+    const hay = [task.title, task.project, task.waiting_on, ...task.assignee, ...task.tags, task.name];
     if (!hay.join("\n").toLowerCase().includes(needle)) return false;
   }
   return (
@@ -101,6 +102,7 @@ export function matches(task: Task, filters: Filters, today: string): boolean {
     oneOf(project, task.project ? [task.project] : []) &&
     oneOf(person, task.assignee) &&
     oneOf(waiting_on, task.waiting_on ? [task.waiting_on] : []) &&
+    oneOf(tag, task.tags) &&
     (due.length === 0 || due.some((wanted) => matchesDue(task.due, wanted, today)))
   );
 }
@@ -172,6 +174,7 @@ const keysOf: Record<Group, (task: Task, today: string) => string[]> = {
   project: (task) => [task.project],
   person: (task) => (task.assignee.length ? task.assignee : [""]),
   due: (task, today) => [comesUp(task, today)],
+  tag: (task) => (task.tags.length ? task.tags : [""]),
 };
 
 export function keyLabel(group: Group, key: string): string {
@@ -180,6 +183,7 @@ export function keyLabel(group: Group, key: string): string {
   if (group === "due") return key === "7days" ? "Next 7 days" : DUE_NAMES[key as DueFilter];
   if (group === "project") return key || "No project";
   if (group === "person") return key || "No one";
+  if (group === "tag") return key || "No tag";
   return "All";
 }
 
@@ -189,27 +193,44 @@ const FIXED: Partial<Record<Group, string[]>> = {
   due: DUES,
 };
 
-/** Only groups that hold something. A task with several people is in each of theirs. */
-export function groupTasks(tasks: Task[], group: Group, today: string): Bucket[] {
+/**
+ * Only groups that hold something. A task with several people or tags is in each of theirs.
+ * Where the view filters by tags, only those are groups, in the order of the filter.
+ */
+export function groupTasks(tasks: Task[], group: Group, today: string, tags: string[] = []): Bucket[] {
   const found = new Map<string, Task[]>();
   for (const task of tasks) {
-    for (const key of keysOf[group](task, today)) {
+    let own = keysOf[group](task, today);
+    if (group === "tag" && tags.length) own = own.filter((key) => tags.includes(key));
+    for (const key of own) {
       const list = found.get(key);
       if (list) list.push(task);
       else found.set(key, [task]);
     }
   }
-  const fixed = FIXED[group];
+  const fixed = group === "tag" && tags.length ? tags : FIXED[group];
   const keys = fixed
     ? fixed.filter((key) => found.has(key))
     : [...found.keys()].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : byText(a, b)));
   return keys.map((key) => ({ key, label: keyLabel(group, key), tasks: found.get(key)! }));
 }
 
-/** The projects, people and names waited on that the files hold. */
-export function valuesOf(tasks: Task[], field: "project" | "person" | "waiting_on"): string[] {
-  const values = tasks.flatMap((task) =>
-    field === "person" ? task.assignee : [field === "project" ? task.project : task.waiting_on],
-  );
+/** The projects, people, names waited on and tags that the files hold. */
+export function valuesOf(tasks: Task[], field: "project" | "person" | "waiting_on" | "tag"): string[] {
+  const values = tasks.flatMap((task) => {
+    if (field === "person") return task.assignee;
+    if (field === "tag") return task.tags;
+    return [field === "project" ? task.project : task.waiting_on];
+  });
   return [...new Set(values.filter(Boolean))].sort(byText);
 }
+
+/** Typed tags the way the server writes them. */
+export const typedTags = (typed: string): string[] => [
+  ...new Set(
+    typed
+      .split(",")
+      .map((tag) => tag.trim().replace(/^#/, "").toLowerCase().split(/\s+/).filter(Boolean).join("-"))
+      .filter(Boolean),
+  ),
+];

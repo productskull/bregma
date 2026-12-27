@@ -14,6 +14,7 @@ const FIELD_NAMES: Record<string, string> = {
   project: "Project",
   assignee: "Person",
   waiting_on: "Waiting on",
+  tags: "Tags",
   note: "Note",
   file: "The whole file",
 };

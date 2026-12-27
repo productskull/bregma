@@ -18,8 +18,11 @@ A `*.md` file with a `---` block, as in SPEC.md section 5. Names in the files ar
 | `scheduled` | date | The day to work on it, or to look at it again |
 | `due` | date | The day it must be done. Only a real deadline, never invented |
 | `project`, `assignee`, `waiting_on` | text | One project. Several people are separated by commas |
+| `tags` | list, `[groom/calls, garden]` | Any number of words that put tasks together. Small letters, hyphens for spaces, no `#`. A list below the key, as Obsidian writes it, and `a, b` are read too |
 
 **A workspace with one date.** Where the settings give another field the word `scheduled`, such as `"fields": {"due": "scheduled"}` from before there were two dates, the files hold one date and it works as it did: one field **Date**, which is `due`. `two_dates` is false then. Taking that line out of the settings makes the old dates plans and leaves `due` empty. All computers that share the workspace need 0.15.0 or newer first, because an older one would then find no dates.
+
+**Where another field has the word `tags`** in the settings, that stays so and the workspace has no tags until they get a word of their own.
 
 An unknown status counts as To do and an unknown priority as Backlog. Both show their own word in the details and are not changed until the person changes them.
 
@@ -72,9 +75,9 @@ Prioritized 4
 
 These five are ordinary views that come with the app: change, rename, move or remove them. "Restore the first views" brings back missing ones and touches no others. At most 30 views.
 
-**Filters:** text, focus (Today, This week), status, priority, project, person, waiting on, due (overdue, today, 7 days, later, none; only the last day). Several values of one filter mean *or*, different filters mean *and*. Projects and people are the values found in the files; there is no list to maintain.
+**Filters:** text, focus (Today, This week), status, priority, project, person, waiting on, tag, due (overdue, today, 7 days, later, none; only the last day). Several values of one filter mean *or*, different filters mean *and*. Projects and people are the values found in the files; there is no list to maintain. Tags are those of open tasks, so one leaves the list with its last open task. A filter by tag also shows untriaged tasks: someone put the tag there.
 
-**Group** (list) and **lanes** (board): priority, status (list only), project, person, due, none.
+**Group** (list) and **lanes** (board): priority, status (list only), project, person, tag, due, none. By tag, a view that filters by tags has only those as groups, in the order of the filter.
 **Sort inside a group:** my order (default), date, title.
 
 ### List
@@ -90,7 +93,7 @@ Columns To do, In progress, Waiting, Done. Done holds what was finished in the l
 | Drop | Changes |
 |---|---|
 | Between two tasks | The order |
-| Another group or lane | That field: priority, project, person. In groups by date, dropping is off |
+| Another group or lane | That field: priority, project, person, tag (the other tags stay). In groups by date, dropping is off |
 | Another column | The status. Waiting asks for whom and when to look again (`scheduled`); both can stay empty |
 
 A copy of the task follows the pointer, the task itself stays dimmed in its place until it is dropped.
@@ -147,7 +150,7 @@ Under `/api/v1`, with the rules of SPEC.md section 6. Every `POST`, `PATCH` and 
   "priority": "backlog", "priority_raw": null,
   "shown_priority": "prioritized", "lifted_by": "due",
   "scheduled": null, "scheduled_raw": null, "due": "2026-12-28", "due_raw": null,
-  "project": "greenhouse", "assignee": ["robin"], "waiting_on": "",
+  "project": "greenhouse", "assignee": ["robin"], "waiting_on": "", "tags": ["groom/calls"],
   "completed": null, "checks": {"done": 1, "total": 3}, "place": 4
 }
 ```
@@ -179,17 +182,19 @@ Under `/api/v1`, with the rules of SPEC.md section 6. Every `POST`, `PATCH` and 
 ```json
 {
   "id": "house", "name": "House",
-  "filters": {"text": "", "focus": null, "status": [], "priority": [], "project": ["house"], "person": [], "waiting_on": [], "due": []},
+  "filters": {"text": "", "focus": null, "status": [], "priority": [], "project": ["house"], "person": [], "waiting_on": [], "tag": [], "due": []},
   "layout": "list", "group": "priority", "lanes": "none", "sort": "order",
-  "show": ["due", "project", "waiting_on"]
+  "show": ["due", "project", "waiting_on", "tag"]
 }
 ```
 
 - `id`: `^[a-z0-9-]{1,40}$`, unique. `name`: 1 to 40 characters.
 - `focus`: `null`, `today`, `week`, `triage`. `due`: `overdue`, `today`, `7days`, `later`, `none`. An empty text in a list means "has none".
-- `layout`: `list`, `board`. `group`: `none`, `priority`, `status`, `project`, `person`, `due`. `lanes`: `none`, `priority`, `project`, `person`. `sort`: `order`, `due`, `title`, `newest` (by file name).
-- `show`: any of `status`, `priority`, `due`, `project`, `person`, `waiting_on`, `checks`.
-- Priority filters and groups use `shown_priority`. Unless `priority` or `focus` asks for them, untriaged tasks are left out.
+- `layout`: `list`, `board`. `group`: `none`, `priority`, `status`, `project`, `person`, `due`, `tag`. `lanes`: `none`, `priority`, `project`, `person`, `tag`. `sort`: `order`, `due`, `title`, `newest` (by file name).
+- `show`: any of `status`, `priority`, `due`, `project`, `person`, `waiting_on`, `tag`, `checks`.
+- Priority filters and groups use `shown_priority`. Unless `priority`, `focus` or a `tag` asks for them, untriaged tasks are left out.
+- An app from before there were tags cannot read views that have them and shows the first five. Update every computer that shares the workspace.
+- The page looks for changed views every 30 seconds and when it gets the focus, so a view made by an agent appears by itself.
 - Stored in `.bregma/views.json`. Without that file the five first views are served as `views` too.
 
 Filtering, grouping and counting happen in the browser: a few hundred tasks are sent once and refreshed as in SPEC.md section 5. The Home card uses the same numbers as the page.
@@ -298,12 +303,17 @@ Editing several at once, repeating tasks, sub-tasks as own tasks, reminders, tim
 
 | Command | Does |
 |---|---|
-| `list` | Open tasks by date. `--focus today`, `week`, `triage` or `waiting`, `--status`, `--priority`, `--project`, `--person`, `--due overdue`, `today`, `7days`, `later` or `none`, `--count`. `add` and `set` take `scheduled` and `due`. An option given twice means or. The same rules as the page's filters |
+| `list` | Open tasks by date. `--focus today`, `week`, `triage` or `waiting`, `--status`, `--priority`, `--project`, `--person`, `--due overdue`, `today`, `7days`, `later` or `none`, `--tag`, `--count`. `add` and `set` take `scheduled` and `due`. An option given twice means or. The same rules as the page's filters |
 | `find WORDS [--archive]` | Tasks that hold every word in the title, a field, the file name or the note, with the lines |
 | `show NAME...` | Fields, note and version |
 | `history NAME` | What changed when, from git, also across the move to the archive |
 | `add TITLE` | A new task, `untriaged` unless `--priority` says otherwise. `--name` gives a fixed file name. Names open tasks with a similar title |
 | `set NAME... FIELD=VALUE...` | Changes fields. `FIELD=` empties one |
+| `tag TAG NAME...`, `untag TAG NAME...` | Puts a tag on tasks or takes it off. Other tags stay |
+| `tags` | The tags of open tasks and views, with how many tasks and which views |
+| `view NAME --tag TAG...` | Makes a view on the Tasks page, with the filters of `list` and `--group`, `--lanes`, `--layout`, `--sort`. Several tags are its groups. `--replace` changes one, `--remove` takes it away. Prints its address when Bregma runs |
+| `views` | The views and their filters |
+| `clear-tag TAG...` | Ends a group: takes the tag and all below it (`groom` also `groom/calls`) off every task, finished ones too, and removes the views that were only for it. `undo` brings the tags back, not the views |
 | `edit NAME --old TEXT --new TEXT` | Replaces a passage of the note that is in it exactly once |
 | `note NAME TEXT` | Adds to the note, with the day |
 | `check NAME TEXT [--off]` | Ticks the one checkbox with that text |
@@ -312,8 +322,9 @@ Editing several at once, repeating tasks, sub-tasks as own tasks, reminders, tim
 | `undo ID` | Takes a change back within 7 days, if nobody has changed the file since |
 | `link NAME` | The address of the task, when Bregma runs |
 
+- **Groups for a while.** For a grooming session an agent tags tasks as `groom/WORD`, makes one view with these tags and gives the person its address. They look, drag tasks between the groups and decide. At the end `clear-tag groom` removes the tags and the view, after `--dry-run` and a yes. The part before `/` keeps such tags apart from lasting ones and lets one command clear them all.
 - **Names.** The file name, with or without `.md`. `NAME@VERSION`, as `list` and `show` print it, refuses the change when the file is another version by now, and shows it as it is.
-- **Several tasks** are checked and written one by one. One that fails does not stop the others. `--dry-run` on `add`, `set`, `done`, `drop` and `reopen` only shows what would change.
+- **Several tasks** are checked and written one by one. One that fails does not stop the others. `--dry-run` on `add`, `set`, `tag`, `untag`, `clear-tag`, `done`, `drop` and `reopen` only shows what would change.
 - **Folder.** `--folder`, else the workspace the current folder is in, else the last one opened.
 - `--json` on every command. Long text comes from standard input with `-`.
 - **Exit code:** 0 done, 1 something failed, 2 wrong use, 4 a file had changed meanwhile.

@@ -122,6 +122,7 @@ export function TasksPage({ store, data, views, saved: all, sync, briefs }: Prop
     twoDates: data.two_dates,
     projects: valuesOf(everything, "project"),
     people: valuesOf(everything, "person"),
+    tags: valuesOf(tasks, "tag"),
     store,
     briefs,
     act,

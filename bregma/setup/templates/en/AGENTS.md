@@ -56,6 +56,7 @@ Read and change tasks with `bregma task`, not by hand: it keeps the archive and 
 | `{{field:scheduled}}` | `YYYY-MM-DD`, the day the person wants to work on it or look at it again |
 | `{{field:due}}` | `YYYY-MM-DD`, the day it must be done. Only a real deadline |
 | `{{field:waiting_on}}` | Who or what it waits for |
+| `{{field:tags}}` | A list such as `[garden, groom/calls]`. `groom/` is for a session and is cleared after it |
 
 - A task an agent adds is `untriaged`. The person decides the priority.
 - Without the command: a new task is a copy of `templates/task.md`, named after its title. To finish one, set `{{field:status}}` to `done` and `{{field:completed}}` to the day, then move the file to `{{folder:tasks}}/{{archive}}/`.

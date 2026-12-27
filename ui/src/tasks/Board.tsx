@@ -14,7 +14,7 @@ export function Board({ tasks, onDragging }: { tasks: Task[]; onDragging: (on: b
   const [tab, setTab] = useState<Status>("open");
   const columns = narrow ? [tab] : COLUMNS;
   const shown = tasks.filter((task) => COLUMNS.includes(task.status));
-  const lanes = groupTasks(shown, screen.lanes, today);
+  const lanes = groupTasks(shown, screen.lanes, today, screen.filters.tag);
   const cells = new Map<string, string[]>();
   const content = lanes.map((lane) => ({
     ...lane,

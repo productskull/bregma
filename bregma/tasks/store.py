@@ -7,7 +7,20 @@ from ..store import FOLDER, lock
 from . import files, order
 from .errors import Changed, Gone, Invalid, Missing, NotEditable
 from .frontmatter import Doc
-from .model import CHECKBOX, FINAL, STATUSES, Task, apply, clean, display, lift, meaning, written
+from .model import (
+    CHECKBOX,
+    FINAL,
+    LISTS,
+    NO_TAGS,
+    STATUSES,
+    Task,
+    apply,
+    clean,
+    display,
+    lift,
+    meaning,
+    written,
+)
 from .undo import Change
 
 MAX_NOTE = 1024 * 1024
@@ -196,6 +209,8 @@ class TaskStore:
             raise Invalid("A new task starts open.")
         if values.get("scheduled") and not self.names["scheduled"]:
             raise Invalid("This workspace keeps one date for each task. See tasks.fields in the settings.")
+        if values.get("tags") and not self.names["tags"]:
+            raise Invalid(NO_TAGS)
         note = _note(note or "")
         if name is not None:
             try:
@@ -206,10 +221,10 @@ class TaskStore:
             except (Missing, UnicodeEncodeError) as err:
                 raise Invalid("That is not a file name for a task.") from err
         keys = ["title", "status", "priority", *(["scheduled"] if self.names["scheduled"] else []), "due"]
-        keys += [k for k in ("project", "assignee", "waiting_on") if values.get(k)]
+        keys += [k for k in ("project", "assignee", "waiting_on", "tags") if values.get(k)]
         lines = ["---"]
         for key in keys:
-            text = written(key, values.get(key, [] if key == "assignee" else ""))
+            text = written(key, values.get(key, [] if key in LISTS else ""))
             lines.append(f"{self.names[key]}: {text}" if text else f"{self.names[key]}:")
         doc = Doc.parse(("\n".join([*lines, "---"]) + "\n").encode())
         doc.set_note(note)

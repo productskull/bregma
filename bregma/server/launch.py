@@ -110,6 +110,10 @@ def task_page(live: dict, name: str) -> str:
     return f"http://127.0.0.1:{live['port']}/tasks?{urllib.parse.urlencode({'view': 'all', 'task': name})}"
 
 
+def view_page(live: dict, view: str) -> str:
+    return f"http://127.0.0.1:{live['port']}/tasks?{urllib.parse.urlencode({'view': view})}"
+
+
 def _write_state(state: Path, port: int, server: str) -> None:
     with store.open_dir(state) as fd:
         store.write_atomic(fd, STATE_FILE, store.dumps({"pid": os.getpid(), "port": port, "server": server}))

@@ -28,6 +28,7 @@ export function task(name: string, patch: Partial<Task> = {}): Task {
     project: "",
     assignee: [],
     waiting_on: "",
+    tags: [],
     completed: null,
     checks: { done: 0, total: 0 },
     place: null,
@@ -44,7 +45,7 @@ export function view(id: string, patch: Partial<View> = {}, filters = {}): View 
     group: "priority",
     lanes: "none",
     sort: "order",
-    show: ["status", "due", "project", "waiting_on"],
+    show: ["status", "due", "project", "waiting_on", "tag"],
     ...patch,
     filters: { ...NO_FILTERS, ...filters },
   };

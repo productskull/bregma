@@ -9,7 +9,7 @@ export function List({ tasks, onDragging }: { tasks: Task[]; onDragging: (on: bo
   const { screen, today } = usePage();
   const [folded, setFolded] = useState<Set<string>>(new Set());
   const triage = screen.filters.focus === "triage";
-  const groups = groupTasks(tasks, screen.group, today).map((bucket) => ({
+  const groups = groupTasks(tasks, screen.group, today, screen.filters.tag).map((bucket) => ({
     ...bucket,
     id: cellId(bucket.key),
     tasks: sortTasks(bucket.tasks, screen.sort, today, triage),

@@ -19,6 +19,7 @@ class Filters:
     project: list[str] = field(default_factory=list)
     person: list[str] = field(default_factory=list)
     due: list[str] = field(default_factory=list)
+    tag: list[str] = field(default_factory=list)
 
 
 def week_end(today: dt.date) -> dt.date:
@@ -62,7 +63,7 @@ def _one_of(wanted: list[str], values: list[str]) -> bool:
 
 
 def matches(task: Task, filters: Filters, today: dt.date) -> bool:
-    asked = filters.focus == "triage" or "untriaged" in filters.priority
+    asked = filters.focus == "triage" or "untriaged" in filters.priority or any(filters.tag)
     if task.shown_priority == "untriaged" and not asked:
         return False
     return (
@@ -71,5 +72,6 @@ def matches(task: Task, filters: Filters, today: dt.date) -> bool:
         and (not filters.priority or task.shown_priority in filters.priority)
         and _one_of(filters.project, [task.project] if task.project else [])
         and _one_of(filters.person, task.assignee)
+        and _one_of(filters.tag, task.tags)
         and (not filters.due or any(due_is(task, wanted, today) for wanted in filters.due))
     )

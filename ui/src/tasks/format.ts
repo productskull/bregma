@@ -48,6 +48,7 @@ export function agentText(task: Task, path: string, brief?: Brief | null): strin
   if (task.project) lines.push(`Project: ${task.project}`);
   if (task.assignee.length) lines.push(`Person: ${task.assignee.join(", ")}`);
   if (task.waiting_on) lines.push(`Waiting on: ${task.waiting_on}`);
+  if (task.tags.length) lines.push(`Tags: ${task.tags.join(", ")}`);
   if (brief?.verdict === "brief") {
     lines.push("", `Where it stands: ${brief.stands}`, `Start here: ${brief.start}`);
     if (brief.decide) lines.push(`To decide: ${brief.decide}`);

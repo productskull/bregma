@@ -16,6 +16,8 @@ Use `bregma task` for every read and change of a task. It answers as text, or as
 | Know where a task stands | `bregma brief show NAME`, a short brief. `bregma brief NAME` makes one |
 | Add | `bregma task add "TITLE" --project NAME --scheduled YYYY-MM-DD --due YYYY-MM-DD --note -` |
 | Change fields | `bregma task set NAME... status=waiting waiting_on=Robin` |
+| Group tasks for a while | `bregma task tag groom/WORD NAME...`, `untag`, `tags`. See "Groups for a session" |
+| Make a view for the person | `bregma task view "NAME" --tag TAG --tag TAG`, also with the filters of `list`. `views`, `--replace`, `--remove` |
 | Change the note | `bregma task note NAME "TEXT"`, `bregma task edit NAME --old "TEXT" --new "TEXT"`, `bregma task check NAME "TEXT"` |
 | Close or bring back | `bregma task done NAME...`, `drop NAME... --why "TEXT"`, `reopen NAME` |
 | Join two | `bregma task merge NAME --into NAME` |
@@ -40,6 +42,16 @@ Use `bregma task` for every read and change of a task. It answers as text, or as
 6. Several tasks at once: show the list with `--dry-run` first.
 7. For ordering, the board or a long triage, send the person to the page Tasks.
 8. Never run `bregma summary --send` without being asked.
+
+## Groups for a session
+
+For grooming, or whenever the person wants to look at some tasks together:
+
+1. `bregma task tags` first. If `groom/` tags are left from last time, ask whether to clear them.
+2. Suggest two to five groups with their tasks, and say why. After a yes: `bregma task tag groom/WORD NAME...` for each. Always `groom/` before the word: lasting tags are the person's own.
+3. `bregma task view "Grooming" --tag groom/ONE --tag groom/TWO`, one view for all groups. Give the person the link. They can drag tasks between the groups.
+4. Go through it together. `bregma now` and `bregma task list --tag groom/ONE` say how it stands. A tag decides nothing: change priority, date or status only when they confirm.
+5. When they are done, or the talk moves on, clear it: `bregma task clear-tag groom --dry-run`, then without it after a yes. That takes the tags off all tasks, finished ones too, and removes the view. Never leave a session with groups still there without saying so.
 [[wiki]]
 [[wiki]]## Knowledge
 [[wiki]]

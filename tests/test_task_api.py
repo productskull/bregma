@@ -11,7 +11,7 @@ from task_helpers import make, put
 KEYS = {
     "name", "version", "editable", "title", "status", "status_raw", "priority", "priority_raw",
     "shown_priority", "lifted_by", "scheduled", "scheduled_raw", "due", "due_raw", "project", "assignee",
-    "waiting_on", "completed", "checks", "place",
+    "waiting_on", "tags", "completed", "checks", "place",
 }  # fmt: skip
 
 

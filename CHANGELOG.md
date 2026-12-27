@@ -2,6 +2,12 @@
 
 What changed for the person who uses it. Newest first.
 
+## Unreleased
+
+- **Tags on tasks:** put tasks together that share no project. Set them in More or in the details, filter, group or make lanes by them, and drag a task from one tag to another. They are ordinary `tags` in the file, as Obsidian has them.
+- **Groups for a grooming session:** ask your agent to sort tasks into groups. It tags them, makes a view on the Tasks page and gives you the link, and the view appears while the page is open. When you are done it clears the tags and the view in one step (`bregma task clear-tag`), so the list of tags stays short. `bregma update` brings the new lines of the skill into your workspace.
+- **Several computers with one workspace:** update all of them before you save a view. An older Bregma cannot read the new views and shows only the first five.
+
 ## 0.17.0 (27.12.2026)
 
 - **Your agent knows what you have open:** say "let's go through this one" or "I made some changes" while Bregma is open beside the chat. `bregma now` tells it the view, the tasks in the order you see them and the open task, `bregma changes` what was changed in the last days, from what to what. It never sees text you have not saved. `bregma update` brings the new lines of the skill into your workspace.
