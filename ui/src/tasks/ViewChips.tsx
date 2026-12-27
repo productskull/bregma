@@ -56,7 +56,7 @@ export function ViewChips(props: Props) {
                 {view.name} <span className="count">{total}{due > 0 && `, ${due} due`}</span>
               </button>
               {current && (
-                <Popover label="⋯" name={`Options for ${view.name}`} className="chip-menu">
+                <Popover icon="more" name={`Options for ${view.name}`} tip="Options" className="chip-menu">
                   {(close) => (
                     <div className="menu">
                       <NameForm initial={view.name} action="Rename"
@@ -92,7 +92,7 @@ export function ViewChips(props: Props) {
         })}
       </nav>
       {views.length < MAX_VIEWS && (
-        <Popover label="+" name="Save as a new view">
+        <Popover icon="add" name="Save as a new view" className="btn is-bare">
           {(close) => (
             <div className="menu">
               <p className="note">Save what is on screen as a view.</p>

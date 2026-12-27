@@ -1,5 +1,6 @@
 // One task, as a row of the list or a card of the board.
 import type { Task } from "../api/taskTypes";
+import { IconButton } from "../components/IconButton";
 import { Popover } from "../components/Popover";
 import { dropPosition, moveBack } from "./changes";
 import { usePage } from "./context";
@@ -58,11 +59,9 @@ export function TaskItem({ task, cellId, names, card = false }: Props) {
             </button>
           </>
         ) : (
-          !card && task.status !== "done" && (
-            <button type="button" className="btn is-hover" disabled={!task.editable}
-              onClick={() => void act(task, { status: "done" })}>
-              Done
-            </button>
+          task.status !== "done" && (
+            <IconButton icon="done" label="Done" disabled={!task.editable}
+              onClick={() => void act(task, { status: "done" })} />
           )
         )}
         <More task={task} names={names} />
@@ -126,7 +125,7 @@ function More({ task, names }: { task: Task; names: string[] }) {
     { label: "To the top", over: at > 0 ? names[0] : undefined },
   ];
   return (
-    <Popover label="More" name={`More for ${task.title}`} className="btn is-hover">
+    <Popover icon="more" name={`More for ${task.title}`} tip="More">
       {(close) => (
         <div className="more">
           <Fields task={task} projects={projects} people={people} onSet={(set) => act(task, set)} />

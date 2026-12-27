@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { bootstrap, failure, json, mockServer } from "../test/fixtures";
@@ -29,6 +29,28 @@ describe("app frame", () => {
     const heading = screen.getByRole("heading", { level: 1, name: "Settings" });
     await waitFor(() => expect(document.activeElement).toBe(heading));
     expect(document.title).toBe("Settings · Garden");
+  });
+
+  it("collapses the menu, keeps the names and remembers it", async () => {
+    mockServer();
+    const first = await renderApp("/");
+    expect(document.documentElement.dataset.menu).toBe("open");
+    fireEvent.click(screen.getByRole("button", { name: "Collapse the menu" }));
+    expect(document.documentElement.dataset.menu).toBe("shut");
+    const menu = screen.getByRole("navigation", { name: "Main" });
+    expect(within(menu).getByRole("link", { name: "Tasks" })).toBeTruthy();
+    first.unmount();
+    await renderApp("/");
+    fireEvent.click(screen.getByRole("button", { name: "Open the menu" }));
+    expect(document.documentElement.dataset.menu).toBe("open");
+  });
+
+  it("has an icon for every place in the menu", async () => {
+    mockServer();
+    await renderApp("/");
+    const links = within(screen.getByRole("navigation", { name: "Main" })).getAllByRole("link");
+    expect(links.length).toBeGreaterThan(2);
+    for (const link of links) expect(link.querySelector("svg.icon")).toBeTruthy();
   });
 
   it("has a page for an unknown address", async () => {

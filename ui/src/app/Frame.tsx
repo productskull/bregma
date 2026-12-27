@@ -1,5 +1,8 @@
-import { Fragment, useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router";
+import type { Bootstrap } from "../api/types";
+import { Icon, type IconName } from "../components/Icon";
+import { Mark } from "../components/Mark";
 import { Home } from "../pages/Home";
 import { NotFound } from "../pages/NotFound";
 import { Settings } from "../pages/Settings";
@@ -11,14 +14,36 @@ import { Tools } from "../tools/Tools";
 import { hasWiki } from "../wiki/words";
 import { Wiki } from "../wiki/Wiki";
 import { useApp } from "./context";
+import { useMenu } from "./useMenu";
 
-const PLACES = [
-  { to: "/", label: "Home" },
-  { to: "/tasks", label: "Tasks" },
-  { to: "/wiki", label: "Wiki", only: hasWiki },
-  { to: "/tools", label: "Tools", only: hasTools, under: ToolLinks },
-  { to: "/settings", label: "Settings", foot: true },
+interface Place {
+  to: string;
+  label: string;
+  icon: IconName;
+  only?: (boot: Bootstrap) => boolean;
+  under?: () => ReactNode;
+}
+
+const PLACES: Place[] = [
+  { to: "/", label: "Home", icon: "home" },
+  { to: "/tasks", label: "Tasks", icon: "tasks" },
+  { to: "/wiki", label: "Wiki", icon: "wiki", only: hasWiki },
+  { to: "/tools", label: "Tools", icon: "tools", only: hasTools, under: ToolLinks },
 ];
+const FOOT: Place = { to: "/settings", label: "Settings", icon: "settings" };
+
+/** A place in the menu. Collapsed, its name shows beside the icon on hover and focus. */
+function PlaceLink({ to, label, icon, under: Under }: Place) {
+  return (
+    <div className="nav-group">
+      <NavLink to={to} end={to === "/"} className="nav-link">
+        <Icon name={icon} />
+        <span className="nav-name">{label}</span>
+      </NavLink>
+      {Under && <Under />}
+    </div>
+  );
+}
 
 /** Puts the focus on the new page's heading after a navigation, not on first load. */
 function useFocusOnNavigation() {
@@ -45,6 +70,7 @@ function RestartNote() {
 
 export function Frame() {
   const { boot } = useApp();
+  const menu = useMenu();
   useFocusOnNavigation();
   return (
     <>
@@ -54,18 +80,19 @@ export function Frame() {
       </a>
       <header className="sidebar">
         <div className="mark">
-          <span className="mark-square" aria-hidden="true" />
-          <span className="mark-name">{boot.workspace.name}</span>
+          <Mark />
+          <span className="mark-name nav-name">{boot.workspace.name}</span>
         </div>
         <nav className="nav" aria-label="Main">
-          {PLACES.filter((place) => !place.only || place.only(boot)).map(({ to, label, foot, under: Under }) => (
-            <Fragment key={to}>
-              <NavLink to={to} end={to === "/"} className={foot ? "nav-link nav-foot" : "nav-link"}>
-                {label}
-              </NavLink>
-              {Under && <Under />}
-            </Fragment>
+          {PLACES.filter((place) => !place.only || place.only(boot)).map((place) => (
+            <PlaceLink key={place.to} {...place} />
           ))}
+          <button type="button" className="nav-link nav-fold" onClick={menu.toggle}
+            aria-label={menu.shut ? "Open the menu" : "Collapse the menu"}>
+            <Icon name={menu.shut ? "expand" : "collapse"} />
+            <span className="nav-name">{menu.shut ? "Open the menu" : "Collapse"}</span>
+          </button>
+          <PlaceLink {...FOOT} />
         </nav>
       </header>
       <div className="column">

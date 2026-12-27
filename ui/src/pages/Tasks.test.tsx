@@ -221,6 +221,13 @@ describe("Tasks page", () => {
     expect(screen.getByRole("group", { name: "All, Done" })).toBeTruthy();
   });
 
+  it("finishes a task from its card", async () => {
+    const { calls } = gardenServer();
+    await openTasks("/tasks?view=all&layout=board");
+    fireEvent.click(inRow("Fix gate", "Done"));
+    await waitFor(() => expect(calls[0]?.body.set).toEqual({ status: "done" }));
+  });
+
   it("folds a group", async () => {
     gardenServer();
     await openTasks();

@@ -1,6 +1,7 @@
 // A source beside what rests on it.
 import { useCallback, useEffect, useRef } from "react";
 import { getSource } from "../api/wiki";
+import { IconButton } from "../components/IconButton";
 import { useRefresh } from "../hooks/useRefresh";
 import { dayText } from "../status/words";
 import { Address, Trouble } from "./words";
@@ -25,9 +26,7 @@ export function SourcePanel({ id, onClose }: { id: string; onClose: () => void }
         <h2 ref={heading} tabIndex={-1}>
           {source ? source.title || source.name || source.id : "Source"}
         </h2>
-        <button type="button" className="btn" aria-label="Close the source" onClick={onClose}>
-          Close
-        </button>
+        <IconButton icon="close" label="Close the source" bare onClick={onClose} />
       </div>
       {error && <Trouble message={error} retry={retry} />}
       {!data && !error && <p className="muted">Loading</p>}

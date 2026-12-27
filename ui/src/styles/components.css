@@ -1,5 +1,20 @@
 .btn{display:inline-flex;align-items:center;font:var(--w-strong) var(--t-body) var(--font-body);min-height:var(--h-control);padding:var(--s-2) var(--s-4);border:var(--w-line) solid var(--border);border-radius:var(--r-control);background:var(--surface);color:var(--text);cursor:pointer;transition:background-color var(--ease)}
 .btn:hover{background:var(--surface-2)}
+.icon{display:block;flex:0 0 auto;width:var(--w-icon);height:var(--w-icon);fill:none;stroke:currentColor;stroke-width:var(--w-stroke);stroke-linecap:square;stroke-linejoin:miter}
+.icon.is-dots{stroke-width:calc(var(--w-stroke)*1.6)}
+.btn.is-icon{justify-content:center;min-width:var(--h-control);padding:0}
+.btn.is-bare{border-color:transparent;background:none;color:inherit}
+.btn.is-bare:hover{background:var(--surface-2)}
+.btn.is-running .icon{animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.btn.is-running .icon{animation:none}}
+
+/* The name of an icon, on hover and keyboard focus. The control has the same words as its real name. */
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(data-tip);content:attr(data-tip) / "";display:none;position:absolute;z-index:6;top:calc(100% + var(--s-2));right:0;padding:var(--s-2) var(--s-3);background:var(--text);color:var(--bg);font:var(--w-strong) var(--t-small) var(--font-body);letter-spacing:normal;text-transform:none;white-space:nowrap;pointer-events:none}
+@media (hover:hover){[data-tip]:hover::after{display:block}}
+[data-tip]:focus-visible::after,[data-tip]:has(:focus-visible)::after{display:block}
+[data-tip][aria-expanded="true"]::after{display:none}
 
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--w-card),100%),1fr));gap:var(--s-5);align-items:start}
 .card{container-type:inline-size;min-width:0;min-height:var(--h-card-min);padding:var(--s-5);border:var(--w-line) solid var(--border);border-radius:var(--r-card);background:var(--surface)}

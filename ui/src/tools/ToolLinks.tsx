@@ -8,6 +8,7 @@ export function ToolLinks() {
   if (paged.length === 0) return null;
   return (
     <div className="nav-sub" role="group" aria-label="Tools with a page">
+      <span className="nav-title" aria-hidden="true">Tools</span>
       {paged.map((tool) => (
         <NavLink key={tool.id} to={`/tools/${tool.id}`} className="nav-link">
           {tool.name}

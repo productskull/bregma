@@ -4,13 +4,15 @@
 .skip:focus{position:fixed;top:var(--s-4);left:var(--s-4);z-index:5;padding:var(--s-3) var(--s-4);background:var(--surface);color:var(--text);border:var(--w-line) solid var(--border)}
 .sidebar{position:fixed;top:var(--h-line);bottom:0;left:0;width:var(--w-nav);display:flex;flex-direction:column;gap:var(--s-4);padding:var(--s-4);background:var(--nav-bg);border-right:var(--w-line) solid var(--border);overflow-y:auto;z-index:1}
 .mark{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3);font-weight:var(--w-head)}
-.mark-square{flex:0 0 auto;width:var(--h-mark);height:var(--h-mark);background:var(--accent)}
+.mark-logo{flex:0 0 auto;width:var(--h-mark);height:var(--h-mark);fill:var(--accent)}
 .mark-name{overflow-wrap:anywhere;min-width:0}
 .nav{display:flex;flex-direction:column;flex:1 0 auto;gap:var(--s-1)}
-.nav-link{display:flex;align-items:center;min-height:var(--h-control);padding:var(--s-2) var(--s-3);color:var(--text);text-decoration:none;font-weight:var(--w-strong);transition:background-color var(--ease)}
+.nav-group{position:relative;display:flex;flex-direction:column;gap:var(--s-1)}
+.nav-link{display:flex;align-items:center;gap:var(--s-4);min-height:var(--h-control);padding:var(--s-2) var(--s-3);color:var(--text);text-decoration:none;font-weight:var(--w-strong);transition:background-color var(--ease)}
 .nav-link:hover{background:var(--surface-2)}
 .nav-link[aria-current]{background:var(--nav-active-bg);color:var(--nav-active-fg);font-weight:var(--w-head)}
-.nav-foot{margin-top:auto}
+.nav-fold{margin-top:auto;border:0;background:none;color:var(--muted);font:var(--w-text) var(--t-body) var(--font-body);cursor:pointer}
+.nav-title{display:none}
 .nav-sub{display:flex;flex-direction:column;gap:var(--s-1);margin-left:var(--s-4)}
 .nav-sub .nav-link{font-weight:var(--w-text);overflow-wrap:anywhere}
 .nav-sub .nav-link[aria-current]{font-weight:var(--w-head)}
@@ -19,11 +21,26 @@
 .column{margin-left:var(--w-nav);min-width:0}
 main{padding:var(--s-6)}
 .plain{padding:var(--s-6);max-width:var(--w-read)}
+/* Collapsed: only icons, and what was beside them shows on hover and focus. */
+@media (min-width:720px){
+:root[data-menu="shut"] .sidebar{overflow:visible}
+[data-menu="shut"] :is(.mark,.nav-link){position:relative;justify-content:center;padding-left:0;padding-right:0}
+[data-menu="shut"] .nav-name{position:absolute;left:calc(100% + var(--s-3));z-index:6;padding:var(--s-2) var(--s-3);background:var(--text);color:var(--bg);font:var(--w-strong) var(--t-body) var(--font-body);white-space:nowrap;opacity:0;pointer-events:none}
+[data-menu="shut"] :is(.mark,.nav-link):is(:hover,:focus-visible)>.nav-name{opacity:1}
+[data-menu="shut"] .nav-link:has(+.nav-sub)>.nav-name{opacity:0}
+[data-menu="shut"] .nav-link[aria-current]:has(+.nav-sub [aria-current]){background:var(--nav-active-bg);color:var(--nav-active-fg)}
+[data-menu="shut"] .nav-sub{position:absolute;left:100%;top:0;z-index:6;width:max-content;max-width:var(--w-pop);margin:0;padding:var(--s-3);background:var(--surface);border:var(--w-line) solid var(--border);box-shadow:var(--shadow-overlay);opacity:0;visibility:hidden}
+[data-menu="shut"] .nav-group:is(:hover,:has(:focus-visible)) .nav-sub{opacity:1;visibility:visible}
+[data-menu="shut"] .nav-sub .nav-link{justify-content:flex-start;padding:var(--s-2) var(--s-3)}
+[data-menu="shut"] .nav-title{display:block;padding:var(--s-2) var(--s-3);font-weight:var(--w-head)}
+}
 @media (max-width:719px){
 .sidebar{position:sticky;bottom:auto;width:auto;flex-direction:row;align-items:center;min-height:var(--h-bar);padding:0 var(--s-4);border-right:0;border-bottom:var(--w-line) solid var(--border);background:var(--surface);overflow:visible;z-index:3}
 .nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;min-height:var(--h-tabs);background:var(--nav-bg);border-top:var(--w-line) solid var(--border)}
-.nav-link{justify-content:center;min-height:var(--h-tabs)}
-.nav-foot{margin-top:0}
+.nav-link{flex-direction:column;justify-content:center;gap:var(--s-1);min-height:var(--h-tabs);font-size:inherit}
+.nav-name{font:inherit}
+.nav-link .nav-name{font:var(--w-strong) var(--t-small) var(--font-body)}
+.nav-fold{display:none}
 .nav-sub{display:none}
 .column{margin-left:0;padding-bottom:var(--h-tabs)}
 main,.plain{padding:var(--s-4)}

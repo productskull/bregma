@@ -45,7 +45,7 @@ Whatever adds tasks automatically gives them `priority: untriaged` and a date on
 ```
 Tasks                                        [ Add a task...        ]
 [Triage 12] [Today 5] [This week 14] [Waiting 7] [All 93] [House 18] [+]
-[Search] [+ Filter] [Project: House x]   Group: Priority   List | Board   Show
+[Search] [filter] [Project: House x]   [group] Priority   [sort] My order   [list | board] [fields]
                                                Changed: Save | Save as new | Reset
 --------------------------------------------------------------------
 Critical 1
@@ -56,7 +56,7 @@ Prioritized 4
 
 - **Menu:** one entry, Tasks.
 - **Chips:** the views in the person's order, with counts. Too many for the width scroll sideways.
-- **Filter line:** the filters in use, each with a cross. Group, layout and Show (which fields a row has) are on the same line.
+- **Filter line:** the filters in use, each with a cross. Group, sort, layout and the fields on a task are on the same line. They are icons, and group and sort keep their value beside it.
 - **Changed** shows only when the view on screen differs from the saved one.
 - **Details** open beside the list from 1,100 px, over it below that. Esc closes. The address holds view, unsaved filters and the open task, so Back works and a link leads to the same place.
 
@@ -79,11 +79,11 @@ These five are ordinary views that come with the app: change, rename, move or re
 
 ### List
 
-A row has the title, then the fields chosen in Show. On hover and focus: **Done** and **More**. In Triage: **Prioritize**, **Backlog**, **Drop** and **More**, always visible.
+A row has the title, then the fields chosen for it. On hover and focus, and always on touch: **Done** and **More**, as icons. In Triage: **Prioritize**, **Backlog**, **Drop** and **More**, always visible.
 
 ### Board
 
-Columns To do, In progress, Waiting, Done. Done holds what was finished in the last 7 days. Lanes fold. A column in a lane shows 20 cards and says how many more there are. In Triage there is no board, because everything there is in one column.
+Columns To do, In progress, Waiting, Done. Done holds what was finished in the last 7 days. Lanes fold. A column in a lane shows 20 cards and says how many more there are. In Triage there is no board, because everything there is in one column. A card has **Done** and **More** in its lower corner, like a row.
 
 ### Dragging
 
@@ -234,7 +234,7 @@ For a workspace that is the top folder of a git repository whose branch has a re
 
 **From the terminal.** `bregma sync [folder]` runs one sync now, for changes made by a command or an agent. Exit code 0: both copies are the same, 1: a problem, 3: a question is open. It never answers a question.
 
-**The page** has one quiet line: "Synced 5 minutes ago" and **Sync now**. It only stands out when something is wrong or a question is open. With sync off there is no line.
+**The page** has one quiet line: how long ago, and **Sync now** as an icon that turns while it runs. "Syncing" and "Not synced" are written out. It only stands out when something is wrong or a question is open. With sync off there is no line.
 
 | Call | Takes | Answers |
 |---|---|---|

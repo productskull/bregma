@@ -163,6 +163,9 @@ def oklch_of(hex_: str) -> tuple[float, float, float]:
     return big_l, math.hypot(a, bb), math.degrees(math.atan2(bb, a)) % 360
 
 
+# The two tones the logo is drawn in, in `ui/public/favicon.svg`: the lower plates and the upper one.
+LOGO = ("#116530", "#A3EBB1")
+
 STEPS = 14  # nudges of the accent family's lightness before giving up
 
 
@@ -248,6 +251,11 @@ class Theme:
             **STATUS[mode],
             "shadow_overlay": SHADOW[mode],
         }
+
+    def logo(self, svg: str) -> str:
+        """The logo in the accent of the workspace. Always both tones, the deep and the bright one: how
+        dark a tab is, the browser decides, and one of the two is clear on any."""
+        return svg.replace(LOGO[0], self.light["accent"]).replace(LOGO[1], self.dark["accent"])
 
     def css(self) -> str:
         def block(mode: str) -> str:

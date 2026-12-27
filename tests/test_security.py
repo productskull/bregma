@@ -13,7 +13,7 @@ import pytest
 from conftest import BASE, PORT, write_settings
 from starlette.testclient import TestClient
 
-from bregma import cli, store
+from bregma import cli, store, theme
 from bregma.server import launch, signin
 from bregma.server.app import create_app
 
@@ -212,6 +212,16 @@ def test_static_files_have_the_right_type(anon):
         ("/favicon.svg", "image/svg+xml"),
     ]:
         assert anon.get(path).headers["content-type"].startswith(kind)
+
+
+def test_the_icon_of_the_tab_has_the_accent_of_the_workspace(anon, web):
+    (web / "favicon.svg").write_text(f"<svg>{' '.join(theme.LOGO)}</svg>")
+    answer = anon.get("/favicon.svg")
+    look = theme.resolve()
+    assert answer.text == f"<svg>{look.light['accent']} {look.dark['accent']}</svg>"
+    assert answer.headers["cache-control"] == "no-cache"
+    (web / "favicon.svg").unlink()
+    assert anon.get("/favicon.svg").status_code == 404
 
 
 def test_static_paths_cannot_leave_their_folder(anon, web, tmp_path):

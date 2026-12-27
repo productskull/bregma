@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from bregma import theme
 
 SEEDS = [*theme.BASES, *range(0, 360, 15)]
@@ -31,3 +33,20 @@ def test_options_give_each_base_an_accent_per_mode():
     bases = theme.options()["bases"]
     assert [b["name"] for b in bases] == list(theme.BASES)
     assert all(b["light"].startswith("#") and b["light"] != b["dark"] for b in bases)
+
+
+def test_the_logo_takes_both_accents_whatever_the_mode():
+    drawing = (Path(__file__).parents[1] / "ui/public/favicon.svg").read_text("utf-8")
+    for mode in theme.MODES:
+        look = theme.resolve({"base": "blue", "mode": mode})
+        logo = look.logo(drawing)
+        assert look.light["accent"] in logo and look.dark["accent"] in logo
+        assert not any(tone in logo for tone in theme.LOGO)
+
+
+def test_one_tone_of_the_logo_is_clear_on_any_tab():
+    for seed in SEEDS:
+        cfg = {"base": seed} if isinstance(seed, str) else {"base": "custom", "hue": seed}
+        look = theme.resolve(cfg)
+        assert theme.contrast(look.light["accent"], "#ffffff") >= 4.5
+        assert theme.contrast(look.dark["accent"], "#202124") >= 4.5

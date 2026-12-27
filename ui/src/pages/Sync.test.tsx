@@ -39,7 +39,7 @@ describe("Syncing", () => {
   it("starts on opening and on coming back, and says when it was", async () => {
     const { sent } = syncServer({ last: new Date(Date.now() - 5 * 60_000).toISOString() });
     await openTasks();
-    expect(await screen.findByText("Synced 5 minutes ago")).toBeTruthy();
+    expect(await screen.findByText("5 minutes ago")).toBeTruthy();
     fireEvent.focus(window);
     await waitFor(() => expect(sent.length).toBe(2));
     fireEvent.click(button("Sync now"));
@@ -55,7 +55,7 @@ describe("Syncing", () => {
     now.state = { ...quiet, last: new Date().toISOString() };
     await act(() => vi.advanceTimersByTimeAsync(FOLLOW_MS));
     expect(await screen.findByRole("button", { name: "From elsewhere" })).toBeTruthy();
-    expect(screen.getByText("Synced just now")).toBeTruthy();
+    expect(screen.getByText("just now")).toBeTruthy();
     vi.useRealTimers();
   });
 

@@ -1,6 +1,7 @@
 // The open task: its fields, its note and where it is.
 import { useEffect, useRef, useState } from "react";
 import type { Task } from "../api/taskTypes";
+import { IconButton } from "../components/IconButton";
 import { BriefSection } from "./Brief";
 import { usePage } from "./context";
 import { Fields, TextField } from "./Fields";
@@ -43,7 +44,7 @@ export function Details({ name, listed, folder, onClose }: Props) {
     <aside className="details" aria-label="Task details">
       <div className="details-head">
         <h2 tabIndex={-1} ref={heading}>{task?.title ?? "Task"}</h2>
-        <button type="button" className="btn" onClick={onClose}>Close</button>
+        <IconButton icon="close" label="Close" bare onClick={onClose} />
       </div>
       {!task && !error && <p className="muted">Loading</p>}
       {error && (

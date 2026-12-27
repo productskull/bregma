@@ -238,6 +238,14 @@ def theme_css(request: Request) -> Response:
     return Response(css, media_type="text/css")
 
 
+def favicon(request: Request) -> Response:
+    file = _file(request.app.state.web, "", "favicon.svg")
+    if file is None:
+        return PlainTextResponse("No such file.", 404)
+    logo = workspace.load(request.app.state.root).theme.logo(file.read_text("utf-8"))
+    return Response(logo, headers={"Cache-Control": "no-cache"}, media_type=TYPES[".svg"])
+
+
 async def login(request: Request) -> Response:
     """Swap a sign-in link for the cookie. Each link works once."""
     state = request.app.state
@@ -327,7 +335,7 @@ def create_app(
         Route("/hello", hello),
         Route("/theme.css", theme_css),
         Route("/signed-out.css", public_file),
-        Route("/favicon.svg", public_file),
+        Route("/favicon.svg", favicon),
         Route("/assets/{name:path}", asset),
         Route("/fonts/{name:path}", asset),
         *[Route(p, page) for p in PAGES],

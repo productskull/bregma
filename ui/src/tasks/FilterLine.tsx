@@ -1,6 +1,8 @@
 // One line: search, filters, grouping, sort, layout, the fields shown. And "Changed".
 import type { RefObject } from "react";
 import type { Filters, Group, Lanes, ShowField, Sort, Task, View } from "../api/taskTypes";
+import { Icon } from "../components/Icon";
+import { IconButton } from "../components/IconButton";
 import { Popover } from "../components/Popover";
 import { FILTER_NAMES, FilterPicker, valueName, type FieldKey } from "./FilterPicker";
 import { NameForm } from "./ViewChips";
@@ -55,7 +57,7 @@ export function FilterLine(props: Props) {
           onChange={(e) =>
             onScreen({ ...screen, filters: { ...filters, text: e.target.value } }, true)
           } />
-        <Popover label="+ Filter">
+        <Popover icon="filter" name="Add a filter">
           {() => <FilterPicker filters={filters} tasks={tasks} onChange={filter} />}
         </Popover>
         {used.map((field) => (
@@ -65,16 +67,14 @@ export function FilterLine(props: Props) {
                 <FilterPicker filters={filters} tasks={tasks} start={field} onChange={filter} />
               )}
             </Popover>
-            <button type="button" className="filter-off" aria-label={`Remove filter ${words(field)}`}
-              onClick={() => filter(field === "focus" ? { focus: null } : { [field]: [] })}>
-              ×
-            </button>
+            <IconButton icon="close" label={`Remove filter ${words(field)}`} bare
+              onClick={() => filter(field === "focus" ? { focus: null } : { [field]: [] })} />
           </span>
         ))}
         <span className="filter-end">
-          <label className="pick">
-            <span>{board ? "Lanes" : "Group"}</span>
-            <select value={board ? screen.lanes : screen.group}
+          <label className="pick" data-tip={board ? "Lanes" : "Group"}>
+            <Icon name="group" />
+            <select aria-label={board ? "Lanes" : "Group"} value={board ? screen.lanes : screen.group}
               onChange={(e) =>
                 onScreen(
                   board
@@ -87,9 +87,9 @@ export function FilterLine(props: Props) {
               ))}
             </select>
           </label>
-          <label className="pick">
-            <span>Sort</span>
-            <select value={screen.sort}
+          <label className="pick" data-tip="Sort">
+            <Icon name="sort" />
+            <select aria-label="Sort" value={screen.sort}
               onChange={(e) => onScreen({ ...screen, sort: e.target.value as Sort })}>
               {SORTS.map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
@@ -99,14 +99,13 @@ export function FilterLine(props: Props) {
           {!triage && (
             <span className="switch" role="group" aria-label="Layout">
               {(["list", "board"] as const).map((layout) => (
-                <button key={layout} type="button" aria-pressed={screen.layout === layout}
-                  onClick={() => onScreen({ ...screen, layout })}>
-                  {layout === "list" ? "List" : "Board"}
-                </button>
+                <IconButton key={layout} icon={layout} label={layout === "list" ? "List" : "Board"} bare
+                  aria-pressed={screen.layout === layout}
+                  onClick={() => onScreen({ ...screen, layout })} />
               ))}
             </span>
           )}
-          <Popover label="Show">
+          <Popover icon="fields" name="Fields on a task">
             {() => (
               <fieldset className="choices">
                 <legend>Fields on a task</legend>

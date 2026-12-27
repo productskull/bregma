@@ -58,7 +58,7 @@ This makes `{{folder:tools}}/ID/` with an example that already works. Change it.
 
 Only `title` is required. A chart is data, never a picture: `"bars": [{"title": "Readings", "items": [{"name": "Kim", "value": 42}, {"name": "Noor", "value": 3, "critical": true}]}]`. Bregma draws it live in the browser, as text in a chat, and in the still image. Also possible: `block`, a list of lines of equal width for a small table. A card is read in five seconds: at most four numbers and about seven rows, the rest as `more`.
 
-**The page** holds only what stands inside the body: HTML, a `<style>`, a `<script>`. It runs sealed off, without the internet, the sign-in or any address. The look of Bregma is there already: use its classes (`card`, `stats`, `bars`, `controls`, `control`, `btn`, `note`, `tool-section`) and its variables (`var(--accent)`, `var(--s-4)`), no colours or sizes of your own. It talks through `bregma`:
+**The page** holds only what stands inside the body: HTML, a `<style>`, a `<script>`. It runs sealed off, without the internet, the sign-in or any address. The look of Bregma is there already: use its classes (`card`, `stats`, `bars`, `controls`, `control`, `btn`, `note`, `tool-section`) and its variables (`var(--accent)`, `var(--s-4)`), no colours, sizes or icons of your own. Buttons have words. It talks through `bregma`:
 
 | Call | Gives |
 |---|---|

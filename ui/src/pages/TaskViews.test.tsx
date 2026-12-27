@@ -39,7 +39,7 @@ describe("Tasks page views and filters", () => {
   it("puts a filter in the address and takes it from there", async () => {
     gardenServer();
     await openTasks();
-    fireEvent.click(button("+ Filter"));
+    fireEvent.click(button("Add a filter"));
     fireEvent.click(button("Project"));
     fireEvent.click(screen.getByRole("checkbox", { name: "orchard" }));
     expect(currentAddress()).toBe("/tasks?view=all&project=orchard");

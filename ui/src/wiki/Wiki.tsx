@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useLocation, useParams, useSearchParams } from "react-router";
 import type { Correction, WikiState } from "../api/wiki";
 import { useApp } from "../app/context";
+import { IconButton } from "../components/IconButton";
 import { PageHeading } from "../components/PageHeading";
 import { AddDialog, CorrectDialog } from "./Dialogs";
 import { EntryList } from "./EntryList";
@@ -103,9 +104,7 @@ function Ready({ tab }: { tab: "feed" | "pages" }) {
         {sent === pathname && (
           <div className="undo">
             Correction sent. The feed shows what changes.
-            <button type="button" className="btn" onClick={() => setSent(null)}>
-              Close
-            </button>
+            <IconButton icon="close" label="Close" bare onClick={() => setSent(null)} />
           </div>
         )}
       </div>

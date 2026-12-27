@@ -1,4 +1,4 @@
-// "+ Filter": choose a field, then its values. Also the words for the filters in use.
+// "Add a filter": choose a field, then its values. Also the words for the filters in use.
 import { useState } from "react";
 import type { Filters, Task } from "../api/taskTypes";
 import {

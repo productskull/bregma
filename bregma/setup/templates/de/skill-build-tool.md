@@ -58,7 +58,7 @@ Das legt `{{folder:tools}}/ID/` mit einem Beispiel an, das schon läuft. Ändere
 
 Nur `title` ist nötig. Ein Diagramm sind Daten, nie ein Bild: `"bars": [{"title": "Messwerte", "items": [{"name": "Kim", "value": 42}, {"name": "Noor", "value": 3, "critical": true}]}]`. Bregma zeichnet es lebendig im Browser, als Text im Chat und im Standbild. Auch möglich: `block`, eine Liste gleich breiter Zeilen für eine kleine Tabelle. Eine Karte liest man in fünf Sekunden: höchstens vier Zahlen und etwa sieben Zeilen, der Rest als `more`.
 
-**Die Seite** enthält nur, was im Body steht: HTML, ein `<style>`, ein `<script>`. Sie läuft abgeschottet, ohne Internet, Anmeldung oder irgendeine Adresse. Das Aussehen von Bregma ist schon da: Nimm seine Klassen (`card`, `stats`, `bars`, `controls`, `control`, `btn`, `note`, `tool-section`) und seine Variablen (`var(--accent)`, `var(--s-4)`), keine eigenen Farben oder Größen. Sie spricht über `bregma`:
+**Die Seite** enthält nur, was im Body steht: HTML, ein `<style>`, ein `<script>`. Sie läuft abgeschottet, ohne Internet, Anmeldung oder irgendeine Adresse. Das Aussehen von Bregma ist schon da: Nimm seine Klassen (`card`, `stats`, `bars`, `controls`, `control`, `btn`, `note`, `tool-section`) und seine Variablen (`var(--accent)`, `var(--s-4)`), keine eigenen Farben, Größen oder Symbole. Auf Knöpfen stehen Wörter. Sie spricht über `bregma`:
 
 | Aufruf | Ergebnis |
 |---|---|

@@ -1,16 +1,18 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Icon, type IconName } from "./Icon";
 
-interface Props {
-  label: ReactNode;
-  /** The name of the button when the label alone does not say it. */
-  name?: string;
+type Props = {
   className?: string;
   children: (close: () => void) => ReactNode;
-}
+} & (
+  | { label: ReactNode; name?: string; icon?: undefined; tip?: undefined }
+  /** Only an icon: then a name is needed. `tip` is a shorter one to show. */
+  | { icon: IconName; name: string; tip?: string; label?: undefined }
+);
 
 /** A button with a small panel under it. Esc and a click elsewhere close it. */
-export function Popover({ label, name, className = "btn", children }: Props) {
+export function Popover({ label, icon, name, tip = name, className = "btn", children }: Props) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -63,13 +65,14 @@ export function Popover({ label, name, className = "btn", children }: Props) {
       <button
         type="button"
         ref={button}
-        className={className}
+        className={icon ? `${className} is-icon` : className}
         aria-label={name}
+        data-tip={icon && tip}
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen(!open)}
       >
-        {label}
+        {icon ? <Icon name={icon} /> : label}
       </button>
       {open &&
         // In the body, so that nothing around the button can move or clip it.

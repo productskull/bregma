@@ -68,6 +68,7 @@ In the folder [docs](https://github.com/productskull/bregma/tree/main/docs):
 | Read | For |
 |---|---|
 | `SPEC.md` | What it is, storage, API, security, what comes next |
+| `UI.md` | How it looks: icons, weight, the menu |
 | `TASKS.md` | Tasks: fields, page, views, writing files |
 | `BRIEFS.md` | Short briefs for tasks: which get one, and what Claude gets to read |
 | `WEEK.md` | Goals, the outcomes of the week, and planning the day |

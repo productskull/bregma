@@ -32,6 +32,8 @@
   --h-card-min:240px;
   --w-line:1px;
   --w-focus:2px;
+  --w-icon:18px;
+  --w-stroke:1.75;
   --w-nav:216px;
   --w-read:760px;
   --w-card:320px;
@@ -43,6 +45,9 @@
   --w-list:1040px;
   --h-pop:calc(100vh - 16px);
   --h-detail:calc(100vh - 40px);
+  --border-strong:color-mix(in srgb,var(--text) 22%,var(--surface));
+  --shadow-card:0 1px 2px rgb(0 0 0 / .1),0 2px 6px rgb(0 0 0 / .06);
+  --shadow-raised:0 2px 4px rgb(0 0 0 / .12),0 6px 16px rgb(0 0 0 / .12);
   --ring:0 0 0 3px var(--accent-soft);
   --ease:120ms ease-out;
 }
@@ -51,4 +56,6 @@
 :root[data-density="spacious"]{--s-3:10px;--s-4:15px;--s-5:20px;--s-6:30px;--s-7:40px;--h-control:36px}
 /* On a phone or a touch screen a tap target is 40 px whatever the density. */
 @media (max-width:719px),(pointer:coarse){:root,:root[data-density]{--h-control:40px}}
+/* The collapsed menu. Everything placed beside the menu follows, because it uses the same token. */
+@media (min-width:720px){:root[data-menu="shut"]{--w-nav:calc(var(--s-4)*2 + var(--h-control) + var(--w-line))}}
 @media (prefers-reduced-motion:reduce){:root{--ease:0ms ease-out}}

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { IconButton } from "../components/IconButton";
 import { SyncQuestions } from "./SyncQuestions";
 import type { Sync } from "./useSync";
 
@@ -22,13 +23,15 @@ export function SyncLine({ sync }: { sync: Sync }) {
     ? "Syncing"
     : wrong || !last
       ? "Not synced"
-      : `Synced ${agoText(last, Date.now())}`;
+      : agoText(last, Date.now());
   return (
     <p className="sync">
-      <span role="status">{words}</span>
-      <button type="button" className="link" disabled={running} onClick={sync.now}>
-        Sync now
-      </button>
+      <span role="status">
+        {!running && !wrong && last && <span className="sr">Synced </span>}
+        {words}
+      </span>
+      <IconButton icon="sync" label="Sync now" bare className={running ? "is-running" : ""}
+        disabled={running} onClick={sync.now} />
     </p>
   );
 }

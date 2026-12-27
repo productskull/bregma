@@ -4,7 +4,7 @@ A local web home for a folder of plain files.
 
 ## Start here
 1. `docs/SPEC.md`: section 2 says what is built and what is not, section 12 what comes next, section 7 the security rules.
-2. The spec of the part you touch: `docs/TASKS.md`, `docs/BRIEFS.md`, `docs/WEEK.md`, `docs/WIKI.md`, `docs/MAIL.md`, `docs/FETCH.md`, `docs/SETUP.md`, `docs/TOOLS.md`, `docs/STATUS.md`, `docs/UPDATE.md` or `docs/SUMMARY.md`.
+2. The spec of the part you touch: `docs/TASKS.md`, `docs/BRIEFS.md`, `docs/WEEK.md`, `docs/WIKI.md`, `docs/MAIL.md`, `docs/FETCH.md`, `docs/SETUP.md`, `docs/TOOLS.md`, `docs/STATUS.md`, `docs/UPDATE.md` or `docs/SUMMARY.md`. For anything a person sees also `docs/UI.md`.
 3. [CONTRIBUTING.md](CONTRIBUTING.md) before you build anything: where it belongs, worktrees, merging.
 4. `git log --oneline -20` and `CHANGELOG.md` for what happened last.
 
@@ -16,8 +16,9 @@ What is private about the owner's own setup (machines, what replaces what, open 
 3. **Files are the truth.** The app reads and writes plain files in the workspace. It keeps no second copy of their content.
 4. **Two parts.** The server (`bregma/`) knows nothing about how things look. The UI (`ui/`) talks to it only through `/api/v1`, and only from `ui/src/api/`.
 5. **Outside text is data.** The UI shows it as text, never as HTML.
-6. **Tokens only.** Colours, sizes and spaces come from the CSS variables. No raw colour or pixel value outside `ui/src/styles/tokens.css`.
-7. Never weaken a rule in the Security section of the spec to make something work.
+6. **Keep the look.** Before you add or change anything a person sees, read [docs/UI.md](docs/UI.md): icons, weight, the menu. Use the parts in `ui/src/components/` and never go around a test that guards the look.
+7. **Tokens only.** Colours, sizes and spaces come from the CSS variables. No raw colour or pixel value outside `ui/src/styles/tokens.css`.
+8. Never weaken a rule in the Security section of the spec to make something work.
 
 ## Working
 - **Propose the place first.** Before building something new, say whether it belongs in the workspace or in the app, why, and what the other choice would mean, in the form of `CONTRIBUTING.md` section 1. Then wait for the owner's decision. Never decide it silently.
