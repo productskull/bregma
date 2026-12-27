@@ -221,6 +221,21 @@ describe("Tasks page", () => {
     expect(screen.getByRole("group", { name: "All, Done" })).toBeTruthy();
   });
 
+  it("lets a copy of the card follow the pointer while it is dragged", async () => {
+    gardenServer();
+    await openTasks("/tasks?view=all&layout=board");
+    const card = screen.getByRole("button", { name: "Fix gate" }).closest("li")!;
+    fireEvent.mouseDown(card, { button: 0, clientX: 10, clientY: 10 });
+    fireEvent.mouseMove(document, { clientX: 40, clientY: 10 });
+    await waitFor(() => expect(document.querySelector(".is-dragged")?.textContent).toContain("Fix gate"));
+    expect(card.className).toContain("is-lifted");
+    fireEvent.keyDown(document, { code: "Escape", key: "Escape" });
+    await waitFor(() => expect(document.querySelector(".is-dragged")).toBeNull());
+    expect(card.className).not.toContain("is-lifted");
+    // The library swallows a click right after a drag.
+    await new Promise((next) => setTimeout(next, 60));
+  });
+
   it("finishes a task from its card", async () => {
     const { calls } = gardenServer();
     await openTasks("/tasks?view=all&layout=board");

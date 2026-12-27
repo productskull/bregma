@@ -73,8 +73,8 @@ select:focus-visible,textarea:focus-visible{border-color:var(--accent);box-shado
 .item.is-row:hover{background:var(--surface-2)}
 .item.is-card.is-open,.item.is-open{box-shadow:var(--ring);border-color:var(--accent)}
 .item.is-over{border-top:var(--w-focus) solid var(--accent)}
-.item.is-dragged{z-index:5;opacity:.85;box-shadow:var(--shadow-overlay)}
-.item.is-dragged .item-actions{visibility:hidden}
+.item.is-lifted{opacity:.4;box-shadow:none}
+.item.is-lifted .item-actions,.item.is-lifted .grip{visibility:hidden}
 .item-main{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:var(--s-4);min-width:0}
 .item-title{flex:1 1 var(--w-field);min-width:0;min-height:var(--h-control);padding:0;border:0;background:none;color:var(--text);font:var(--w-strong) var(--t-body) var(--font-body);text-align:left;overflow-wrap:anywhere;cursor:pointer}
 .meta{min-width:0;max-width:100%;display:flex;flex-wrap:wrap;column-gap:var(--s-4);font:var(--w-text) var(--t-small) var(--font-body);color:var(--muted)}
@@ -110,6 +110,8 @@ select:focus-visible,textarea:focus-visible{border-color:var(--accent);box-shado
 .is-card .grip{display:none}
 @media (hover:hover) and (min-width:720px){.is-card .item-actions:not(.is-shown){top:auto;bottom:var(--s-2);right:var(--s-2);transform:none}}
 .is-card:focus-within .grip{display:block}
+.item.is-card.is-lifted .grip{display:none}
+.item.is-dragged,.item.is-dragged:hover{border:var(--w-line) solid var(--accent);background:var(--surface);box-shadow:var(--shadow-overlay);cursor:grabbing}
 .tabs{display:flex;overflow-x:auto;border-bottom:var(--w-line) solid var(--border)}
 .tab{flex:1 0 auto;min-height:var(--h-control);padding:var(--s-2) var(--s-3);border:0;border-bottom:var(--h-line) solid transparent;background:none;color:var(--text);font:var(--w-strong) var(--t-body) var(--font-body);cursor:pointer}
 .tab[aria-selected="true"]{border-color:var(--accent)}

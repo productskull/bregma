@@ -7,6 +7,7 @@ What changed for the person who uses it. Newest first.
 - **A logo:** three plates of a skull from above and the point where they meet, which is what bregma means. The tab in the browser shows it in the accent colour of the workspace, so two open workspaces can be told apart.
 - **Menu:** every place has an icon, and the menu can be collapsed to only the icons. The name shows when you point at one. The browser remembers it.
 - **Tasks:** cards and lists stand out more from the page. Done and More are a small toolbar, now also on the cards of the board.
+- **Dragging:** the card follows the pointer into another column or group. Before, it stayed where it was until you let go.
 - **Icons instead of words** for sync, close, filter, sort, group, layout and fields. Each says its name when you point at it, and sort and group still show what they are set to.
 
 ## 0.15.0 (26.12.2026)

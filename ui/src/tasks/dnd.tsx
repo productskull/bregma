@@ -17,10 +17,11 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { Status, Task } from "../api/taskTypes";
 import { dropResult, type Cell } from "./changes";
 import { usePage } from "./context";
+import { DragCopy } from "./DragCopy";
 import { dropTarget } from "./dropTarget";
 
 export const cellId = (group: string, column: Status | null = null) =>
@@ -46,6 +47,11 @@ interface Props {
 
 export function TaskDnd({ cells, tasks, group, onDragging, children }: Props) {
   const { screen, act, store } = usePage();
+  const [held, setHeld] = useState<string | null>(null);
+  const hold = (name: string | null) => {
+    setHeld(name);
+    onDragging(name !== null);
+  };
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
@@ -61,7 +67,7 @@ export function TaskDnd({ cells, tasks, group, onDragging, children }: Props) {
   };
 
   const end = ({ active, over }: DragEndEvent) => {
-    onDragging(false);
+    hold(null);
     if (!over) return;
     const from = parts(String(active.id));
     const to = parts(String(over.id));
@@ -92,11 +98,12 @@ export function TaskDnd({ cells, tasks, group, onDragging, children }: Props) {
           draggable: "Press space to lift, arrows to move, space to drop, escape to cancel.",
         },
       }}
-      onDragStart={() => onDragging(true)}
-      onDragCancel={() => onDragging(false)}
+      onDragStart={({ active }) => hold(parts(String(active.id)).name)}
+      onDragCancel={() => hold(null)}
       onDragEnd={end}
     >
       {children}
+      <DragCopy task={tasks.find((task) => task.name === held)} />
     </DndContext>
   );
 }

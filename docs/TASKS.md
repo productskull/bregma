@@ -93,6 +93,8 @@ Columns To do, In progress, Waiting, Done. Done holds what was finished in the l
 | Another group or lane | That field: priority, project, person. In groups by date, dropping is off |
 | Another column | The status. Waiting asks for whom and when to look again (`scheduled`); both can stay empty |
 
+A copy of the task follows the pointer, the task itself stays dimmed in its place until it is dropped.
+
 Everything dragging does is also in More, for keyboard and touch: Priority, Status, Project, Person, Date, Move up, Move down, To the top.
 
 ### Order
