@@ -32,6 +32,7 @@ class Settings:
     archive: str = ARCHIVE  # as configured, relative to the tasks folder
     sync: bool = False  # keep two copies in step through git
     sync_all: bool = False  # the whole folder, not only tasks and settings
+    line: bool = True  # an agent whose hook asks gets a line with every message
 
 
 def short_text(value, limit: int) -> str | None:
@@ -118,6 +119,13 @@ def _sync(data: dict, problems: list) -> tuple[bool, bool]:
     return on is True, everything is True
 
 
+def _line(data: dict, problems: list) -> bool:
+    line = _group(data, "agent", problems).get("line", True)
+    if not isinstance(line, bool):
+        problems.append("agent.line is neither true nor false, so agents get no line.")
+    return line is True
+
+
 def load(root: Path) -> Settings:
     root = Path(root).resolve()
     data, damaged = store.read_settings(root)
@@ -135,7 +143,8 @@ def load(root: Path) -> Settings:
     archive = _archive(root, folders["tasks"], tasks, problems)
     look = theme.resolve(data.get("theme"))
     sync = _sync(data, problems)
-    return Settings(name, folders, fields, look, problems + look.problems, archive, *sync)
+    line = _line(data, problems)
+    return Settings(name, folders, fields, look, problems + look.problems, archive, *sync, line)
 
 
 def save_theme(root: Path, posted: dict) -> dict:

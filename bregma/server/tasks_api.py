@@ -7,6 +7,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from .. import streak, tasks, workspace
+from ..now import log
 from ..tasks import model, views
 from .api import ApiError, _body
 
@@ -78,6 +79,7 @@ def _version(data: dict) -> str:
 
 def _answer(request: Request, store: tasks.TaskStore, task, status: int = 200, full: bool = False):
     undo = request.app.state.undo.add(store.last)
+    log.tasks(store.root, log.PAGE, [store.last], store.names)
     return JSONResponse({"task": task.json(full=full), "undo": undo}, status_code=status)
 
 
@@ -140,7 +142,9 @@ async def undo(request: Request) -> JSONResponse:
         change = request.app.state.undo.take(request.path_params["id"])
         if change is None:
             raise tasks.Gone()
-        task = _store(request).undo(change)
+        store = _store(request)
+        task = store.undo(change)
+        log.tasks(store.root, log.PAGE, [change], store.names, back=True)
         return JSONResponse({"task": task.json() if task else None})
 
     return await run_in_threadpool(work)
@@ -151,7 +155,9 @@ async def order_put(request: Request) -> JSONResponse:
     _only(data, "name", "above", "before")
 
     def work():
-        names = _store(request).place(data.get("name"), data.get("above", []), data.get("before"))
+        store = _store(request)
+        names = store.place(data.get("name"), data.get("above", []), data.get("before"))
+        log.words(store.root, log.PAGE, "moved in the order", data["name"])
         return JSONResponse({"order": names})
 
     return await run_in_threadpool(work)

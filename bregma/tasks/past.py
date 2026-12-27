@@ -33,7 +33,8 @@ def _parts(data: bytes | None, names: dict) -> tuple[dict, list[str]]:
     return result[0].values, display(result[1].note()).splitlines()
 
 
-def _compare(step: Step, before: bytes | None, after: bytes | None, names: dict) -> Step:
+def compare(step: Step, before: bytes | None, after: bytes | None, names: dict) -> Step:
+    """Puts into `step` what differs between two versions of a task file."""
     (old, old_note), (new, new_note) = _parts(before, names), _parts(after, names)
     for key in FIELDS:
         a, b = old.get(key, ""), new.get(key, "")
@@ -64,10 +65,10 @@ def history(store: TaskStore, name: str, limit: int = 20) -> list[Step]:
     now, last = files.current(path), blob("HEAD", here)
     if now != last:
         what = "added" if last is None else "changed"
-        step = _compare(Step("", "", what, here), last, now, store.names)
+        step = compare(Step("", "", what, here), last, now, store.names)
         # a move that is not committed yet: the older name is still what HEAD knows
         if last is None and (old := _moved_from(store, git, here)):
-            step = _compare(Step("", "", "moved", here), blob("HEAD", old), now, store.names)
+            step = compare(Step("", "", "moved", here), blob("HEAD", old), now, store.names)
             here = old
         out.append(step)
     log = git.text(
@@ -84,12 +85,12 @@ def history(store: TaskStore, name: str, limit: int = 20) -> list[Step]:
             continue
         old, new = places[0], places[-1]
         if kind.startswith("R") and _stem(old) != _stem(new):  # git took another file for this one
-            out.append(_compare(Step(when, who, "added", new), None, blob(commit, new), store.names))
+            out.append(compare(Step(when, who, "added", new), None, blob(commit, new), store.names))
             break
         what = {"A": "added", "D": "removed", "R": "moved"}.get(kind[:1], "changed")
         before = None if what == "added" else blob(f"{commit}^", old)
         after = None if what == "removed" else blob(commit, new)
-        out.append(_compare(Step(when, who, what, new), before, after, store.names))
+        out.append(compare(Step(when, who, what, new), before, after, store.names))
     return out[:limit]
 
 

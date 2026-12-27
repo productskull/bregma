@@ -4,7 +4,7 @@ A local web home for a folder of plain files.
 
 ## Start here
 1. `docs/SPEC.md`: section 2 says what is built and what is not, section 12 what comes next, section 7 the security rules.
-2. The spec of the part you touch: `docs/TASKS.md`, `docs/BRIEFS.md`, `docs/WEEK.md`, `docs/WIKI.md`, `docs/MAIL.md`, `docs/FETCH.md`, `docs/SETUP.md`, `docs/TOOLS.md`, `docs/STATUS.md`, `docs/UPDATE.md` or `docs/SUMMARY.md`. For anything a person sees also `docs/UI.md`.
+2. The spec of the part you touch: `docs/TASKS.md`, `docs/BRIEFS.md`, `docs/WEEK.md`, `docs/WIKI.md`, `docs/MAIL.md`, `docs/FETCH.md`, `docs/SETUP.md`, `docs/TOOLS.md`, `docs/STATUS.md`, `docs/UPDATE.md`, `docs/NOW.md` or `docs/SUMMARY.md`. For anything a person sees also `docs/UI.md`.
 3. [CONTRIBUTING.md](CONTRIBUTING.md) before you build anything: where it belongs, worktrees, merging.
 4. `git log --oneline -20` and `CHANGELOG.md` for what happened last.
 

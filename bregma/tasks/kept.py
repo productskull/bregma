@@ -11,6 +11,7 @@ from contextlib import suppress
 from pathlib import Path
 
 from .. import store as disk
+from .. import workspace
 from . import files
 from .errors import Gone
 from .store import TaskStore
@@ -35,7 +36,9 @@ def _tidy(folder: Path) -> None:
 
 
 def keep(root: Path, changes: list[Change]) -> str | None:
-    """The id to take these back with, or None when nothing was changed."""
+    """The id to take these back with, or None when nothing was changed. Notes them down as well."""
+    from ..now import log  # here, because it reads tasks itself
+
     changes = [c for c in changes if c.new is not None]
     if not changes:
         return None
@@ -51,6 +54,7 @@ def keep(root: Path, changes: list[Change]) -> str | None:
         {"old": place(c.old), "before": text(c.before), "new": place(c.new), "after": text(c.after)}
         for c in changes
     ]
+    log.tasks(root, log.COMMAND, changes, workspace.load(root).fields)
     folder, key = _folder(root), secrets.token_hex(4)
     with disk.open_dir(folder) as fd:
         disk.write_atomic(fd, f"{key}.json", disk.dumps(entry))
@@ -84,9 +88,12 @@ def _load(root: Path, key: str) -> tuple[Path, list[Change]]:
 
 def undo(store: TaskStore, key: str) -> list:
     """Take a change back, all of it or nothing. The tasks as they are now; None for a removed one."""
+    from ..now import log
+
     path, changes = _load(store.root, key)
     if any(files.current(c.new) != c.after for c in changes):
         raise Gone("The file has changed since, so it was left as it is.")
     out = [store.undo(change) for change in reversed(changes)]
+    log.tasks(store.root, log.COMMAND, changes, store.names, back=True)
     path.unlink()
     return out

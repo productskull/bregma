@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useApp } from "../app/context";
+import { useOnScreen } from "../app/onScreen";
 import type { TaskList, View } from "../api/taskTypes";
 import { PageHeading } from "../components/PageHeading";
 import { useMedia } from "../hooks/useMedia";
@@ -24,7 +25,7 @@ import type { Sync } from "./useSync";
 import type { TaskStore } from "./useTasks";
 import type { useViews } from "./useViews";
 import { ViewChips } from "./ViewChips";
-import { MAX_VIEWS, sameScreen, viewId } from "./views";
+import { filtersInUse, MAX_VIEWS, sameScreen, viewId } from "./views";
 
 interface Props {
   store: TaskStore;
@@ -51,6 +52,13 @@ export function TasksPage({ store, data, views, saved: all, sync, briefs }: Prop
   const shown = select(screen, tasks, finished, today);
   const board = screen.layout === "board" && screen.filters.focus !== "triage";
   const changed = !sameScreen(screen, saved);
+  useOnScreen("tasks", {
+    view: saved.name,
+    layout: board ? "board" : "list",
+    filters: filtersInUse(screen),
+    total: shown.length,
+    open: openName,
+  });
 
   // Opened without an address: nothing to triage is no reason to start on an empty page.
   const [params] = useSearchParams();

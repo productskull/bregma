@@ -125,8 +125,8 @@ def last_workspace() -> Path | None:
 
 
 @contextmanager
-def lock(root: Path):
-    fd = os.open(state_dir(root) / "lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+def lock(root: Path, name: str = "lock"):
+    fd = os.open(state_dir(root) / name, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     try:
         fcntl.flock(fd, fcntl.LOCK_EX)
         yield

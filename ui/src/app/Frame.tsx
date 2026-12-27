@@ -15,6 +15,7 @@ import { Tools } from "../tools/Tools";
 import { hasWiki } from "../wiki/words";
 import { Wiki } from "../wiki/Wiki";
 import { useApp } from "./context";
+import { useReport } from "./onScreen";
 import { useMenu } from "./useMenu";
 
 interface Place {
@@ -73,6 +74,7 @@ export function Frame() {
   const { boot } = useApp();
   const menu = useMenu();
   useFocusOnNavigation();
+  useReport(boot.token);
   return (
     <>
       <div className="accent-line" />

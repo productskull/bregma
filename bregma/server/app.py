@@ -23,7 +23,8 @@ from starlette.routing import Route
 
 from .. import briefs, store, streak, tasks, tools, week, wiki, workspace
 from .. import sync as syncing
-from . import api, briefs_api, routes, running, signin, tools_api, week_api, wiki_api
+from ..now.windows import Windows
+from . import api, briefs_api, now_api, routes, running, signin, tools_api, week_api, wiki_api
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 PAGES = ("/", "/tasks", "/settings", "/settings/status", "/wiki", "/wiki/pages", "/tools")
@@ -159,7 +160,9 @@ def _signed_in_api(handler: Callable, write: bool = False) -> Callable:
             answer = await handler(request)
             if changes_tasks:
                 await run_in_threadpool(streak.touch, *days)
-            if answer.status_code < 400 and not path.startswith(("/api/v1/sync", "/api/v1/update")):
+            quiet = ("/api/v1/sync", "/api/v1/update", now_api.PATH)  # these change nothing to send
+            if answer.status_code < 400 and not path.startswith(quiet):
+                await run_in_threadpool(now_api.note, request)
                 await run_in_threadpool(request.app.state.sync.touch)
             return answer
 
@@ -331,6 +334,7 @@ def create_app(
         Route("/api/v1/bootstrap", _signed_in_api(api.bootstrap)),
         *routes.workspace(_signed_in_api),
         Route("/api/v1/theme", _signed_in_api(api.put_theme, write=True), methods=["PUT"]),
+        Route(now_api.PATH, _signed_in_api(now_api.put, write=True), methods=["PUT"]),
         Route("/login", login),
         Route("/hello", hello),
         Route("/theme.css", theme_css),
@@ -363,6 +367,7 @@ def create_app(
     app.state.secret = signin.Secret(store.state_dir(root))
     app.state.links = signin.Links(port)
     app.state.undo = tasks.Journal()
+    app.state.windows = Windows(root)
     app.state.code = running.Code()
     app.state.sync = syncing.Syncer(root)
     app.state.briefs = briefs_api.Starter(root)

@@ -16,6 +16,7 @@ AFTER_CHANGE = 120  # seconds after the last change made in the app
 SOON = 60  # coming back to the window this soon after a sync does nothing
 AFTER_FAILURE = 600  # the automatic ones wait this long, so nothing keeps asking for a password
 TRIES = 3
+NOTED = 50  # of the tasks that came in at once, this many are in the list of changes
 TOO_LARGE = 50 * 1024 * 1024  # some services refuse larger files, and then every later sync as well
 BUSY = ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply")
 log = logging.getLogger("uvicorn.error")
@@ -159,7 +160,42 @@ class Copy:
             target = self.git.text("commit-tree", made.tree, "-p", here, "-p", there, "-m", words)
         # one step, refused as a whole when it would touch a file with uncommitted changes
         self.git.run("merge", "-q", "--ff-only", "--no-overwrite-ignore", target)
+        self._note_down(here, target)
         return target, there, []
+
+    def _note_down(self, before: str, after: str) -> None:
+        """The tasks that came in, for the list of changes. Never stops a sync."""
+        from ..now import log  # here, because it reads tasks itself
+
+        def blob(commit: str, path: str) -> bytes:
+            return self.git.run("show", f"{commit}:{path}")
+
+        try:
+            if not (folders := self.places.folders):
+                return
+            out = self.git.run("diff", "--name-status", "-z", "-M", before, after, "--", *folders)
+            words = [os.fsdecode(w) for w in out.split(b"\0") if w]
+            changes = []
+            while words:
+                kind, old = words.pop(0), words.pop(0)
+                new = words.pop(0) if kind[0] in "RC" else old
+                if not new.endswith(".md"):
+                    continue
+                was = None if kind[0] == "A" else old
+                now = None if kind[0] == "D" else new
+                changes.append(
+                    tasks.Change(
+                        was and self.root / was,
+                        was and blob(before, was),
+                        now and self.root / now,
+                        now and blob(after, now),
+                    )
+                )
+                if len(changes) == NOTED:
+                    break
+            log.tasks(self.root, log.SYNC, changes, self.places.names)
+        except (GitError, IndexError):
+            log.log.exception("what came in was not noted down")
 
 
 def _in_the_way(err: GitError) -> list[str]:

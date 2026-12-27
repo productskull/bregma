@@ -1,6 +1,6 @@
 # Bregma: spec
 
-Version 0.14.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md), [TOOLS.md](TOOLS.md), [UPDATE.md](UPDATE.md).
+Version 0.14.0. The state of each part is in section 2. Tasks, mail, wiki, status and setup have specs of their own: [TASKS.md](TASKS.md), [WIKI.md](WIKI.md), [MAIL.md](MAIL.md), [FETCH.md](FETCH.md), [STATUS.md](STATUS.md), [SETUP.md](SETUP.md), [TOOLS.md](TOOLS.md), [UPDATE.md](UPDATE.md), [NOW.md](NOW.md).
 
 ## 1. What it is
 
@@ -30,6 +30,7 @@ The server can run alone (`bregma serve`). An agent or another surface can use t
 | Setup of a new workspace, in English and German | Built, 0.5.0 ([SETUP.md](SETUP.md)) |
 | Status page, watching jobs on another machine | Built, 0.6.0 ([STATUS.md](STATUS.md)) |
 | Wiki: sources become pages, with a feed of every change | Built, 0.9.0 ([WIKI.md](WIKI.md)) |
+| What is open and what changed, for an agent beside the person | Built ([NOW.md](NOW.md)) |
 | Tools of a workspace | Built, 0.12.0 ([TOOLS.md](TOOLS.md)). |
 | Updating the app and the skills of a workspace, by hand | Built, 0.14.0 ([UPDATE.md](UPDATE.md)) |
 
@@ -45,6 +46,7 @@ bregma/
   tasks/              the only place that reads and writes task files
   briefs/             which files belong to a task, the question to the model, the checks
   week/               the outcomes of a week
+  now/                what is open on the page, the list of changes, the line for an agent
   engine.py           the one call of Claude Code
   background.py       a run of its own: lock, progress, starting it from the page
   sync/               keeping two copies in step through git
@@ -64,6 +66,7 @@ bregma/
     routes.py         which address of the API has which handler
     briefs_api.py     the briefs, and starting a run
     week_api.py       the outcomes of the week
+    now_api.py        what the open page says about itself
     tasks_api.py      tasks, views, order, undo
     status_api.py     what the reports say
     update_api.py     the check for a newer version, and whether the workspace is behind
@@ -99,6 +102,7 @@ UI tests sit next to what they test (`*.test.tsx`, Vitest).
 | Name, folder and field names, theme | `<workspace>/.bregma/workspace.json` | Belongs to the workspace, travels with it |
 | Sign-in secret, running server | `~/.bregma/<id>/`, mode 700, files 600 | Belongs to this computer, must never be synced |
 | Changes made by a command, for undo, 7 days | `~/.bregma/<id>/undo/` | Private copies of the files before and after |
+| What is open, and the list of changes, 7 days | `~/.bregma/<id>/` ([NOW.md](NOW.md), section 5) | About this person at this screen |
 | Last workspace opened | `~/.bregma/last.json` | Same |
 
 - `<id>` is the first 16 hex characters of the SHA-256 of the resolved workspace path. `BREGMA_STATE_DIR` replaces `~/.bregma` (used by tests).
@@ -225,7 +229,7 @@ The server can read private files, so any web page or program that reaches it is
 8. **Writes stay in `.bregma/`, the tasks folder and its archive folder.** The wiki writes `inbox`, `sources`, `wiki` and `where-to-look.md`, where a workspace has a wiki. The mail job also writes its decisions folder, and `bregma mail fetch` the folder `mail.source`. `bregma setup`, a command in the terminal, adds missing folders and files to the workspace after a yes, brings newer versions of files nobody changed since it wrote them, and never touches another file apart from the settings; the server cannot start it. On Home the mark of one outcome is changed in the file of this week in the notes, and nothing else there ([WEEK.md](WEEK.md), section 4). A tool writes its own `data/` folder. Paths are never taken from a request; the name of a task is checked against the folder's own listing. With sync on, git also brings in what the other copy changed anywhere in the workspace, and never over a file with uncommitted changes. A `.bregma` that is a symbolic link, or leads outside the workspace, is refused.
 9. **Safe writes.** Into a temporary file, flushed, then swapped in, under a lock. A crash leaves the old file or the new one.
 10. **Text stays text.** React escapes what it shows. `dangerouslySetInnerHTML`, `innerHTML` and `eval` are not used. A note is rendered from Markdown without raw HTML and without loading pictures; its links open in a new tab, `http` and `https` only.
-11. **Nothing leaves.** No analytics, no remote fonts, no update check by itself. No access log. Only when the person runs `bregma update` or presses **Check for updates** in Settings, the app asks PyPI at one fixed address for the newest version. The request says nothing about the person or the workspace; PyPI sees the internet address of this computer, as any site does. The answer is limited in time and size and only shown as text. The page never installs anything: that is `bregma update` in the terminal, after a yes, through uv. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer. `bregma mail fetch` reads the mailboxes named in the settings and changes nothing in them. `bregma status check`, on a machine where someone sets it up, asks the Claude API for its list of models and sends nothing of the workspace. It also runs the alert command, if the person named one. `bregma summary --send`, only where a chat is set up, sends the titles, dates, projects and names of pressing tasks to that one Discord channel or Slack webhook; the server never does. A run of the wiki, started by the person, gives the source at hand and the pages to Claude Code, which sends them to Claude. A run of the briefs, started by the person, gives it a task and the files that belong to it, picked by code ([BRIEFS.md](BRIEFS.md), section 4), and nothing else.
+11. **Nothing leaves.** No analytics, no remote fonts, no update check by itself. No access log. Only when the person runs `bregma update` or presses **Check for updates** in Settings, the app asks PyPI at one fixed address for the newest version. The request says nothing about the person or the workspace; PyPI sees the internet address of this computer, as any site does. The answer is limited in time and size and only shown as text. The page never installs anything: that is `bregma update` in the terminal, after a yes, through uv. With sync on (off by default) the app runs the git program, which talks to the workspace's own remote and to nothing else. Setup can start a repository, which stays on this computer. `bregma mail fetch` reads the mailboxes named in the settings and changes nothing in them. `bregma status check`, on a machine where someone sets it up, asks the Claude API for its list of models and sends nothing of the workspace. It also runs the alert command, if the person named one. `bregma summary --send`, only where a chat is set up, sends the titles, dates, projects and names of pressing tasks to that one Discord channel or Slack webhook; the server never does. A run of the wiki, started by the person, gives the source at hand and the pages to Claude Code, which sends them to Claude. The line of `bregma now --hook` goes to the model with a message, only where the person has put the hook ([NOW.md](NOW.md), section 4). A run of the briefs, started by the person, gives it a task and the files that belong to it, picked by code ([BRIEFS.md](BRIEFS.md), section 4), and nothing else.
 12. **Packages are pinned.** Lock files are committed, `npm ci --ignore-scripts` installs exactly those, and a runtime package is added only with the owner's yes. Now: React and React Router in the UI, Starlette and Uvicorn in the server, `anthropic` only where the mail job runs.
 13. **The server runs no command from the settings.** Tools are the one exception for programs of the workspace: the server starts them only through `bregma tool run`, only after the person's yes for exactly these files, and what was typed goes in as data ([TOOLS.md](TOOLS.md), section 4). The commands of the status check run only from `bregma status check`, as lists without a shell, with a time limit. No address of the API can start or change them. The same goes for the command that gives a mailbox's password, which runs only from `bregma mail fetch` and `bregma mail run --fetch`, and the one that gives the token of a chat, which runs only from `bregma summary --send`. A person can start a run of the wiki from the page: that is one fixed command, and nothing from the request or the settings is part of it. Claude Code gets no commands, no web and no connectors in it, and only a copy of the pages. A run of the briefs is the same with one more word, the name of a task from the folder's own listing, and Claude Code gets no tools at all in it.
 
@@ -242,6 +246,7 @@ A program already running as you can read the same files without Bregma. This do
 | `bregma setup FOLDER` | Makes a new or existing folder a workspace ([SETUP.md](SETUP.md)). With `--update` it only brings newer skills and templates |
 | `bregma update [folder] [--check]` | Brings the app up to date, then the skills of the workspace ([UPDATE.md](UPDATE.md)) |
 | `bregma task ...` | Reads and changes tasks, for agents and scripts ([TASKS.md](TASKS.md), section 14) |
+| `bregma now`, `bregma changes` | What is open on the page, and what was changed, for agents ([NOW.md](NOW.md)) |
 | `bregma sync [folder]` | Sends and takes in changes once ([TASKS.md](TASKS.md), section 9) |
 | `bregma streak [folder] [--look]` | How the days went; `--look` is for a job ([SUMMARY.md](SUMMARY.md)) |
 | `bregma summary [folder] [--week] [--send]` | The day or last week as a card, shown or sent to a chat ([SUMMARY.md](SUMMARY.md)) |

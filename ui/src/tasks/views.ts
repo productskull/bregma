@@ -44,6 +44,15 @@ export function sameScreen(a: View, b: View): boolean {
   );
 }
 
+/** The filters that hold something, each as a list of words. "" means "has none". */
+export function filtersInUse({ filters }: View): Record<string, string[]> {
+  const used: Record<string, string[]> = {};
+  if (filters.text) used.text = [filters.text];
+  if (filters.focus) used.focus = [filters.focus];
+  for (const key of LISTS) if (filters[key].length > 0) used[key] = [...filters[key]];
+  return used;
+}
+
 /** The parameters for a screen, holding only what differs from the saved view. */
 export function toParams(screen: View, saved: View, task: string | null): URLSearchParams {
   const params = new URLSearchParams({ view: saved.id });

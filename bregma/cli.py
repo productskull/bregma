@@ -10,6 +10,7 @@ from . import build, store, workspace
 from .briefs import cli as brief
 from .chat import cli as card
 from .jobs.mail import cli as mail
+from .now import cli as now
 from .server import app, launch, signin
 from .setup import cli as setup
 from .setup import plan as plans
@@ -71,6 +72,7 @@ def _parser() -> argparse.ArgumentParser:
 def _add_jobs(commands) -> None:
     """Commands of jobs, where they are installed. Each sets `func`, which gives the exit code."""
     task.add_parser(commands)
+    now.add_parser(commands)
     brief.add_parser(commands)
     sync.add_parser(commands)
     streak.add_parser(commands)

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import type { Task, TaskDetail } from "../api/taskTypes";
+import { useOnScreen } from "../app/onScreen";
 import type { TaskStore } from "./useTasks";
 
 // Markdown is the largest library here; it loads when a note is first shown.
@@ -15,6 +16,7 @@ interface Props {
 export function NoteSection({ task, detail, store, reload }: Props) {
   const [edit, setEdit] = useState<{ text: string; version: string; conflict?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  useOnScreen("editing", edit !== null && edit.text !== detail.note);
 
   const save = async () => {
     if (!edit) return;

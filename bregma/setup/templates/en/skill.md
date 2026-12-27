@@ -20,12 +20,15 @@ Use `bregma task` for every read and change of a task. It answers as text, or as
 | Close or bring back | `bregma task done NAME...`, `drop NAME... --why "TEXT"`, `reopen NAME` |
 | Join two | `bregma task merge NAME --into NAME` |
 | Take back | `bregma task undo ID`, with the id every change prints |
+| Know what the person has open: "this one", "the second", "the list here" | `bregma now` |
+| Know what they changed: "I made some changes" | `bregma changes`, `--since 30m`, `--by page` |
 | Show the person | `bregma task link NAME` |
 | The outcomes of the week | `bregma week`, `--last` for the week before |
 | The day in short | `bregma summary` |
 
 - `list` and `show` print `NAME@VERSION`. Give it back like this when you change the task: if someone changed it meanwhile, nothing is written and you see the task as it is now (exit code 4). Read it again before you go on.
 - `-` reads long text from standard input.
+- When the person says "this" or "the current one", run `bregma now` before you ask which. If it says that a note is being edited, leave that task alone until it is saved.
 
 ## Rules
 

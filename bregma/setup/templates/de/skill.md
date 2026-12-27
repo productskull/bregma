@@ -20,12 +20,15 @@ Nimm `bregma task`, um Aufgaben zu lesen und zu ändern. Es antwortet als Text o
 | Schließen oder zurückholen | `bregma task done NAME...`, `drop NAME... --why "TEXT"`, `reopen NAME` |
 | Zusammenlegen | `bregma task merge NAME --into NAME` |
 | Zurücknehmen | `bregma task undo ID`, mit der Nummer, die jede Änderung ausgibt |
+| Wissen, was der Mensch offen hat: "diese hier", "die zweite", "die Liste da" | `bregma now` |
+| Wissen, was er geändert hat: "ich habe etwas geändert" | `bregma changes`, `--since 30m`, `--by page` |
 | Dem Menschen zeigen | `bregma task link NAME` |
 | Die Ergebnisse der Woche | `bregma week`, `--last` für die Woche davor |
 | Der Tag in Kürze | `bregma summary` |
 
 - `list` und `show` geben `NAME@VERSION` aus. Gib das beim Ändern so zurück: Hat jemand die Aufgabe inzwischen geändert, wird nichts geschrieben und du siehst den jetzigen Stand (Exit-Code 4). Lies sie dann neu, bevor du weitermachst.
 - `-` liest langen Text von der Standardeingabe.
+- Sagt der Mensch "diese" oder "die aktuelle", ruf erst `bregma now` auf, bevor du fragst, welche. Steht dort, dass eine Notiz gerade bearbeitet wird, lass die Aufgabe in Ruhe, bis sie gespeichert ist.
 
 ## Regeln
 

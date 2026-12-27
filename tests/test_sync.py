@@ -1,10 +1,12 @@
 """Section 9 of TASKS.md with real repositories: what two copies end up with."""
 
+import datetime as dt
 import json
 
 import pytest
 from sync_helpers import SETTINGS, commit, git, pair, rake, send, text, write
 
+from bregma.now import log, windows
 from bregma.sync import git as runner
 from bregma.sync.git import SyncProblem
 from bregma.sync.run import Copy, sync
@@ -54,6 +56,22 @@ def test_a_change_goes_out_and_one_comes_in(copies):
     assert "Dig deeper" in read(here, "tasks/dig.md")
     in_step(here, there)
     assert "critical" in read(there, "tasks/rake.md") and (there / "tasks/new.md").exists()
+
+
+def test_what_came_in_is_in_the_list_of_changes(copies):
+    here, there = copies
+    write(here, "tasks/rake.md", rake(priority="critical"))  # its own change is not
+    write(there, "tasks/dig.md", text(title="Dig deeper", status="open", note="one\ntwo\n"))
+    write(there, "tasks/new.md", text(title="New"))
+    write(there, "notes/beds.md", "more beds\n")
+    send(there)
+    assert sync(here) == []
+    found = log.read(here, windows.now() - dt.timedelta(hours=1))
+    assert [(c["by"], c["what"], c["name"]) for c in found] == [
+        ("sync", "changed", "dig.md"),
+        ("sync", "added", "new.md"),
+    ]
+    assert found[0]["fields"] == [{"field": "title", "old": "Dig", "new": "Dig deeper"}]
 
 
 def test_nothing_to_do_makes_no_commit(copies):
