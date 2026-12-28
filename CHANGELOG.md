@@ -2,7 +2,7 @@
 
 What changed for the person who uses it. Newest first.
 
-## Unreleased
+## 0.18.0 (28.12.2026)
 
 - **Tags on tasks:** put tasks together that share no project. Set them in More or in the details, filter, group or make lanes by them, and drag a task from one tag to another. They are ordinary `tags` in the file, as Obsidian has them.
 - **Groups for a grooming session:** ask your agent to sort tasks into groups. It tags them, makes a view on the Tasks page and gives you the link, and the view appears while the page is open. When you are done it clears the tags and the view in one step (`bregma task clear-tag`), so the list of tags stays short. `bregma update` brings the new lines of the skill into your workspace.
