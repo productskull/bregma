@@ -1,6 +1,6 @@
 [project]
 name = "bregma"
-version = "0.17.0"
+version = "0.18.0"
 description = "Tasks, notes and a wiki with sources, in a folder you own. A local app for product managers."
 readme = "README.md"
 license = "Apache-2.0"
